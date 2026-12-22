@@ -1,0 +1,3 @@
+# Program nepotřebuje na cizím počítači doinstalovat knihovny Visual C++.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

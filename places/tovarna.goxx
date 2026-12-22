@@ -1,0 +1,658 @@
+{"format":"goxx-place","meta":{"cam_from":[16.0,34.0,12.0],"cam_to":[-46.0,3.0,-46.0],"creator":"Goxxuxia","description":"Zaber si pozemek, spusť stroje a z kostek na pásu vybuduj největší továrnu na serveru.","genre":"Tycoon","max_players":4,"title":"Továrna na kostky"},"services":[
+{"children":[
+{"class":"Part","name":"Tráva","props":{"Anchored":true,"CFrame":[0.0,-2.0,0.0,0.0,0.0,0.0,1.0],"Color":"#77B85C","Material":"Grass","Size":[260.0,4.0,260.0]}},
+{"class":"Part","name":"Silnice","props":{"Anchored":true,"CFrame":[0.0,0.02,0.0,0.0,0.0,0.0,1.0],"Color":"#555B65","Material":"Concrete","Size":[20.0,0.24,240.0]}},
+{"class":"Part","name":"Silnice","props":{"Anchored":true,"CFrame":[0.0,0.03,0.0,0.0,0.0,0.0,1.0],"Color":"#555B65","Material":"Concrete","Size":[240.0,0.24,20.0]}},
+{"class":"Part","name":"Kruháč","props":{"Anchored":true,"CFrame":[0.0,0.05,0.0,0.0,0.0,0.0,1.0],"Color":"#636A75","Material":"Concrete","Shape":"Cylinder","Size":[44.0,0.3,44.0]}},
+{"class":"Part","name":"Ostrůvek","props":{"Anchored":true,"CFrame":[0.0,0.5,0.0,0.0,0.0,0.0,1.0],"Color":"#77B85C","Material":"Grass","Shape":"Cylinder","Size":[14.0,1.0,14.0]}},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.6,8.0,1.6]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[0.0,10.0,0.0,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[7.0,4.0,7.0]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[0.0,13.0,0.0,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[5.0,3.4,5.0]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[0.0,15.4,0.0,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.0,2.4,3.0]}}],"class":"Model","name":"Strom"},
+{"class":"SpawnLocation","name":"Start","props":{"CFrame":[10.6066,0.35,10.6066,0.0,-0.92388,0.0,0.38268],"Color":"#3D7BE0","Size":[8.0,0.4,8.0]}},
+{"children":[
+{"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[6.75695,5.0,23.02919,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[6.75695,10.6,23.02919,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"SpawnLocation","name":"Start","props":{"CFrame":[-10.6066,0.35,10.6066,0.0,-0.92388,0.0,-0.38268],"Color":"#3D7BE0","Size":[8.0,0.4,8.0]}},
+{"children":[
+{"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[-23.02919,5.0,6.75695,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-23.02919,10.6,6.75695,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"SpawnLocation","name":"Start","props":{"CFrame":[-10.6066,0.35,-10.6066,0.0,-0.38268,0.0,-0.92388],"Color":"#3D7BE0","Size":[8.0,0.4,8.0]}},
+{"children":[
+{"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[-6.75695,5.0,-23.02919,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-6.75695,10.6,-23.02919,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"SpawnLocation","name":"Start","props":{"CFrame":[10.6066,0.35,-10.6066,0.0,0.38268,0.0,-0.92388],"Color":"#3D7BE0","Size":[8.0,0.4,8.0]}},
+{"children":[
+{"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[23.02919,5.0,-6.75695,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[23.02919,10.6,-6.75695,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[119.56812,3.6,24.23766,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.44,7.2,1.44]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[119.56812,8.1,24.23766,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[6.3,3.6,6.3]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[119.56812,10.8,24.23766,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[4.5,3.06,4.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[119.56812,12.96,24.23766,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[2.7,2.16,2.7]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[101.19119,4.4,68.14941,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.76,8.8,1.76]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[101.19119,9.9,68.14941,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[7.7,4.4,7.7]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[101.19119,13.2,68.14941,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[5.5,3.74,5.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[101.19119,15.84,68.14941,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.3,2.64,3.3]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[67.40882,5.2,101.68604,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[2.08,10.4,2.08]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[67.40882,11.7,101.68604,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[9.1,5.2,9.1]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[67.40882,15.6,101.68604,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[6.5,4.42,6.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[67.40882,18.72,101.68604,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.9,3.12,3.9]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[23.36406,3.6,119.74189,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.44,7.2,1.44]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[23.36406,8.1,119.74189,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[6.3,3.6,6.3]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[23.36406,10.8,119.74189,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[4.5,3.06,4.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[23.36406,12.96,119.74189,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[2.7,2.16,2.7]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-24.23766,4.4,119.56812,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.76,8.8,1.76]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-24.23766,9.9,119.56812,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[7.7,4.4,7.7]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-24.23766,13.2,119.56812,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[5.5,3.74,5.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-24.23766,15.84,119.56812,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.3,2.64,3.3]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-68.14941,5.2,101.19119,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[2.08,10.4,2.08]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-68.14941,11.7,101.19119,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[9.1,5.2,9.1]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-68.14941,15.6,101.19119,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[6.5,4.42,6.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-68.14941,18.72,101.19119,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.9,3.12,3.9]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-101.68604,3.6,67.40882,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.44,7.2,1.44]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-101.68604,8.1,67.40882,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[6.3,3.6,6.3]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-101.68604,10.8,67.40882,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[4.5,3.06,4.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-101.68604,12.96,67.40882,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[2.7,2.16,2.7]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-119.74189,4.4,23.36406,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.76,8.8,1.76]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-119.74189,9.9,23.36406,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[7.7,4.4,7.7]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-119.74189,13.2,23.36406,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[5.5,3.74,5.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-119.74189,15.84,23.36406,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.3,2.64,3.3]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-119.56812,5.2,-24.23766,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[2.08,10.4,2.08]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-119.56812,11.7,-24.23766,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[9.1,5.2,9.1]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-119.56812,15.6,-24.23766,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[6.5,4.42,6.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-119.56812,18.72,-24.23766,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.9,3.12,3.9]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-101.19119,3.6,-68.14941,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.44,7.2,1.44]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-101.19119,8.1,-68.14941,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[6.3,3.6,6.3]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-101.19119,10.8,-68.14941,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[4.5,3.06,4.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-101.19119,12.96,-68.14941,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[2.7,2.16,2.7]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-67.40882,4.4,-101.68604,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.76,8.8,1.76]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-67.40882,9.9,-101.68604,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[7.7,4.4,7.7]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-67.40882,13.2,-101.68604,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[5.5,3.74,5.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-67.40882,15.84,-101.68604,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.3,2.64,3.3]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[-23.36406,5.2,-119.74189,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[2.08,10.4,2.08]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-23.36406,11.7,-119.74189,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[9.1,5.2,9.1]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-23.36406,15.6,-119.74189,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[6.5,4.42,6.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[-23.36406,18.72,-119.74189,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.9,3.12,3.9]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[24.23766,3.6,-119.56812,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.44,7.2,1.44]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[24.23766,8.1,-119.56812,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[6.3,3.6,6.3]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[24.23766,10.8,-119.56812,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[4.5,3.06,4.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[24.23766,12.96,-119.56812,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[2.7,2.16,2.7]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[68.14941,4.4,-101.19119,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.76,8.8,1.76]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[68.14941,9.9,-101.19119,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[7.7,4.4,7.7]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[68.14941,13.2,-101.19119,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[5.5,3.74,5.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[68.14941,15.84,-101.19119,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.3,2.64,3.3]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[101.68604,5.2,-67.40882,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[2.08,10.4,2.08]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[101.68604,11.7,-67.40882,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[9.1,5.2,9.1]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[101.68604,15.6,-67.40882,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[6.5,4.42,6.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[101.68604,18.72,-67.40882,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[3.9,3.12,3.9]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Kmen","props":{"Anchored":true,"CFrame":[119.74189,3.6,-23.36406,0.0,0.0,0.0,1.0],"Color":"#7A5230","Material":"Wood","Shape":"Cylinder","Size":[1.44,7.2,1.44]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[119.74189,8.1,-23.36406,0.0,0.0,0.0,1.0],"Color":"#4C9A3A","Material":"Grass","Size":[6.3,3.6,6.3]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[119.74189,10.8,-23.36406,0.0,0.25882,0.0,0.96593],"Color":"#5BAE45","Material":"Grass","Size":[4.5,3.06,4.5]}},
+{"class":"Part","name":"Listí","props":{"Anchored":true,"CFrame":[119.74189,12.96,-23.36406,0.0,0.5,0.0,0.86603],"Color":"#6CC053","Material":"Grass","Size":[2.7,2.16,2.7]}}],"class":"Model","name":"Strom"},
+{"children":[
+{"class":"Part","name":"Základ","props":{"Anchored":true,"CFrame":[-46.0,0.4,-46.0,0.0,0.0,0.0,1.0],"Color":"#C9CDD3","Material":"Concrete","Size":[64.0,0.8,64.0]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":110.0,"Offset":[0.0,5.0,0.0],"Text":"Volný pozemek","TextSize":24.0}}],"class":"Part","name":"Vchod","props":{"Anchored":true,"CFrame":[-46.0,0.9,-19.0,0.0,0.0,0.0,1.0],"Color":"#E0533D","Material":"Neon","Size":[10.0,0.4,7.0]}},
+{"class":"Part","name":"Pás","props":{"Anchored":true,"CFrame":[-52.0,1.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[40.0,1.0,6.0],"Velocity":[-12.0,0.0,0.0]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[-52.0,2.0,-54.7,0.0,0.0,0.0,1.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[-52.0,2.0,-61.3,0.0,0.0,0.0,1.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":60.0,"Offset":[0.0,5.0,0.0],"Text":"Výkup","TextSize":18.0}}],"class":"Part","name":"Výkup","props":{"Anchored":true,"CFrame":[-73.5,2.4,-58.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#E0533D","Material":"Neon","Size":[3.0,4.0,7.0],"Transparency":0.25}},
+{"class":"Part","name":"Skříň","props":{"Anchored":true,"CFrame":[-76.0,4.0,-58.0,0.0,0.0,0.0,1.0],"Color":"#5B626D","Material":"Metal","Size":[3.0,8.0,9.0]}},
+{"children":[
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-36.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-36.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#E8A92C","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":5.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-36.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 1"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-42.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-42.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#3D9BE0","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":10.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-42.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 2"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-48.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-48.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#8B5CC7","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":25.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.8}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-48.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 3"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-54.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-54.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#E0533D","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":60.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":2.0}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-54.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 4"},
+{"children":[
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[-61.0,5.0,-54.2,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[-61.0,5.0,-61.8,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[-61.0,8.8,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[1.4,1.2,9.0]}},
+{"class":"Part","name":"Paprsek","props":{"Anchored":true,"CFrame":[-61.0,5.0,-58.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#54E0C7","Material":"Neon","Size":[0.5,6.4,6.0],"Transparency":0.5}}],"class":"Model","name":"Vylepšovač"},
+{"children":[
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-46.0,7.0,-77.5,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[64.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-77.5,7.0,-46.0,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-14.5,7.0,-46.0,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-66.0,7.0,-14.5,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-26.0,7.0,-14.5,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}}],"class":"Model","name":"Zdi"},
+{"children":[
+{"class":"Part","name":"Pruh","props":{"Anchored":true,"CFrame":[-46.0,11.6,-13.8,0.0,0.0,0.0,1.0],"Color":"#E0533D","Material":"Neon","Size":[60.0,2.4,0.5]}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[-66.0,6.5,-13.9,0.0,0.0,0.0,1.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[-26.0,6.5,-13.9,0.0,0.0,0.0,1.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}}],"class":"Model","name":"Okna a nápis"},
+{"children":[
+{"class":"Part","name":"Střecha","props":{"Anchored":true,"CFrame":[-46.0,13.6,-46.0,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[66.0,0.8,66.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-60.0,13.0,-42.0,0.0,0.0,0.0,1.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-32.0,13.0,-42.0,0.0,0.0,0.0,1.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}}],"class":"Model","name":"Střecha"},
+{"children":[
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,1.3,-24.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,2.3,-26.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,3.3,-28.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,4.3,-30.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,5.3,-32.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,6.3,-34.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,7.3,-36.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,8.3,-38.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,9.3,-40.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,10.3,-42.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,11.3,-44.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,12.3,-46.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-18.5,13.3,-48.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}}],"class":"Model","name":"Schody"},
+{"children":[
+{"class":"Part","name":"Tráva","props":{"Anchored":true,"CFrame":[-46.0,14.2,-46.0,0.0,0.0,0.0,1.0],"Color":"#77B85C","Material":"Grass","Size":[40.0,0.6,40.0]}},
+{"class":"Part","name":"Bazén","props":{"Anchored":true,"CFrame":[-52.0,14.9,-46.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#4DB6E8","Material":"Water","Size":[16.0,1.0,12.0],"Transparency":0.25}},
+{"class":"Part","name":"Slunečník","props":{"Anchored":true,"CFrame":[-36.0,19.0,-40.0,0.0,0.0,0.0,1.0],"Color":"#E0533D","Shape":"Cylinder","Size":[10.0,0.6,10.0]}},
+{"class":"Part","name":"Tyč","props":{"Anchored":true,"CFrame":[-36.0,16.6,-40.0,0.0,0.0,0.0,1.0],"Color":"#FFFFFF","Material":"Metal","Shape":"Cylinder","Size":[0.5,5.0,0.5]}}],"class":"Model","name":"Terasa"},
+{"children":[
+{"class":"Part","name":"Podstavec","props":{"Anchored":true,"CFrame":[-46.0,1.8,-32.0,0.0,0.0,0.0,1.0],"Color":"#8C8F94","Material":"Slate","Size":[8.0,2.0,8.0]}},
+{"children":[
+{"class":"ParticleEmitter","props":{"Color":"#FFE28A","Style":"Sparkles"}}],"class":"Part","name":"Zlatá kostka","props":{"Anchored":true,"CFrame":[-46.0,7.6,-32.0,0.27782,-0.11508,0.36497,0.88112],"Color":"#FFC93C","Material":"Metal","Reflectance":0.35,"Size":[5.0,5.0,5.0]}}],"class":"Model","name":"Socha"}],"class":"Folder","name":"Věci"},
+{"children":[
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 1"}},
+{"class":"IntValue","name":"Cena"},
+{"class":"StringValue","name":"Po"},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 1 (zdarma)\n0 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-36.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 2"}},
+{"class":"IntValue","name":"Cena","props":{"Value":40.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 1"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 2\n40 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-42.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Vylepšovač"}},
+{"class":"IntValue","name":"Cena","props":{"Value":150.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Vylepšovač ×2\n150 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-61.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Zdi"}},
+{"class":"IntValue","name":"Cena","props":{"Value":200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zdi\n200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-70.0,1.0,-36.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 3"}},
+{"class":"IntValue","name":"Cena","props":{"Value":400.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Vylepšovač"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 3\n400 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-48.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Okna a nápis"}},
+{"class":"IntValue","name":"Cena","props":{"Value":500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Zdi"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Okna a nápis\n500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-70.0,1.0,-29.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Střecha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":900.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Okna a nápis"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Střecha\n900 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-70.0,1.0,-22.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 4"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 3"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 4\n1500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-54.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Schody"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Střecha"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Schody na střechu\n1200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-26.0,1.0,-22.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Terasa"}},
+{"class":"IntValue","name":"Cena","props":{"Value":3000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Schody"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Terasa s bazénem\n3000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-26.0,1.0,-30.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Socha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":6000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Terasa"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zlatá kostka\n6000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-46.0,1.0,-39.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}}],"class":"Folder","name":"Tlačítka"}],"class":"Model","name":"Pozemek1"},
+{"children":[
+{"class":"Part","name":"Základ","props":{"Anchored":true,"CFrame":[46.0,0.4,-46.0,0.0,0.0,0.0,1.0],"Color":"#C9CDD3","Material":"Concrete","Size":[64.0,0.8,64.0]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":110.0,"Offset":[0.0,5.0,0.0],"Text":"Volný pozemek","TextSize":24.0}}],"class":"Part","name":"Vchod","props":{"Anchored":true,"CFrame":[46.0,0.9,-19.0,0.0,0.0,0.0,1.0],"Color":"#3D7BE0","Material":"Neon","Size":[10.0,0.4,7.0]}},
+{"class":"Part","name":"Pás","props":{"Anchored":true,"CFrame":[40.0,1.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[40.0,1.0,6.0],"Velocity":[-12.0,0.0,0.0]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[40.0,2.0,-54.7,0.0,0.0,0.0,1.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[40.0,2.0,-61.3,0.0,0.0,0.0,1.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":60.0,"Offset":[0.0,5.0,0.0],"Text":"Výkup","TextSize":18.0}}],"class":"Part","name":"Výkup","props":{"Anchored":true,"CFrame":[18.5,2.4,-58.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#3D7BE0","Material":"Neon","Size":[3.0,4.0,7.0],"Transparency":0.25}},
+{"class":"Part","name":"Skříň","props":{"Anchored":true,"CFrame":[16.0,4.0,-58.0,0.0,0.0,0.0,1.0],"Color":"#5B626D","Material":"Metal","Size":[3.0,8.0,9.0]}},
+{"children":[
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[56.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[56.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#E8A92C","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":5.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[56.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 1"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[50.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[50.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#3D9BE0","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":10.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[50.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 2"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[44.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[44.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#8B5CC7","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":25.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.8}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[44.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 3"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[38.0,5.0,-64.5,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[38.0,10.0,-61.5,0.0,0.0,0.0,1.0],"Color":"#E0533D","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":60.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":2.0}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[38.0,8.4,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 4"},
+{"children":[
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[31.0,5.0,-54.2,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[31.0,5.0,-61.8,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[31.0,8.8,-58.0,0.0,0.0,0.0,1.0],"Color":"#30353E","Material":"Metal","Size":[1.4,1.2,9.0]}},
+{"class":"Part","name":"Paprsek","props":{"Anchored":true,"CFrame":[31.0,5.0,-58.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#54E0C7","Material":"Neon","Size":[0.5,6.4,6.0],"Transparency":0.5}}],"class":"Model","name":"Vylepšovač"},
+{"children":[
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[46.0,7.0,-77.5,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[64.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[14.5,7.0,-46.0,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[77.5,7.0,-46.0,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[26.0,7.0,-14.5,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[66.0,7.0,-14.5,0.0,0.0,0.0,1.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}}],"class":"Model","name":"Zdi"},
+{"children":[
+{"class":"Part","name":"Pruh","props":{"Anchored":true,"CFrame":[46.0,11.6,-13.8,0.0,0.0,0.0,1.0],"Color":"#3D7BE0","Material":"Neon","Size":[60.0,2.4,0.5]}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[26.0,6.5,-13.9,0.0,0.0,0.0,1.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[66.0,6.5,-13.9,0.0,0.0,0.0,1.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}}],"class":"Model","name":"Okna a nápis"},
+{"children":[
+{"class":"Part","name":"Střecha","props":{"Anchored":true,"CFrame":[46.0,13.6,-46.0,0.0,0.0,0.0,1.0],"Color":"#6B727D","Material":"Metal","Size":[66.0,0.8,66.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[32.0,13.0,-42.0,0.0,0.0,0.0,1.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[60.0,13.0,-42.0,0.0,0.0,0.0,1.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}}],"class":"Model","name":"Střecha"},
+{"children":[
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,1.3,-24.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,2.3,-26.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,3.3,-28.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,4.3,-30.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,5.3,-32.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,6.3,-34.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,7.3,-36.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,8.3,-38.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,9.3,-40.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,10.3,-42.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,11.3,-44.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,12.3,-46.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[73.5,13.3,-48.0,0.0,0.0,0.0,1.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}}],"class":"Model","name":"Schody"},
+{"children":[
+{"class":"Part","name":"Tráva","props":{"Anchored":true,"CFrame":[46.0,14.2,-46.0,0.0,0.0,0.0,1.0],"Color":"#77B85C","Material":"Grass","Size":[40.0,0.6,40.0]}},
+{"class":"Part","name":"Bazén","props":{"Anchored":true,"CFrame":[40.0,14.9,-46.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#4DB6E8","Material":"Water","Size":[16.0,1.0,12.0],"Transparency":0.25}},
+{"class":"Part","name":"Slunečník","props":{"Anchored":true,"CFrame":[56.0,19.0,-40.0,0.0,0.0,0.0,1.0],"Color":"#3D7BE0","Shape":"Cylinder","Size":[10.0,0.6,10.0]}},
+{"class":"Part","name":"Tyč","props":{"Anchored":true,"CFrame":[56.0,16.6,-40.0,0.0,0.0,0.0,1.0],"Color":"#FFFFFF","Material":"Metal","Shape":"Cylinder","Size":[0.5,5.0,0.5]}}],"class":"Model","name":"Terasa"},
+{"children":[
+{"class":"Part","name":"Podstavec","props":{"Anchored":true,"CFrame":[46.0,1.8,-32.0,0.0,0.0,0.0,1.0],"Color":"#8C8F94","Material":"Slate","Size":[8.0,2.0,8.0]}},
+{"children":[
+{"class":"ParticleEmitter","props":{"Color":"#FFE28A","Style":"Sparkles"}}],"class":"Part","name":"Zlatá kostka","props":{"Anchored":true,"CFrame":[46.0,7.6,-32.0,0.27782,-0.11508,0.36497,0.88112],"Color":"#FFC93C","Material":"Metal","Reflectance":0.35,"Size":[5.0,5.0,5.0]}}],"class":"Model","name":"Socha"}],"class":"Folder","name":"Věci"},
+{"children":[
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 1"}},
+{"class":"IntValue","name":"Cena"},
+{"class":"StringValue","name":"Po"},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 1 (zdarma)\n0 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[56.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 2"}},
+{"class":"IntValue","name":"Cena","props":{"Value":40.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 1"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 2\n40 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[50.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Vylepšovač"}},
+{"class":"IntValue","name":"Cena","props":{"Value":150.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Vylepšovač ×2\n150 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[31.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Zdi"}},
+{"class":"IntValue","name":"Cena","props":{"Value":200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zdi\n200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[22.0,1.0,-36.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 3"}},
+{"class":"IntValue","name":"Cena","props":{"Value":400.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Vylepšovač"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 3\n400 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[44.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Okna a nápis"}},
+{"class":"IntValue","name":"Cena","props":{"Value":500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Zdi"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Okna a nápis\n500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[22.0,1.0,-29.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Střecha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":900.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Okna a nápis"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Střecha\n900 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[22.0,1.0,-22.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 4"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 3"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 4\n1500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[38.0,1.0,-49.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Schody"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Střecha"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Schody na střechu\n1200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[66.0,1.0,-22.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Terasa"}},
+{"class":"IntValue","name":"Cena","props":{"Value":3000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Schody"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Terasa s bazénem\n3000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[66.0,1.0,-30.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Socha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":6000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Terasa"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zlatá kostka\n6000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[46.0,1.0,-39.0,0.0,0.0,0.0,1.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}}],"class":"Folder","name":"Tlačítka"}],"class":"Model","name":"Pozemek2"},
+{"children":[
+{"class":"Part","name":"Základ","props":{"Anchored":true,"CFrame":[-46.0,0.4,46.0,0.0,1.0,0.0,-0.0],"Color":"#C9CDD3","Material":"Concrete","Size":[64.0,0.8,64.0]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":110.0,"Offset":[0.0,5.0,0.0],"Text":"Volný pozemek","TextSize":24.0}}],"class":"Part","name":"Vchod","props":{"Anchored":true,"CFrame":[-46.0,0.9,19.0,0.0,1.0,0.0,-0.0],"Color":"#2FA36B","Material":"Neon","Size":[10.0,0.4,7.0]}},
+{"class":"Part","name":"Pás","props":{"Anchored":true,"CFrame":[-40.0,1.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[40.0,1.0,6.0],"Velocity":[12.0,0.0,0.0]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[-40.0,2.0,54.7,0.0,1.0,0.0,-0.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[-40.0,2.0,61.3,0.0,1.0,0.0,-0.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":60.0,"Offset":[0.0,5.0,0.0],"Text":"Výkup","TextSize":18.0}}],"class":"Part","name":"Výkup","props":{"Anchored":true,"CFrame":[-18.5,2.4,58.0,0.0,1.0,0.0,-0.0],"CanCollide":false,"Color":"#2FA36B","Material":"Neon","Size":[3.0,4.0,7.0],"Transparency":0.25}},
+{"class":"Part","name":"Skříň","props":{"Anchored":true,"CFrame":[-16.0,4.0,58.0,0.0,1.0,0.0,-0.0],"Color":"#5B626D","Material":"Metal","Size":[3.0,8.0,9.0]}},
+{"children":[
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-56.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-56.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#E8A92C","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":5.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-56.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 1"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-50.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-50.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#3D9BE0","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":10.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-50.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 2"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-44.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-44.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#8B5CC7","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":25.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.8}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-44.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 3"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[-38.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[-38.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#E0533D","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":60.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":2.0}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[-38.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 4"},
+{"children":[
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[-31.0,5.0,54.2,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[-31.0,5.0,61.8,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[-31.0,8.8,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[1.4,1.2,9.0]}},
+{"class":"Part","name":"Paprsek","props":{"Anchored":true,"CFrame":[-31.0,5.0,58.0,0.0,1.0,0.0,-0.0],"CanCollide":false,"Color":"#54E0C7","Material":"Neon","Size":[0.5,6.4,6.0],"Transparency":0.5}}],"class":"Model","name":"Vylepšovač"},
+{"children":[
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-46.0,7.0,77.5,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[64.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-14.5,7.0,46.0,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-77.5,7.0,46.0,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-26.0,7.0,14.5,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[-66.0,7.0,14.5,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}}],"class":"Model","name":"Zdi"},
+{"children":[
+{"class":"Part","name":"Pruh","props":{"Anchored":true,"CFrame":[-46.0,11.6,13.8,0.0,1.0,0.0,-0.0],"Color":"#2FA36B","Material":"Neon","Size":[60.0,2.4,0.5]}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[-26.0,6.5,13.9,0.0,1.0,0.0,-0.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[-66.0,6.5,13.9,0.0,1.0,0.0,-0.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}}],"class":"Model","name":"Okna a nápis"},
+{"children":[
+{"class":"Part","name":"Střecha","props":{"Anchored":true,"CFrame":[-46.0,13.6,46.0,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[66.0,0.8,66.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-32.0,13.0,42.0,0.0,1.0,0.0,-0.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-60.0,13.0,42.0,0.0,1.0,0.0,-0.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}}],"class":"Model","name":"Střecha"},
+{"children":[
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,1.3,24.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,2.3,26.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,3.3,28.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,4.3,30.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,5.3,32.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,6.3,34.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,7.3,36.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,8.3,38.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,9.3,40.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,10.3,42.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,11.3,44.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,12.3,46.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[-73.5,13.3,48.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}}],"class":"Model","name":"Schody"},
+{"children":[
+{"class":"Part","name":"Tráva","props":{"Anchored":true,"CFrame":[-46.0,14.2,46.0,0.0,1.0,0.0,-0.0],"Color":"#77B85C","Material":"Grass","Size":[40.0,0.6,40.0]}},
+{"class":"Part","name":"Bazén","props":{"Anchored":true,"CFrame":[-40.0,14.9,46.0,0.0,1.0,0.0,-0.0],"CanCollide":false,"Color":"#4DB6E8","Material":"Water","Size":[16.0,1.0,12.0],"Transparency":0.25}},
+{"class":"Part","name":"Slunečník","props":{"Anchored":true,"CFrame":[-56.0,19.0,40.0,0.0,1.0,0.0,-0.0],"Color":"#2FA36B","Shape":"Cylinder","Size":[10.0,0.6,10.0]}},
+{"class":"Part","name":"Tyč","props":{"Anchored":true,"CFrame":[-56.0,16.6,40.0,0.0,1.0,0.0,-0.0],"Color":"#FFFFFF","Material":"Metal","Shape":"Cylinder","Size":[0.5,5.0,0.5]}}],"class":"Model","name":"Terasa"},
+{"children":[
+{"class":"Part","name":"Podstavec","props":{"Anchored":true,"CFrame":[-46.0,1.8,32.0,0.0,1.0,0.0,-0.0],"Color":"#8C8F94","Material":"Slate","Size":[8.0,2.0,8.0]}},
+{"children":[
+{"class":"ParticleEmitter","props":{"Color":"#FFE28A","Style":"Sparkles"}}],"class":"Part","name":"Zlatá kostka","props":{"Anchored":true,"CFrame":[-46.0,7.6,32.0,0.36497,0.88112,-0.27782,0.11508],"Color":"#FFC93C","Material":"Metal","Reflectance":0.35,"Size":[5.0,5.0,5.0]}}],"class":"Model","name":"Socha"}],"class":"Folder","name":"Věci"},
+{"children":[
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 1"}},
+{"class":"IntValue","name":"Cena"},
+{"class":"StringValue","name":"Po"},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 1 (zdarma)\n0 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-56.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 2"}},
+{"class":"IntValue","name":"Cena","props":{"Value":40.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 1"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 2\n40 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-50.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Vylepšovač"}},
+{"class":"IntValue","name":"Cena","props":{"Value":150.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Vylepšovač ×2\n150 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-31.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Zdi"}},
+{"class":"IntValue","name":"Cena","props":{"Value":200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zdi\n200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-22.0,1.0,36.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 3"}},
+{"class":"IntValue","name":"Cena","props":{"Value":400.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Vylepšovač"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 3\n400 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-44.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Okna a nápis"}},
+{"class":"IntValue","name":"Cena","props":{"Value":500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Zdi"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Okna a nápis\n500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-22.0,1.0,29.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Střecha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":900.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Okna a nápis"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Střecha\n900 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-22.0,1.0,22.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 4"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 3"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 4\n1500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-38.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Schody"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Střecha"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Schody na střechu\n1200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-66.0,1.0,22.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Terasa"}},
+{"class":"IntValue","name":"Cena","props":{"Value":3000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Schody"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Terasa s bazénem\n3000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-66.0,1.0,30.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Socha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":6000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Terasa"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zlatá kostka\n6000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[-46.0,1.0,39.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}}],"class":"Folder","name":"Tlačítka"}],"class":"Model","name":"Pozemek3"},
+{"children":[
+{"class":"Part","name":"Základ","props":{"Anchored":true,"CFrame":[46.0,0.4,46.0,0.0,1.0,0.0,-0.0],"Color":"#C9CDD3","Material":"Concrete","Size":[64.0,0.8,64.0]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":110.0,"Offset":[0.0,5.0,0.0],"Text":"Volný pozemek","TextSize":24.0}}],"class":"Part","name":"Vchod","props":{"Anchored":true,"CFrame":[46.0,0.9,19.0,0.0,1.0,0.0,-0.0],"Color":"#E8A92C","Material":"Neon","Size":[10.0,0.4,7.0]}},
+{"class":"Part","name":"Pás","props":{"Anchored":true,"CFrame":[52.0,1.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[40.0,1.0,6.0],"Velocity":[12.0,0.0,0.0]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[52.0,2.0,54.7,0.0,1.0,0.0,-0.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"class":"Part","name":"Bok","props":{"Anchored":true,"CFrame":[52.0,2.0,61.3,0.0,1.0,0.0,-0.0],"Color":"#8A9099","Material":"Metal","Size":[40.0,1.4,0.6]}},
+{"children":[
+{"class":"BillboardGui","props":{"MaxDistance":60.0,"Offset":[0.0,5.0,0.0],"Text":"Výkup","TextSize":18.0}}],"class":"Part","name":"Výkup","props":{"Anchored":true,"CFrame":[73.5,2.4,58.0,0.0,1.0,0.0,-0.0],"CanCollide":false,"Color":"#E8A92C","Material":"Neon","Size":[3.0,4.0,7.0],"Transparency":0.25}},
+{"class":"Part","name":"Skříň","props":{"Anchored":true,"CFrame":[76.0,4.0,58.0,0.0,1.0,0.0,-0.0],"Color":"#5B626D","Material":"Metal","Size":[3.0,8.0,9.0]}},
+{"children":[
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[36.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[36.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#E8A92C","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":5.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[36.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 1"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[42.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[42.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#3D9BE0","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":10.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.6}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[42.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 2"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[48.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[48.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#8B5CC7","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":25.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":1.8}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[48.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 3"},
+{"children":[
+{"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[54.0,5.0,64.5,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[3.0,9.0,3.0]}},
+{"class":"Part","name":"Rameno","props":{"Anchored":true,"CFrame":[54.0,10.0,61.5,0.0,1.0,0.0,-0.0],"Color":"#E0533D","Size":[4.0,2.4,9.0]}},
+{"children":[
+{"class":"IntValue","name":"Hodnota","props":{"Value":60.0}},
+{"class":"NumberValue","name":"Interval","props":{"Value":2.0}}],"class":"Part","name":"Tryska","props":{"Anchored":true,"CFrame":[54.0,8.4,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Shape":"Cylinder","Size":[2.0,1.0,2.0]}}],"class":"Model","name":"Stroj 4"},
+{"children":[
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[61.0,5.0,54.2,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[61.0,5.0,61.8,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[1.4,7.0,1.4]}},
+{"class":"Part","name":"Rám","props":{"Anchored":true,"CFrame":[61.0,8.8,58.0,0.0,1.0,0.0,-0.0],"Color":"#30353E","Material":"Metal","Size":[1.4,1.2,9.0]}},
+{"class":"Part","name":"Paprsek","props":{"Anchored":true,"CFrame":[61.0,5.0,58.0,0.0,1.0,0.0,-0.0],"CanCollide":false,"Color":"#54E0C7","Material":"Neon","Size":[0.5,6.4,6.0],"Transparency":0.5}}],"class":"Model","name":"Vylepšovač"},
+{"children":[
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[46.0,7.0,77.5,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[64.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[77.5,7.0,46.0,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[14.5,7.0,46.0,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[1.0,12.4,62.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[66.0,7.0,14.5,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}},
+{"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[26.0,7.0,14.5,0.0,1.0,0.0,-0.0],"Color":"#E9E3D5","Material":"Brick","Size":[24.0,12.4,1.0]}}],"class":"Model","name":"Zdi"},
+{"children":[
+{"class":"Part","name":"Pruh","props":{"Anchored":true,"CFrame":[46.0,11.6,13.8,0.0,1.0,0.0,-0.0],"Color":"#E8A92C","Material":"Neon","Size":[60.0,2.4,0.5]}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[66.0,6.5,13.9,0.0,1.0,0.0,-0.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}},
+{"class":"Part","name":"Okno","props":{"Anchored":true,"CFrame":[26.0,6.5,13.9,0.0,1.0,0.0,-0.0],"Color":"#BFE6F7","Material":"Glass","Size":[14.0,5.0,0.3],"Transparency":0.3}}],"class":"Model","name":"Okna a nápis"},
+{"children":[
+{"class":"Part","name":"Střecha","props":{"Anchored":true,"CFrame":[46.0,13.6,46.0,0.0,1.0,0.0,-0.0],"Color":"#6B727D","Material":"Metal","Size":[66.0,0.8,66.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[60.0,13.0,42.0,0.0,1.0,0.0,-0.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}},
+{"children":[
+{"class":"PointLight","props":{"Brightness":1.4,"Range":34.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[32.0,13.0,42.0,0.0,1.0,0.0,-0.0],"Color":"#FFF6DD","Material":"Neon","Size":[10.0,0.4,3.0]}}],"class":"Model","name":"Střecha"},
+{"children":[
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,1.3,24.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,2.3,26.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,3.3,28.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,4.3,30.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,5.3,32.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,6.3,34.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,7.3,36.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,8.3,38.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,9.3,40.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,10.3,42.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,11.3,44.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,12.3,46.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}},
+{"class":"Part","name":"Schod","props":{"Anchored":true,"CFrame":[18.5,13.3,48.0,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[6.0,1.0,2.0]}}],"class":"Model","name":"Schody"},
+{"children":[
+{"class":"Part","name":"Tráva","props":{"Anchored":true,"CFrame":[46.0,14.2,46.0,0.0,1.0,0.0,-0.0],"Color":"#77B85C","Material":"Grass","Size":[40.0,0.6,40.0]}},
+{"class":"Part","name":"Bazén","props":{"Anchored":true,"CFrame":[52.0,14.9,46.0,0.0,1.0,0.0,-0.0],"CanCollide":false,"Color":"#4DB6E8","Material":"Water","Size":[16.0,1.0,12.0],"Transparency":0.25}},
+{"class":"Part","name":"Slunečník","props":{"Anchored":true,"CFrame":[36.0,19.0,40.0,0.0,1.0,0.0,-0.0],"Color":"#E8A92C","Shape":"Cylinder","Size":[10.0,0.6,10.0]}},
+{"class":"Part","name":"Tyč","props":{"Anchored":true,"CFrame":[36.0,16.6,40.0,0.0,1.0,0.0,-0.0],"Color":"#FFFFFF","Material":"Metal","Shape":"Cylinder","Size":[0.5,5.0,0.5]}}],"class":"Model","name":"Terasa"},
+{"children":[
+{"class":"Part","name":"Podstavec","props":{"Anchored":true,"CFrame":[46.0,1.8,32.0,0.0,1.0,0.0,-0.0],"Color":"#8C8F94","Material":"Slate","Size":[8.0,2.0,8.0]}},
+{"children":[
+{"class":"ParticleEmitter","props":{"Color":"#FFE28A","Style":"Sparkles"}}],"class":"Part","name":"Zlatá kostka","props":{"Anchored":true,"CFrame":[46.0,7.6,32.0,0.36497,0.88112,-0.27782,0.11508],"Color":"#FFC93C","Material":"Metal","Reflectance":0.35,"Size":[5.0,5.0,5.0]}}],"class":"Model","name":"Socha"}],"class":"Folder","name":"Věci"},
+{"children":[
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 1"}},
+{"class":"IntValue","name":"Cena"},
+{"class":"StringValue","name":"Po"},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 1 (zdarma)\n0 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[36.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 2"}},
+{"class":"IntValue","name":"Cena","props":{"Value":40.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 1"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 2\n40 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[42.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Vylepšovač"}},
+{"class":"IntValue","name":"Cena","props":{"Value":150.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Vylepšovač ×2\n150 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[61.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Zdi"}},
+{"class":"IntValue","name":"Cena","props":{"Value":200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 2"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zdi\n200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[70.0,1.0,36.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 3"}},
+{"class":"IntValue","name":"Cena","props":{"Value":400.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Vylepšovač"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 3\n400 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[48.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Okna a nápis"}},
+{"class":"IntValue","name":"Cena","props":{"Value":500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Zdi"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Okna a nápis\n500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[70.0,1.0,29.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Střecha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":900.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Okna a nápis"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Střecha\n900 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[70.0,1.0,22.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Stroj 4"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1500.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Stroj 3"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Stroj 4\n1500 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[54.0,1.0,49.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Schody"}},
+{"class":"IntValue","name":"Cena","props":{"Value":1200.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Střecha"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Schody na střechu\n1200 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[26.0,1.0,22.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Terasa"}},
+{"class":"IntValue","name":"Cena","props":{"Value":3000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Schody"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Terasa s bazénem\n3000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[26.0,1.0,30.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}},
+{"children":[
+{"class":"StringValue","name":"Věc","props":{"Value":"Socha"}},
+{"class":"IntValue","name":"Cena","props":{"Value":6000.0}},
+{"class":"StringValue","name":"Po","props":{"Value":"Terasa"}},
+{"class":"BillboardGui","props":{"MaxDistance":45.0,"Text":"Zlatá kostka\n6000 $","TextSize":18.0}}],"class":"Part","name":"Tlačítko","props":{"Anchored":true,"CFrame":[46.0,1.0,39.0,0.0,1.0,0.0,-0.0],"Color":"#35B36B","Material":"Neon","Shape":"Cylinder","Size":[4.4,0.5,4.4]}}],"class":"Folder","name":"Tlačítka"}],"class":"Model","name":"Pozemek4"}],"class":"Workspace"},
+{"class":"Lighting","props":{"ClockTime":13.0}},
+{"class":"ReplicatedStorage"},
+{"class":"ServerStorage"},
+{"children":[
+{"class":"Script","name":"Továrny","props":{"Source":"local Players = game:GetService(\"Players\")\nlocal Debris = game:GetService(\"Debris\")\nlocal majitel = {}   -- hráč → pozemek\n\nPlayers.PlayerAdded:Connect(function(p)\n\tlocal ls = Instance.new(\"Folder\")\n\tls.Name = \"leaderstats\"\n\tlocal v = Instance.new(\"IntValue\")\n\tv.Name = \"Peníze\"\n\tv.Parent = ls\n\tls.Parent = p\n\tp:Notify(\"Najdi volný pozemek a stoupni si na zářivý vchod.\")\nend)\n\nlocal function Pozemek(m)\n\tlocal vchod, napis = m.Vchod, m.Vchod.BillboardGui\n\tlocal veci, tlacitka, vlastnik = {}, {}, nil\n\tfor _, v in ipairs(m[\"Věci\"]:GetChildren()) do\n\t\tveci[v.Name] = v\n\t\tv.Parent = nil\n\tend\n\tfor _, b in ipairs(m[\"Tlačítka\"]:GetChildren()) do\n\t\ttable.insert(tlacitka, { b = b, vec = b[\"Věc\"].Value, cena = b.Cena.Value, po = b.Po.Value, prodano = false })\n\t\tb.Parent = nil\n\tend\n\tlocal koupeno = {}\n\tlocal function ukaz()\n\t\tfor _, t in ipairs(tlacitka) do\n\t\t\tlocal vidim = vlastnik and not t.prodano and (t.po == \"\" or koupeno[t.po])\n\t\t\tt.b.Parent = vidim and m[\"Tlačítka\"] or nil\n\t\tend\n\tend\n\tlocal function stroj(v)\n\t\tlocal t = v:FindFirstChild(\"Tryska\")\n\t\tif not t then return end\n\t\tlocal muj = vlastnik\n\t\tspawn(function()\n\t\t\twhile vlastnik == muj and v.Parent do\n\t\t\t\tlocal k = Instance.new(\"Part\")\n\t\t\t\tk.Name = \"Kostka\"\n\t\t\t\tk.Size = Vector3.new(1.6, 1.6, 1.6)\n\t\t\t\tk.Color = v[\"Rameno\"].Color\n\t\t\t\tk.CFrame = CFrame.new(t.Position - Vector3.new(0, 1.6, 0))\n\t\t\t\tlocal h = Instance.new(\"NumberValue\")\n\t\t\t\th.Name = \"Hodnota\"\n\t\t\t\th.Value = t.Hodnota.Value\n\t\t\t\th.Parent = k\n\t\t\t\tk.Parent = workspace\n\t\t\t\tDebris:AddItem(k, 20)\n\t\t\t\twait(t.Interval.Value)\n\t\t\tend\n\t\tend)\n\tend\n\tfor _, t in ipairs(tlacitka) do\n\t\tt.b.Touched:Connect(function(hit)\n\t\t\tlocal p = Players:GetPlayerFromCharacter(hit.Parent)\n\t\t\tif not p or p ~= vlastnik or t.prodano then return end\n\t\t\tlocal penize = p.leaderstats[\"Peníze\"]\n\t\t\tif penize.Value < t.cena then\n\t\t\t\tp:Notify(\"Chybí ti ještě \" .. (t.cena - penize.Value) .. \" $\")\n\t\t\t\treturn\n\t\t\tend\n\t\t\tpenize.Value = penize.Value - t.cena\n\t\t\tt.prodano = true\n\t\t\tkoupeno[t.vec] = true\n\t\t\tlocal v = veci[t.vec]\n\t\t\tv.Parent = m\n\t\t\tworkspace:PlaySound(\"buy\", t.b.Position)\n\t\t\tstroj(v)\n\t\t\tukaz()\n\t\t\tif t.vec == \"Stroj 4\" then p:AwardBadge(\"stroje\", \"Továrník: všechny čtyři stroje\", 40) end\n\t\t\tif t.vec == \"Socha\" then p:AwardBadge(\"socha\", \"Magnát: zlatá kostka\", 100) end\n\t\tend)\n\tend\n\tlocal paprsek = veci[\"Vylepšovač\"].Paprsek\n\tpaprsek.Touched:Connect(function(hit)\n\t\tlocal h = hit:FindFirstChild(\"Hodnota\")\n\t\tif h and not hit:FindFirstChild(\"Lepší\") then\n\t\t\th.Value = h.Value * 2\n\t\t\thit.Material = \"Neon\"\n\t\t\tlocal z = Instance.new(\"BoolValue\")\n\t\t\tz.Name = \"Lepší\"\n\t\t\tz.Parent = hit\n\t\tend\n\tend)\n\tm[\"Výkup\"].Touched:Connect(function(hit)\n\t\tlocal h = hit:FindFirstChild(\"Hodnota\")\n\t\tif not h then return end\n\t\tif vlastnik and vlastnik.Parent then\n\t\t\tlocal v = vlastnik.leaderstats[\"Peníze\"]\n\t\t\tv.Value = v.Value + h.Value\n\t\tend\n\t\thit:Destroy()\n\tend)\n\tvchod.Touched:Connect(function(hit)\n\t\tlocal p = Players:GetPlayerFromCharacter(hit.Parent)\n\t\tif not p or vlastnik or majitel[p] then return end\n\t\tvlastnik = p\n\t\tmajitel[p] = m\n\t\tnapis.Text = \"Továrna: \" .. p.Name\n\t\tworkspace:PlaySound(\"checkpoint\", vchod.Position)\n\t\tp:Notify(\"Pozemek je tvůj! První stroj je zdarma.\")\n\t\tukaz()\n\tend)\n\tPlayers.PlayerRemoving:Connect(function(p)\n\t\tif p ~= vlastnik then return end\n\t\tvlastnik, majitel[p] = nil, nil\n\t\tnapis.Text = \"Volný pozemek\"\n\t\tkoupeno = {}\n\t\tfor _, t in ipairs(tlacitka) do t.prodano = false end\n\t\tfor _, v in pairs(veci) do v.Parent = nil end\n\t\tukaz()\n\tend)\nend\nfor i = 1, 4 do Pozemek(workspace[\"Pozemek\" .. i]) end\n"}}],"class":"ServerScriptService"},
+{"class":"StarterPack"}],"version":1}

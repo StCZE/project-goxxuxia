@@ -1,0 +1,11 @@
+[package]
+name = "goxx-server"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "goxxuxia-server"
+path = "src/main.rs"
+
+[dependencies]
+goxx-core = { version = "0.1.0", path = "../goxx-core" }

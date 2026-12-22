@@ -6,13 +6,21 @@ Vlastní herní platforma z kostek inspirovaná érou kolem roku 2016. Celá je 
 
 ## Spuštění
 
+**[Stáhni nejnovější verzi](https://github.com/StCZE/project-goxxuxia/releases/latest)**, celý ZIP rozbal a spusť `goxxuxia.exe`. Nic se neinstaluje. Potřebuješ 64bitový Windows a grafiku s podporou DirectX 12 nebo Vulkan.
+
+Program není digitálně podepsaný, takže Windows může ukázat modré okno „Systém Windows ochránil váš počítač“. Jestli souboru věříš, zvol **Další informace** a potom **Přesto spustit**.
+
+Profil, vlastní hry a postup se ukládají do složky `userdata` vedle programu.
+
+### Sestavení ze zdrojů
+
 Potřebuješ Windows, aktuální [Rust](https://rustup.rs) a nástroje Visual Studio C++ Build Tools. První sestavení trvá několik minut.
 
 ```powershell
 cargo build --release
 ```
 
-Hotový program je potom `target\release\goxxuxia.exe`. Můžeš ho zkopírovat kamkoli, nic se neinstaluje. Profil, vlastní hry a postup se ukládají do složky `userdata` vedle programu.
+Hotový program je potom `target\release\goxxuxia.exe`. Můžeš ho zkopírovat kamkoli.
 
 ## Co v tom je
 
@@ -103,7 +111,7 @@ Všichni potřebují stejnou verzi programu. Starší verze se k téhle nepřipo
 
 Spojení není šifrované a server nikoho neověřuje heslem. Hraj s lidmi, které znáš, a port nevystavuj do internetu bez rozmyslu.
 
-Samostatný server bez okna:
+Samostatný server bez okna. Ve staženém ZIPu je hned vedle `goxxuxia.exe`, takže `target\release\` vynech:
 
 ```powershell
 .\target\release\goxxuxia-server.exe run veze --port 53640

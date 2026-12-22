@@ -6,15 +6,23 @@ A brick-built game platform inspired by the era around 2016. Everything is writt
 
 ## Getting started
 
+**[Download the latest version](https://github.com/StCZE/project-goxxuxia/releases/latest)**, unpack the whole ZIP and start `goxxuxia.exe`. There is nothing to install. You need 64-bit Windows and a graphics card with DirectX 12 or Vulkan support.
+
+The program isn't digitally signed, so Windows may show a blue "Windows protected your PC" window. If you trust the download, choose **More info** and then **Run anyway**.
+
+Your profile, your own games and your progress are stored in the `userdata` folder next to the program.
+
+The program picks up the language of Windows on first start. To switch it, use the welcome window, the Settings page or Esc → Settings in a game.
+
+### Building from source
+
 You need Windows, a current version of [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools. The first build takes a few minutes.
 
 ```powershell
 cargo build --release
 ```
 
-The finished program is `target\release\goxxuxia.exe`. You can copy it anywhere, there is nothing to install. Your profile, your own games and your progress are stored in the `userdata` folder next to the program.
-
-The program picks up the language of Windows on first start. To switch it, use the welcome window, the Settings page or Esc → Settings in a game.
+The finished program is `target\release\goxxuxia.exe`. You can copy it anywhere.
 
 ## What's inside
 
@@ -122,7 +130,7 @@ Everyone needs the same version of the program. Older versions can't connect to 
 
 ### Standalone server
 
-It runs without a window:
+It runs without a window. In the downloaded ZIP it sits right next to `goxxuxia.exe`, so leave out `target\release\`:
 
 ```powershell
 .\target\release\goxxuxia-server.exe run veze --port 53640

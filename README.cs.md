@@ -201,3 +201,9 @@ cargo run -p goxx-server -- build places/src/namesti.lua places/src/ostrovy.lua 
 ```
 
 Klient umí pořídit kontrolní snímek bez klikání, například `goxxuxia.exe --play veze --lang de --wait 3 --shot snimek.png`.
+
+## Licence
+
+Projekt je pod [licencí MIT](LICENSE). Můžeš ho používat, upravovat i šířit, a to i komerčně, když zachováš údaj o autorovi a text licence.
+
+Použité knihovny a písma mají vlastní licence. Ve staženém ZIPu jsou v souboru `THIRD-PARTY-LICENSES.txt`.

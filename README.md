@@ -232,3 +232,9 @@ cargo run -p goxx-server -- build places/src/namesti.lua places/src/ostrovy.lua 
 ```
 
 The client can take a screenshot without any clicking, for example `goxxuxia.exe --play veze --lang en --wait 3 --shot screenshot.png`.
+
+## License
+
+The project is available under the [MIT License](LICENSE). You can use, modify and share it, including commercially, as long as you keep the copyright notice and the license text.
+
+The libraries and fonts it uses have their own licenses. The downloadable ZIP lists them in `THIRD-PARTY-LICENSES.txt`.

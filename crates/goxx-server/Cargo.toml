@@ -2,6 +2,7 @@
 name = "goxx-server"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [[bin]]
 name = "goxxuxia-server"

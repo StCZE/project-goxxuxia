@@ -1,195 +1,226 @@
 # Project Goxxuxia
 
-**Čeština** · [English](README.en.md)
+**English** · [Čeština](README.cs.md)
 
-Vlastní herní platforma z kostek inspirovaná érou kolem roku 2016. Celá je napsaná od nuly v Rustu: vykreslování, server, síť, skripty, domovské stránky i Studio. Názvy, logo, postavy, předměty, zvuky a hry jsou původní.
+A brick-built game platform inspired by the era around 2016. Everything is written from scratch in Rust: rendering, server, networking, scripting, the home pages and the Studio. The names, logo, characters, items, sounds and games are original.
 
-## Spuštění
+## Getting started
 
-Potřebuješ Windows, aktuální [Rust](https://rustup.rs) a nástroje Visual Studio C++ Build Tools. První sestavení trvá několik minut.
+You need Windows, a current version of [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools. The first build takes a few minutes.
 
 ```powershell
 cargo build --release
 ```
 
-Hotový program je potom `target\release\goxxuxia.exe`. Můžeš ho zkopírovat kamkoli, nic se neinstaluje. Profil, vlastní hry a postup se ukládají do složky `userdata` vedle programu.
+The finished program is `target\release\goxxuxia.exe`. You can copy it anywhere, there is nothing to install. Your profile, your own games and your progress are stored in the `userdata` folder next to the program.
 
-## Co v tom je
+The program picks up the language of Windows on first start. To switch it, use the welcome window, the Settings page or Esc → Settings in a game.
 
-| Část | Obsah |
+## What's inside
+
+| Part | Contents |
 | --- | --- |
-| Domovské stránky | Hry, katalog, postava, profil s odznaky, přátelé, tvorba, hra v síti, nastavení |
-| Hry | Náměstí Goxxuxia, Perlové ostrovy, Lávová dráha, Továrna na kostky, Přežij katastrofu, Pizzerie U Goxe, Noc zombíků |
-| Nabídka ve hře (Esc) | Hráči, nastavení, hlášení, nápověda, nahrávání |
-| Terén a voda | Hladký terén, který jde kopat a stavět, moře s vlnami, plavání, lodě a věci, které plavou nebo se potopí podle materiálu |
-| Studio | Karty Domů, Model, Krajina a Zobrazení, seznam objektů, průzkumník, vlastnosti, otáčecí kruhy, štětce na krajinu, příkazový řádek, editor skriptů, zkouška hry, krok zpět |
-| Filtr chatu | Začerní sprostá slova v 16 jazycích, opakované nadávání vypne chat, viz níže |
-| Jazyky | Čeština a 15 dalších, viz níže |
-| Měna | Goxy za odznaky a denní odměnu. Nic se nedá koupit za skutečné peníze. |
+| Home pages | Games, catalog, avatar, profile with badges, friends, create, network play, settings |
+| Games | Seven built-in games, listed below |
+| In-game menu (Esc) | Players, settings, report, help, recording |
+| Terrain and water | Smooth terrain you can dig and build, a sea with waves, swimming, boats, and objects that float or sink depending on their material |
+| Studio | Home, Model, Terrain and View tabs, object list, explorer, properties, rotation rings, terrain brushes, command bar, script editor, play testing, undo |
+| Chat filter | Masks swear words in 16 languages, repeated swearing turns chat off, see below |
+| Languages | Czech and 15 others, see below |
+| Currency | Gox, earned from badges and the daily reward. Nothing can be bought with real money. |
 
-## Jazyky
+### Built-in games
 
-Čeština, angličtina, španělština, portugalština, francouzština, němčina, italština, polština, islandština, ukrajinština, ruština, arabština, čínština (zjednodušená a tradiční), japonština a korejština.
+The ID is the name used on the command line and in the source files. The IDs are Czech.
 
-Při prvním spuštění se vybere jazyk Windows. Změníš ho v úvodním okně, na stránce Nastavení nebo ve hře pod Esc → Nastavení. Přeložené jsou stránky, nabídky, Studio i vestavěné hry. Chat a jména se nepřekládají. Chyby skriptů jsou jen česky a anglicky.
-
-U arabštiny se text píše zprava doleva, ale rozložení oken zůstává stejné jako v ostatních jazycích.
-
-## Ovládání ve hře
-
-| Klávesa | Akce |
-| --- | --- |
-| W A S D, mezerník | pohyb a skok |
-| pravé tlačítko, kolečko | otáčení a přiblížení kamery (úplně blízko = pohled první osoby) |
-| L | zámek kamery za postavou |
-| levé tlačítko | použít nástroj nebo kliknout na díl |
-| 1–9 | nástroje z batohu |
-| / | chat |
-| W A S D, mezerník v autě a člunu | řízení, vystoupit |
-| ve vodě | mezerník tě vynese nahoru, pohledem dolů při W se potopíš, u břehu tě mezerník vyhoupne ven |
-| Tab, Esc, F11 | seznam hráčů, nabídka, celá obrazovka |
-| F12, F9 | snímek obrazovky (PNG), začátek a konec videa (MP4 bez zvuku) |
-
-Snímky a videa se ukládají do složky `snimky` mezi daty hráče.
-
-## Perlové ostrovy
-
-Sedm ostrovů, na kterých si vyzkoušíš terén, vodu i gravitaci. Perly, mince a nákupy se ukládají.
-
-| Místo | Co tam je |
-| --- | --- |
-| Ostrovy, zátoky a jeskyně | 30 perel na kopcích, na ostrůvcích i pod vodou |
-| Červené křížky | poklad v zemi, vykopeš ho lopatou; jámy se po chvíli samy zahojí |
-| Molo | čtyři čluny, závod kolem ostrovů a zkouška, který materiál plave |
-| Obchod v přístavu | ploutve, hledač perel, dynamit a silnější motor |
-| Maják na vrcholu | na 40 sekund přepne gravitaci celého světa na Měsíc, Mars nebo Jupiter |
-
-Zhruba každé čtyři minuty přijde bouře s vysokými vlnami a po ní zůstanou na plážích mušle.
-
-## Pizzerie U Goxe
-
-Profesi si vybereš na barevném kruhu v zázemí. Kde minutu nikdo nepracuje, tam zaskočí pomalý robot, takže jde hrát i v jednom člověku.
-
-| Profese | Co dělá | Výplata |
+| Game | ID | What you do |
 | --- | --- | --- |
-| Pokladna | zákazník řekne, co chce, klikni na tlačítko stejné barvy | 8 |
-| Kuchyně | těsto, přísady podle tabule, pec; po půl minutě se hotová pizza spálí | 10 |
-| Balení | krabice, pizza z pásu, případně malinovka, regál | 10 (+3 za malinovku) |
-| Rozvoz | vezmi krabice z regálu, dojeď autem k domu podle šipky a stoupni na rohožku | 20–30 |
-| Sklad | barevné kruhy vyrobí bedny, valník je odveze na vykládku za pizzerií | 6 za bednu |
-| Vedení (jen jeden) | reklama a prémie | 3 za každé doručení |
+| Goxxuxia Plaza | `namesti` | collect coins, play football, bounce on the trampoline, climb the lookout |
+| Pearl Islands | `ostrovy` | dive, dig, sail and change gravity |
+| Lava Run | `veze` | twelve stages over hot lava, your progress is saved |
+| Brick Factory | `tovarna` | claim a plot, run the machines and build the biggest factory |
+| Survive the Disaster | `katastrofy` | a different map and disaster each round, try to be the last one standing |
+| Gox's Pizzeria | `pizzerie` | run a pizzeria together |
+| Zombie Night | `zombici` | take a sword and survive as many waves as you can |
 
-Za výdělek jsou v zázemí tenisky, termotaška a silný motor. Peníze i nákupy se ukládají na serveru, kde hraješ. Autem se dá sjet i do moře.
+## Languages
 
-## Filtr chatu
+Czech, English, Spanish, Portuguese, French, German, Italian, Polish, Icelandic, Ukrainian, Russian, Arabic, Chinese (Simplified and Traditional), Japanese and Korean.
 
-Filtr běží na serveru, takže ho nikdo nevypne úpravou svého klienta. Místo sprostého slova uvidí ostatní `####`. Pozná i háčky a čárky navíc, číslice místo písmen, mezery a tečky mezi písmeny, natahování a podobná písmena z azbuky. Kontroluje i jména hráčů.
+The pages, menus, Studio and built-in games are translated. Chat and player names are not. Script errors are available in Czech and English only.
 
-Třetí sprostá zpráva během dvou minut vypne hráči chat na 1 minutu, potom na 5, 15 a 60. Vlastní slova přidáš do souboru `filtr.txt` ve složce, kam server ukládá data (`userdata/data` vedle programu, u samostatného serveru `server-data`). Píše se jedno slovo na řádek a hvězdička znamená libovolné pokračování, třeba `brokolic*`. Soubor se načte při startu hry.
+Arabic text runs from right to left, but the window layout stays the same as in the other languages.
 
-Žádný filtr není dokonalý a kdo chce, ten ho obejde. Pro takové případy je v nabídce hry ztlumení, hlášení a vyhození hráče.
+## Controls
 
-## Hra s kamarády
+| Key | Action |
+| --- | --- |
+| W A S D, Space | move and jump |
+| right mouse button, wheel | turn and zoom the camera (fully zoomed in = first person) |
+| L | lock the camera behind your character |
+| left mouse button | use a tool or click a part |
+| 1–9 | tools from the backpack |
+| / | chat |
+| W A S D, Space in a car or boat | drive, get out |
+| in water | Space takes you up, holding W while looking down makes you dive, Space near the shore lifts you out |
+| Tab, Esc, F11 | player list, menu, full screen |
+| F12, F9 | screenshot (PNG), start and stop video (MP4 without sound) |
 
-1. U hry zaškrtni „Pustit hráče ze sítě“ a dej Hrát. Windows se může zeptat na povolení ve firewallu.
-2. Ostatní ve stejné síti hru uvidí na domovské stránce a v části „Hra v síti“.
-3. Kdo ji nevidí, připojí se na adresu počítače a port z nabídky hry (Esc).
+Screenshots and videos are saved to the `snimky` folder inside the player data.
 
-Přítele přidáš ve hře: Esc → Hráči → Přidat přítele. Druhý hráč musí souhlasit. Přátelé se poznají podle jména a na domovské stránce uvidíš, kdo z nich právě hraje ve stejné síti.
+## Pearl Islands
 
-Hlášení hráče nejde žádné firmě. Uvidí ho ten, kdo spustil server, a uloží se u něj do souboru `hlaseni.txt`. Hostitel může hráče vyhodit a každý si může ztlumit cizí chat.
+Seven islands where you can try out the terrain, water and gravity. Pearls, coins and purchases are saved.
 
-Všichni potřebují stejnou verzi programu. Starší verze se k téhle nepřipojí.
+| Place | What's there |
+| --- | --- |
+| Islands, bays and a cave | 30 pearls on the hills, on the islets and under water |
+| Red crosses | buried treasure, dig it up with the shovel; the holes heal by themselves after a while |
+| Pier | four boats, a race around the islands and a test of which materials float |
+| Harbour shop | flippers, pearl finder, dynamite and a stronger motor |
+| Lighthouse on the hilltop | switches the gravity of the whole world to the Moon, Mars or Jupiter for 40 seconds |
 
-Spojení není šifrované a server nikoho neověřuje heslem. Hraj s lidmi, které znáš, a port nevystavuj do internetu bez rozmyslu.
+A storm with high waves arrives roughly every four minutes and leaves shells on the beaches.
 
-Samostatný server bez okna:
+## Gox's Pizzeria
+
+Pick a job on a coloured circle in the back room. If a job is empty for a minute, a slow robot fills in, so you can also play alone.
+
+| Job | What you do | Pay |
+| --- | --- | --- |
+| Register | the customer says what they want, click the button of the same colour | 8 |
+| Kitchen | dough, toppings from the board, oven; a finished pizza burns after half a minute | 10 |
+| Packing | box, pizza from the belt, raspberry soda if ordered, shelf | 10 (+3 for the soda) |
+| Delivery | take boxes from the shelf, drive to the house shown by the arrow and step on the doormat | 20–30 |
+| Warehouse | coloured circles make crates, the truck takes them to the unloading bay behind the pizzeria | 6 per crate |
+| Management (one player only) | adverts and bonuses | 3 per delivery |
+
+The back room sells sneakers, a thermal bag and a strong engine. Money and purchases are saved on the server you play on. You can also drive the car into the sea.
+
+## Chat filter
+
+The filter runs on the server, so nobody can turn it off by modifying their own client. Other players see `####` instead of the swear word. It also recognises added accents, digits in place of letters, spaces and dots between letters, stretched words and lookalike Cyrillic letters. Player names are checked too.
+
+The third message with a swear word within two minutes turns the player's chat off for 1 minute, then for 5, 15 and 60. To add your own words, put them in a file named `filtr.txt` in the folder where the server stores its data (`userdata/data` next to the program, `server-data` for the standalone server). Write one word per line; an asterisk stands for any ending, for example `broccol*`. The file is read when a game starts.
+
+No filter is perfect, and someone determined will get around it. For those cases the in-game menu lets you mute, report and kick players.
+
+## Playing with friends
+
+1. Tick "Allow players from the network" on the game's page and press Play. Windows may ask for permission in the firewall.
+2. Others on the same network see the game on their home page and under "Network play".
+3. Anyone who doesn't see it can connect to the computer's address and the port shown in the in-game menu (Esc).
+
+To add a friend while playing, go to Esc → Players → Add Friend. The other player has to agree. Friends are recognised by name, and the home page shows which of them are playing on the same network.
+
+Reports don't go to any company. Whoever started the server sees them, and they are saved there in the file `hlaseni.txt`. The host can kick players, and everyone can mute someone else's chat.
+
+Everyone needs the same version of the program. Older versions can't connect to this one.
+
+> [!WARNING]
+> The connection is not encrypted and the server doesn't check passwords. Play with people you know, and think twice before exposing the port to the internet.
+
+### Standalone server
+
+It runs without a window:
 
 ```powershell
 .\target\release\goxxuxia-server.exe run veze --port 53640
 ```
 
-Místo jména vestavěné hry (`namesti`, `ostrovy`, `veze`, `tovarna`, `katastrofy`, `pizzerie`, `zombici`) může být cesta k souboru `.goxx`.
+| Command or option | Meaning |
+| --- | --- |
+| `list` | print the IDs of the built-in games |
+| `run <game>` | ID of a built-in game or a path to a `.goxx` file |
+| `--port N` | port to listen on, 53640 by default |
+| `--players N` | maximum number of players |
+| `--data FOLDER` | where to store progress, reports and `filtr.txt`, `server-data` by default |
 
-## Skripty
+The server prints its messages in Czech. Stop it with Ctrl+C.
 
-Skripty jsou v jazyce Lua (Luau) a běží na serveru v izolovaném prostředí bez přístupu k disku a síti.
+## Scripting
+
+Scripts are written in Lua (Luau) and run on the server, in a sandbox with no access to the disk or the network.
 
 ```lua
-local dil = script.Parent
+local part = script.Parent
 
-dil.Touched:Connect(function(jiny)
-	local hrac = game.Players:GetPlayerFromCharacter(jiny.Parent)
-	if hrac then
-		hrac:AwardBadge("dotek", "Dotkl ses!", 10)
-		workspace:PlaySound("win", dil.Position)
+part.Touched:Connect(function(other)
+	local player = game.Players:GetPlayerFromCharacter(other.Parent)
+	if player then
+		player:AwardBadge("touch", "You touched it!", 10)
+		workspace:PlaySound("win", part.Position)
 	end
 end)
 ```
 
-Pro týmy, auta a nápisy slouží tohle:
+### Teams, cars and signs
 
-| Lua | Co udělá |
+| Lua | What it does |
 | --- | --- |
-| `Seat`, `VehicleSeat` | sedačka a sedačka řidiče; díly ve stejném modelu tvoří auto. Události `Occupied(hrac)` a `Vacated(hrac)`, metoda `sedacka:Sit(hrac)` |
-| `Team` ve službě `Teams`, `hrac.Team = tym` | týmy s barvou, žebříček se podle nich rozdělí a sečte |
-| `SurfaceGui` v dílu | nápis na stěně dílu (`Text`, `Face`, `TextSize`, 0 = vyplnit stěnu) |
-| `hrac:Popup("+10")` | vyskakovací odměna v rohu |
-| `hrac:ShowPanel(id, nadpis, text, tlacitko)` | panel s výukou, odpověď přijde událostí `hrac.PanelClosed(id, ok)` |
-| `hrac:PointAt(poloha, text)` | šipka k cíli se vzdáleností, bez polohy zmizí |
-| `game:FilterText(text)` | vrátí text se začerněnými sprostými slovy |
+| `Seat`, `VehicleSeat` | a seat and a driver's seat; the parts in the same model form the car. Events `Occupied(player)` and `Vacated(player)`, method `seat:Sit(player)` |
+| `Team` in the `Teams` service, `player.Team = team` | teams with a colour; the leaderboard is grouped and summed by team |
+| `SurfaceGui` inside a part | text on a side of the part (`Text`, `Face`, `TextSize`, 0 = fill the side) |
+| `player:Popup("+10")` | a reward popping up in the corner |
+| `player:ShowPanel(id, title, text, button)` | a panel with instructions; the answer arrives in the event `player.PanelClosed(id, ok)` |
+| `player:PointAt(position, text)` | an arrow to a target with the distance; call it without a position to hide it |
+| `game:FilterText(text)` | returns the text with swear words masked |
 
-Terén a voda:
+### Terrain and water
 
-| Lua | Co udělá |
+| Lua | What it does |
 | --- | --- |
-| `workspace.Terrain:FillBall(stred, polomer, "Rock")` | přidá kouli terénu, `"Air"` ji naopak vykope; stejně `FillBlock(cframe, rozmery, material)` a `FillCylinder(cframe, vyska, polomer, material)`. Vrátí `true`, když se terén opravdu změnil |
-| `:Flatten(bod, polomer, material)`, `:Smooth(bod, polomer)`, `:Paint(bod, polomer, material)` | zarovná, vyhladí, přebarví |
-| `:Restore(bod, polomer)`, `:Clear()` | vrátí terén do podoby ze začátku hry, smaže ho |
-| `:Generate("Island", 7)` | vytvoří krajinu: `Meadow`, `Hills`, `Mountains`, `Island`, `Archipelago`; číslo určuje podobu |
-| `:GetHeight(x, z)`, `:GetMaterial(bod)` | výška povrchu, materiál nebo `"Air"` |
-| `Terrain.WaterEnabled`, `WaterLevel`, `WaterColor`, `WaterTransparency`, `WaveSize`, `WaveSpeed` | moře |
-| `workspace:GetWaterHeight(bod)` | hladina nad bodem, nebo `nil` |
-| `workspace:Explode(bod, polomer, sila, true)` | výbuch, který v terénu nechá kráter |
-| `workspace.Gravity` | gravitace, Země má 196,2 |
-| `dil.Density` | hustota proti vodě, pod 1 plave; 0 = podle materiálu |
-| `sedacka.Floats = true` u `VehicleSeat` | z modelu bude loď |
+| `workspace.Terrain:FillBall(center, radius, "Rock")` | adds a ball of terrain, `"Air"` digs it out instead; `FillBlock(cframe, size, material)` and `FillCylinder(cframe, height, radius, material)` work the same way. Returns `true` if the terrain really changed |
+| `:Flatten(point, radius, material)`, `:Smooth(point, radius)`, `:Paint(point, radius, material)` | flattens, smooths, repaints |
+| `:Restore(point, radius)`, `:Clear()` | returns the terrain to how it was when the game started, removes all terrain |
+| `:Generate("Island", 7)` | creates a landscape: `Meadow`, `Hills`, `Mountains`, `Island` or `Archipelago`; the number picks the variant |
+| `:GetHeight(x, z)`, `:GetMaterial(point)` | height of the surface, material or `"Air"` |
+| `Terrain.WaterEnabled`, `WaterLevel`, `WaterColor`, `WaterTransparency`, `WaveSize`, `WaveSpeed` | the sea |
+| `workspace:GetWaterHeight(point)` | water level above the point, or `nil` |
+| `workspace:Explode(point, radius, force, true)` | an explosion that leaves a crater in the terrain |
+| `workspace.Gravity` | gravity, 196.2 on Earth |
+| `part.Density` | density compared to water, below 1 it floats; 0 = by material |
+| `seat.Floats = true` on a `VehicleSeat` | turns the model into a boat |
 
-Materiály terénu: `Grass`, `Rock`, `Ground`, `Sand`, `Snow`, `Ice`, `Concrete`, `Lava`.
+Terrain materials: `Grass`, `Rock`, `Ground`, `Sand`, `Snow`, `Ice`, `Concrete`, `Lava`.
 
-Další ukázky najdeš ve Studiu pod tlačítkem Stavebnice a v kopiích hotových her (Tvorba → Hotové hry k rozebrání).
+The water level is fixed. Water doesn't flow, so digging a channel from the sea won't make it pour in.
 
-## Pro vývoj
+You'll find more examples in the Studio under the Toolbox button and in copies of the finished games (Create → Finished games to take apart).
+
+## Development
 
 ```
-crates/goxx-core     datový model, fyzika, skripty, síť, server
-crates/goxx-client   okno: vykreslování, stránky, hra, Studio
-crates/goxx-client/lang   překlady, jeden soubor JSON na jazyk
-crates/goxx-server   samostatný server a sestavování her
-places/src           zdroje vestavěných her v Lua
-places               sestavené hry
+crates/goxx-core     data model, physics, scripting, networking, server
+crates/goxx-client   window: rendering, pages, game, Studio
+crates/goxx-client/lang   translations, one JSON file per language
+crates/goxx-server   standalone server and game builder
+places/src           sources of the built-in games in Lua
+places               built games
 ```
 
 ```powershell
 cargo test --workspace
 ```
 
-Delší zkoušky: roboti v pizzerii zvládnou celý provoz sami (asi 100 s) a na ostrovech jde dojet závod, přečkat bouři a vykopat všechny poklady (asi 65 s):
+Two longer test runs are skipped by default. In the first, robots run the whole pizzeria on their own (about 100 s):
 
 ```powershell
 cargo test -p goxx-core --test pizzerie -- --ignored
 ```
 
+In the second, a player finishes the island race, sails through a storm and digs up every treasure (about 65 s):
+
 ```powershell
 cargo test -p goxx-core --test places -- --ignored
 ```
 
-Texty v kódu jsou česky a slouží jako klíče překladů. Nový text dej do `t("…")` nebo `tr!("…")` a přidej ho do všech souborů v `lang`. Když někde chybí, test to ohlásí.
+The code comments are in Czech. So are the texts in the code, because they double as translation keys. Put a new text into `t("…")` or `tr!("…")` and add it to every file in `lang`. If a translation is missing, a test reports it.
 
-Po úpravě zdrojů her je znovu sestav:
+After changing the source of a game, build the games again:
 
 ```powershell
 cargo run -p goxx-server -- build places/src/namesti.lua places/src/ostrovy.lua places/src/veze.lua places/src/tovarna.lua places/src/katastrofy.lua places/src/pizzerie.lua places/src/zombici.lua --out places
 ```
 
-Klient umí pořídit kontrolní snímek bez klikání, například `goxxuxia.exe --play veze --lang de --wait 3 --shot snimek.png`.
+The client can take a screenshot without any clicking, for example `goxxuxia.exe --play veze --lang en --wait 3 --shot screenshot.png`.

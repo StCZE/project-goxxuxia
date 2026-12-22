@@ -1,6 +1,7 @@
 //! Herní nabídka (Esc): hráči, nastavení, hlášení, nápověda a nahrávání.
 
 use super::*;
+use crate::gfx;
 use crate::i18n::LANGS;
 use goxx_core::avatar::Avatar;
 use goxx_core::net::REASONS;
@@ -435,6 +436,11 @@ impl Session {
         if switch(ui, r, "zamek", self.lock) {
             self.lock = !self.lock;
         }
+        let r = line(ui, t("Grafika (po dalším spuštění)"));
+        let names: Vec<String> = gfx::LIST.iter().map(|g| t(g.1).to_string()).collect();
+        if let Some(i) = combo(ui, r, "grafika", &names[gfx::index(&s.gfx)], &names) {
+            s.gfx = gfx::LIST[i].0.into();
+        }
         let full = ui.input(|i| i.viewport().fullscreen.unwrap_or(false));
         let r = line(ui, t("Celá obrazovka (F11)"));
         if switch(ui, r, "celo", full) {
@@ -442,6 +448,7 @@ impl Session {
         }
         let s = if let Some(s) = &self.server { tr!("Server běží u tebe, port {}. Ping {} ms, {} FPS.", s.port, self.client.ping_ms.round(), self.fps.round()) } else { tr!("Ping {} ms, {} FPS.", self.client.ping_ms.round(), self.fps.round()) };
         ui.label(RichText::new(s).font(font(13.5)).color(SOFT));
+        ui.label(RichText::new(gfx::running(&store.r.rs.adapter)).font(font(13.5)).color(SOFT));
     }
 
     fn report_tab(&mut self, ui: &mut Ui, store: &mut Store) {
@@ -489,6 +496,7 @@ impl Session {
             (t("Levé tlačítko"), t("použít nebo kliknout")),
             ("1–9", t("nástroje z batohu")),
             ("/", t("chat")),
+            ("G", t("emoty, v chatu třeba /e dance")),
             ("Tab", t("seznam hráčů")),
             ("Esc", t("nabídka")),
             ("F9", t("nahrávání videa")),

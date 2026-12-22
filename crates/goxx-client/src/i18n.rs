@@ -165,6 +165,12 @@ pub fn game_raw(s: &str, depth: u32) -> String {
             return fill(raw(key), &args.iter().map(|a| a as &dyn Display).collect::<Vec<_>>());
         }
     }
+    // Řádky tabulí: známé slovo a za ním počet („Kuchyně: 3“).
+    if let Some((k, n)) = s.rsplit_once(": ").filter(|(_, n)| n.bytes().all(|c| c.is_ascii_digit())) {
+        if let Some(e) = find(k) {
+            return format!("{}: {n}", e.raw);
+        }
+    }
     // Cedule mívají víc řádků, třeba název a pod ním cenu.
     if s.contains('\n') { s.split('\n').map(|l| game_raw(l, depth + 1)).collect::<Vec<_>>().join("\n") } else { s.into() }
 }
@@ -369,6 +375,8 @@ mod tests {
         crate::figure::ITEMS.iter().for_each(|x| add(x.name));
         crate::figure::FACES.iter().chain(crate::figure::SHIRTS).for_each(|x| add(x.0));
         goxx_core::net::REASONS.iter().for_each(|x| add(x));
+        goxx_core::emote::EMOTES.iter().for_each(|x| add(x.name));
+        add(crate::gfx::LIST[0].1);
         add("Dedikovaný server");
         crate::studio::KITS.iter().for_each(|x| add(x.0));
         crate::studio::ribbon::SURFACES.iter().chain(&crate::studio::ribbon::TABS).chain(&crate::studio::ribbon::KINDS).for_each(|x| add(x));
@@ -411,10 +419,10 @@ mod tests {
         for b in goxx_core::places::builtin() {
             for s in b.dm().iter().filter(|i| i.class == goxx_core::Class::Script) {
                 let src = s.text(goxx_core::Prop::Source);
-                for start in ["Notify(\"", "vsem(\"", "AwardBadge(\"", "ShowPanel(\""] {
+                for start in ["Notify(\"", "Popup(\"", "vsem(\"", "AwardBadge(\"", "ShowPanel(\""] {
                     for (i, _) in src.match_indices(start) {
                         let line = src[i + start.len()..].split('\n').next().unwrap();
-                        let badge = !matches!(start.as_bytes()[0], b'N' | b'v');
+                        let badge = !matches!(start.as_bytes()[0], b'N' | b'P' | b'v');
                         // U odznaku a panelu je první text jen označení.
                         for part in line.split('"').step_by(2).skip(badge as usize) {
                             let whole = line.find(&format!("\"{part}\"")).is_none_or(|p| line[p + part.len() + 2..].starts_with([',', ')']));
@@ -430,6 +438,10 @@ mod tests {
         assert!(missing.is_empty() && seen > 60, "{seen} {missing:#?}");
         assert_eq!(game("Gravitace: Měsíc 39 s"), "Gravity: Moon 39 s");
         assert_eq!(game("Gravitace: Země"), "Gravity: Earth");
+        assert_eq!(game("Kolik práce čeká\nKuchyně: 3\nSklad: 0"), "Work waiting\nKitchen: 3\nWarehouse: 0");
+        assert_eq!(game("Směna 2: doručeno 3 z 8"), "Shift 2: 3 of 8 delivered");
+        assert_eq!(game("Nová úroveň 3 v profesi Kuchyně! Za každou práci dostaneš o peníz víc."), "New level 3 as Kitchen! You get one more coin for every job.");
+        assert_eq!(game("To není ono!\nSýrová + malinovka"), format!("{}\n{}", game("To není ono!"), game("Sýrová + malinovka")));
         assert_eq!(game("Našel jsi perlu! Máš 3 z 30."), "You found a pearl! You have 3 of 30.");
         assert_eq!(game("Ploutve\nrychlejší plavání\n100 mincí"), "Flippers\nfaster swimming\n100 coins");
         assert_eq!(game("Cíl! Tvůj čas je 1:02.4."), "Finish! Your time is 1:02.4.");

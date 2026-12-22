@@ -1,6 +1,9 @@
 // Hladina: lom, pohlcování světla podle hloubky, odraz okolí a pěna u břehu (za common.wgsl).
 
-@group(2) @binding(0) var depth: texture_depth_multisampled_2d;
+// OpenGL neumí hloubku zároveň číst a testovat, tam si ji hladina porovná sama (hodnotu mění land.rs).
+const BY_HAND = false;
+
+@group(2) @binding(0) var depth: texture_multisampled_2d<f32>; // hloubka jako číslo, OpenGL ji jinak číst neumí
 @group(2) @binding(1) var behind: texture_2d<f32>;
 @group(2) @binding(2) var edge: sampler;
 @group(2) @binding(3) var ripples: texture_2d_array<f32>;
@@ -51,7 +54,7 @@ struct PIn {
 }
 
 fn linear(d: f32) -> f32 { return g.view.z * g.view.w / (g.view.w - d * (g.view.w - g.view.z)); }
-fn depth_at(uv: vec2f) -> f32 { return textureLoad(depth, vec2i(clamp(uv, vec2f(0.0), vec2f(0.9999)) * g.view.xy), 0); }
+fn depth_at(uv: vec2f) -> f32 { return textureLoad(depth, vec2i(clamp(uv, vec2f(0.0), vec2f(0.9999)) * g.view.xy), 0).r; }
 fn place(uv: vec2f, d: f32) -> vec3f {
     let a = g.inv_vp * vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, d, 1.0);
     return a.xyz / a.w;
@@ -90,6 +93,7 @@ fn ripple(p: vec2f, dx: vec2f, dy: vec2f, k: f32, move_by: vec2f) -> vec2f {
 
 @fragment fn fs_water(i: WOut) -> @location(0) vec4f {
     if (i.kind.y > 0.5 && length(i.local) > 1.0) { discard; }
+    if (BY_HAND && i.clip.z > depth_at(i.clip.xy / g.view.xy)) { discard; }
     let w = i.world;
     let uv = i.clip.xy / g.view.xy;
     let to = g.cam.xyz - w;

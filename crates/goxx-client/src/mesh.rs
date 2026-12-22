@@ -33,10 +33,10 @@ impl B {
         let ok = (p(b) - p(a)).cross(p(c) - p(a)).dot(n) >= 0.0;
         self.1.extend(if ok { [a, b, c] } else { [a, c, b] });
     }
-    fn face(&mut self, pts: &[Vec3]) {
+    /// Rovná stěna. `inside` je bod uvnitř tělesa, podle kterého se pozná, kam stěna kouká.
+    fn face(&mut self, pts: &[Vec3], inside: Vec3) {
         let n = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalize();
-        let c: Vec3 = pts.iter().sum::<Vec3>() / pts.len() as f32;
-        let n = if n.dot(c) < 0.0 { -n } else { n };
+        let n = if n.dot(pts[0] - inside) < 0.0 { -n } else { n };
         let i: Vec<u32> = pts.iter().map(|p| self.v(*p, n)).collect();
         for k in 1..i.len() - 1 {
             self.tri(i[0], i[k], i[k + 1]);
@@ -51,18 +51,20 @@ pub fn build(m: Mesh) -> (Vec<Vertex>, Vec<u32>) {
         Mesh::Cube => {
             for (n, u, v) in axes {
                 for s in [-0.5, 0.5] {
-                    b.face(&[n * s - u * 0.5 - v * 0.5, n * s + u * 0.5 - v * 0.5, n * s + u * 0.5 + v * 0.5, n * s - u * 0.5 + v * 0.5]);
+                    b.face(&[n * s - u * 0.5 - v * 0.5, n * s + u * 0.5 - v * 0.5, n * s + u * 0.5 + v * 0.5, n * s - u * 0.5 + v * 0.5], Vec3::ZERO);
                 }
             }
         }
         Mesh::Wedge => {
             // Svah stoupá od -Z (dole) k +Z (nahoře); odpovídá koliznímu tvaru ve fyzice.
+            // Svah prochází středem kvádru, takže střed neřekne, která strana je venku.
             let p = |x: f32, y: f32, z: f32| vec3(x, y, z) * 0.5;
-            b.face(&[p(-1., -1., -1.), p(1., -1., -1.), p(1., -1., 1.), p(-1., -1., 1.)]);
-            b.face(&[p(-1., -1., 1.), p(1., -1., 1.), p(1., 1., 1.), p(-1., 1., 1.)]);
-            b.face(&[p(-1., -1., -1.), p(1., -1., -1.), p(1., 1., 1.), p(-1., 1., 1.)]);
-            b.face(&[p(-1., -1., -1.), p(-1., -1., 1.), p(-1., 1., 1.)]);
-            b.face(&[p(1., -1., -1.), p(1., -1., 1.), p(1., 1., 1.)]);
+            let inside = p(0., -0.5, 0.5);
+            b.face(&[p(-1., -1., -1.), p(1., -1., -1.), p(1., -1., 1.), p(-1., -1., 1.)], inside);
+            b.face(&[p(-1., -1., 1.), p(1., -1., 1.), p(1., 1., 1.), p(-1., 1., 1.)], inside);
+            b.face(&[p(-1., -1., -1.), p(1., -1., -1.), p(1., 1., 1.), p(-1., 1., 1.)], inside);
+            b.face(&[p(-1., -1., -1.), p(-1., -1., 1.), p(-1., 1., 1.)], inside);
+            b.face(&[p(1., -1., -1.), p(1., -1., 1.), p(1., 1., 1.)], inside);
         }
         Mesh::Cylinder => {
             const N: usize = 32;
@@ -130,6 +132,29 @@ fn grid(b: &mut B, base: u32, n: usize) {
             let k = base + i * w + j;
             b.tri(k, k + 1, k + w + 1);
             b.tri(k, k + w + 1, k + w);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Každý trojúhelník musí koukat ven, jinak ho grafika zahodí a do tělesa je vidět.
+    #[test]
+    fn every_triangle_faces_outwards() {
+        for m in MESHES {
+            let (v, i) = build(m);
+            let inside = if m == Mesh::Wedge { vec3(0.0, -0.25, 0.25) } else { Vec3::ZERO };
+            for t in i.chunks_exact(3) {
+                let p = t.iter().map(|k| v[*k as usize]).collect::<Vec<_>>();
+                let c = p.iter().map(|q| Vec3::from(q.pos)).sum::<Vec3>() / 3.0 - inside;
+                for q in &p {
+                    assert!(Vec3::from(q.normal).dot(c) > 0.0, "{m:?}: normála {:?} míří dovnitř", q.normal);
+                }
+                let (a, b, d) = (Vec3::from(p[0].pos), Vec3::from(p[1].pos), Vec3::from(p[2].pos));
+                assert!(m == Mesh::Round || (b - a).cross(d - a).dot(c) > 0.0, "{m:?}: trojúhelník je naruby");
+            }
         }
     }
 }

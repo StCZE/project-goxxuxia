@@ -6,7 +6,7 @@ Vlastní herní platforma z kostek inspirovaná érou kolem roku 2016. Celá je 
 
 ## Spuštění
 
-**[Stáhni nejnovější verzi](https://github.com/StCZE/project-goxxuxia/releases/latest)**, celý ZIP rozbal a spusť `goxxuxia.exe`. Nic se neinstaluje. Potřebuješ 64bitový Windows a grafiku s podporou DirectX 12 nebo Vulkan.
+**[Stáhni nejnovější verzi](https://github.com/StCZE/project-goxxuxia/releases/latest)**, celý ZIP rozbal a spusť `goxxuxia.exe`. Nic se neinstaluje. Potřebuješ 64bitový Windows a grafiku s podporou DirectX 12, Vulkan nebo OpenGL 3.3. Program si vybere sám; v Nastavení se dá zvolit jiná, a kdyby se nespustila, vrátí se k té, která funguje.
 
 Program není digitálně podepsaný, takže Windows může ukázat modré okno „Systém Windows ochránil váš počítač“. Jestli souboru věříš, zvol **Další informace** a potom **Přesto spustit**.
 
@@ -52,13 +52,18 @@ U arabštiny se text píše zprava doleva, ale rozložení oken zůstává stejn
 | L | zámek kamery za postavou |
 | levé tlačítko | použít nástroj nebo kliknout na díl |
 | 1–9 | nástroje z batohu |
-| / | chat |
+| / | chat; `/e dance` pustí emote |
+| G | nabídka emotů |
 | W A S D, mezerník v autě a člunu | řízení, vystoupit |
 | ve vodě | mezerník tě vynese nahoru, pohledem dolů při W se potopíš, u břehu tě mezerník vyhoupne ven |
 | Tab, Esc, F11 | seznam hráčů, nabídka, celá obrazovka |
 | F12, F9 | snímek obrazovky (PNG), začátek a konec videa (MP4 bez zvuku) |
 
 Snímky a videa se ukládají do složky `snimky` mezi daty hráče.
+
+### Emoty
+
+Do chatu napiš `/e` a název, nebo zmáčkni G a klikni. Je jich šestnáct: `dance`, `dance2`, `dance3`, `dance4`, `wave`, `cheer`, `clap`, `laugh`, `point`, `bow`, `salute`, `shrug`, `robot`, `think`, `sit` a `sleep`. Vidí je i ostatní hráči. Pohybem emote skončí.
 
 ## Perlové ostrovy
 
@@ -76,16 +81,18 @@ Zhruba každé čtyři minuty přijde bouře s vysokými vlnami a po ní zůstan
 
 ## Pizzerie U Goxe
 
-Profesi si vybereš na barevném kruhu v zázemí. Kde minutu nikdo nepracuje, tam zaskočí pomalý robot, takže jde hrát i v jednom člověku.
+Profesi si vybereš na barevném kruhu v zázemí, nebo klikni na věc jiné profese a rovnou se k ní přidej. Každá profese má vlastní pracovní oblečení. Kde minutu nikdo nepracuje, tam zaskočí pomalý robot, takže jde hrát i v jednom člověku.
 
 | Profese | Co dělá | Výplata |
 | --- | --- | --- |
-| Pokladna | zákazník řekne, co chce, klikni na tlačítko stejné barvy | 8 |
-| Kuchyně | těsto, přísady podle tabule, pec; po půl minutě se hotová pizza spálí | 10 |
-| Balení | krabice, pizza z pásu, případně malinovka, regál | 10 (+3 za malinovku) |
+| Pokladna | zákazník řekne, co chce; klikni na pizzu, případně na malinovku, a pak na Zaplatit | 8 (+4 spropitné za rychlost) |
+| Kuchyně | těsto polož na prkno, třemi kliknutími ho vyválej, přidej omáčku a přísady podle tabule a upeč; po půl minutě se hotová pizza spálí | 10 (+5 za včasné vyndání) |
+| Balení | krabice, pizza z pásu, nakrájet, případně malinovka, regál | 10 (+3 za malinovku) |
 | Rozvoz | vezmi krabice z regálu, dojeď autem k domu podle šipky a stoupni na rohožku | 20–30 |
-| Sklad | barevné kruhy vyrobí bedny, valník je odveze na vykládku za pizzerií | 6 za bednu |
-| Vedení (jen jeden) | reklama a prémie | 3 za každé doručení |
+| Sklad | barevné kruhy vyrobí bedny, valník je odveze na vykládku za pizzerií | 6 za bednu (+4, když zásoby docházejí) |
+| Vedení (jen jeden) | reklama, prémie a turbo pece; tabule ukazuje, kde práce čeká | 3 za každé doručení |
+
+Každá profese má pět úrovní a s každou je výplata v ní o peníz vyšší. Na první úrovni tě šipka vede krok za krokem. Všichni mají společný cíl směny: když se doveze dost pizz, každý, kdo pracoval, dostane 25 peněz.
 
 Za výdělek jsou v zázemí tenisky, termotaška a silný motor. Peníze i nákupy se ukládají na serveru, kde hraješ. Autem se dá sjet i do moře.
 
@@ -144,6 +151,7 @@ Pro týmy, auta a nápisy slouží tohle:
 | `SurfaceGui` v dílu | nápis na stěně dílu (`Text`, `Face`, `TextSize`, 0 = vyplnit stěnu) |
 | `hrac:Popup("+10")` | vyskakovací odměna v rohu |
 | `hrac:ShowPanel(id, nadpis, text, tlacitko)` | panel s výukou, odpověď přijde událostí `hrac.PanelClosed(id, ok)` |
+| `postava.Humanoid.Emote = "dance"` | pustí emote postavě hráče i vlastní figurce, prázdný text ho zastaví; když ho pustí hráč, přijde událost `hrac.Emoted(nazev)` |
 | `hrac:PointAt(poloha, text)` | šipka k cíli se vzdáleností, bez polohy zmizí |
 | `game:FilterText(text)` | vrátí text se začerněnými sprostými slovy |
 

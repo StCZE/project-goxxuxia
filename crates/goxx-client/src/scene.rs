@@ -1,6 +1,6 @@
 //! Převod datového modelu na vykreslitelné instance. Díly se drží v mezipaměti a mění jen podle deníku změn.
 
-use crate::figure::{Anim, Pose};
+use crate::figure::{Anim, Pose, dressed};
 use crate::land::{LandChunk, Pool, SeaView};
 use crate::mesh::Mesh;
 use crate::render::{Env, Frame, Inst, Particle, PointLight, TextVertex, lin};
@@ -46,7 +46,8 @@ pub struct Scene {
     pub figures: HashSet<Id>,
     anims: HashMap<Id, Anim>,
     npc: HashMap<Id, (Vec3, Vec3)>,
-    avatars: HashMap<Id, (String, Avatar)>,
+    /// Vzhled a pracovní oblečení, ze kterých je hotový vzhled složený.
+    avatars: HashMap<Id, (String, String, Avatar)>,
     puffs: Vec<Puff>,
     flashes: Vec<(Vec3, f32, f32)>,
     rng: Rng,
@@ -321,12 +322,13 @@ impl Scene {
         }
     }
 
-    pub fn avatar(&mut self, key: Id, text: &str) -> Avatar {
-        let e = self.avatars.entry(key).or_insert_with(|| (text.into(), Avatar::decode(text)));
-        if e.0 != text {
-            *e = (text.into(), Avatar::decode(text));
+    pub fn avatar(&mut self, key: Id, text: &str, outfit: &str) -> Avatar {
+        let make = || (text.into(), outfit.into(), dressed(&Avatar::decode(text), outfit));
+        let e = self.avatars.entry(key).or_insert_with(make);
+        if e.0 != text || e.1 != outfit {
+            *e = make();
         }
-        e.1.clone()
+        e.2.clone()
     }
 
     pub fn swing(&mut self, key: Id) {
@@ -352,10 +354,11 @@ impl Scene {
             if dead {
                 continue;
             }
-            let av = self.avatar(p, i.text(Prop::Avatar));
+            let av = self.avatar(p, i.text(Prop::Avatar), i.text(Prop::Outfit));
+            let emote = c.humanoid(p).map_or("", |h| h.text(Prop::Emote));
             let tool = c.dm.child_of_class(m, Class::Tool).map(|t| tool_parts(&c.dm, t)).unwrap_or_default();
             let alpha = if Some(p) == c.me { me_alpha } else { 1.0 };
-            self.figure(p, &Pose { root: v.cf, vel: v.vel, state: v.state, avatar: &av, tool: &tool, alpha }, dt, f);
+            self.figure(p, &Pose { root: v.cf, vel: v.vel, state: v.state, avatar: &av, tool: &tool, alpha, emote }, dt, f);
         }
         self.draw_npcs(&c.dm, &owned, dt, f);
     }
@@ -371,9 +374,10 @@ impl Scene {
             }
             let vel = e.1;
             let text = dm.find_child(m, "Avatar").and_then(|a| dm.get(a)).map(|a| a.text(Prop::Value).to_string()).unwrap_or_default();
-            let av = self.avatar(m, &text);
+            let av = self.avatar(m, &text, "");
+            let emote = dm.child_of_class(m, Class::Humanoid).and_then(|h| dm.get(h)).map_or("", |h| h.text(Prop::Emote));
             let state = if vec3(vel.x, 0.0, vel.z).length() > 1.0 { CharState::Run } else { CharState::Idle };
-            self.figure(m, &Pose { root: cf, vel, state, avatar: &av, tool: &[], alpha: 1.0 }, dt, f);
+            self.figure(m, &Pose { root: cf, vel, state, avatar: &av, tool: &[], alpha: 1.0, emote }, dt, f);
         }
     }
 

@@ -41,7 +41,7 @@ impl Avatar {
                 *v = if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.5 };
             }
         }
-        self.items.truncate(6);
+        self.items.truncate(8);
         self
     }
     pub fn encode(&self) -> String {
@@ -49,6 +49,23 @@ impl Avatar {
     }
     pub fn decode(s: &str) -> Self {
         serde_json::from_str::<Avatar>(s).unwrap_or_default().sanitized()
+    }
+}
+
+/// Pracovní oblečení, které hráči dá skript hry. Co chybí, zůstane hráčovo vlastní.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default)]
+pub struct Outfit {
+    pub torso: Option<[f32; 3]>,
+    pub arms: Option<[f32; 3]>,
+    pub legs: Option<[f32; 3]>,
+    pub shirt: Option<u8>,
+    pub shirt_color: Option<[f32; 3]>,
+    pub items: Vec<u16>,
+}
+impl Outfit {
+    pub fn decode(s: &str) -> Option<Outfit> {
+        serde_json::from_str(s).ok()
     }
 }
 

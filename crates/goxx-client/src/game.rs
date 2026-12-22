@@ -11,6 +11,7 @@ use crate::ui::{self, *};
 use eframe::egui::{self, *};
 use goxx_core::client::{ClientEvent, GameClient};
 use goxx_core::controller::{CharState, Input};
+use goxx_core::emote::{self, EMOTES};
 use goxx_core::net::C2S;
 use goxx_core::server::{ServerConfig, ServerHandle, start};
 use goxx_core::{Class, Dm, Id, Prop, Value, Vec3, vec3};
@@ -159,6 +160,9 @@ pub struct Session {
     chat_open: bool,
     list_open: bool,
     bag_open: bool,
+    emotes_open: bool,
+    /// Chat se otevřel lomítkem; samotné lomítko se do řádku nepíše.
+    chat_slash: Option<Instant>,
     chat_text: String,
     chat_focus: bool,
     chat: Vec<(String, String)>,
@@ -221,6 +225,8 @@ impl Session {
             chat_open: true,
             list_open: true,
             bag_open: true,
+            emotes_open: false,
+            chat_slash: None,
             chat_text: String::new(),
             chat_focus: false,
             chat: vec![(String::new(), t("Vítej! Stiskni / nebo klikni sem a napiš zprávu.").into())],
@@ -397,9 +403,13 @@ impl Session {
                     if i.key_pressed(Key::Slash) || i.events.iter().any(|e| matches!(e, Event::Text(t) if t == "/")) {
                         self.chat_open = true;
                         self.chat_focus = true;
+                        self.chat_slash = Some(Instant::now());
                     }
                     if i.key_pressed(Key::Tab) {
                         self.list_open = !self.list_open;
+                    }
+                    if i.key_pressed(Key::G) {
+                        self.emotes_open = !self.emotes_open;
                     }
                     if i.key_pressed(Key::L) {
                         self.lock = !self.lock;
@@ -457,6 +467,10 @@ impl Session {
                             self.client.send(&C2S::Equip(Some(id)));
                         }
                     }
+                    *t = 0.0;
+                }
+                k if k.starts_with('/') => {
+                    self.client.send(&C2S::Emote(k[1..].into()));
                     *t = 0.0;
                 }
                 _ => {}
@@ -816,6 +830,16 @@ impl Session {
         if hit {
             self.bag_open = !self.bag_open;
         }
+        let (c, col, hit) = icon(ui, 3, self.emotes_open, t("Emoty (G)"));
+        // Tančící panáček.
+        let pen = Stroke::new(2.6, col);
+        p.circle_filled(c + vec2(1.0, -9.0), 3.6, col);
+        for (a, b) in [((0.0, -5.0), (0.0, 3.0)), ((0.0, -4.0), (-7.0, -9.0)), ((0.0, -4.0), (7.0, -1.0)), ((0.0, 3.0), (-5.0, 11.0)), ((0.0, 3.0), (4.0, 6.0)), ((4.0, 6.0), (3.0, 11.0))] {
+            p.line_segment([c + vec2(a.0, a.1), c + vec2(b.0, b.1)], pen);
+        }
+        if hit {
+            self.emotes_open = !self.emotes_open;
+        }
 
         let stats = self.stat_names();
         let name = self.client.dm.name(me).to_string();
@@ -838,6 +862,9 @@ impl Session {
         }
         if self.bag_open {
             self.hotbar(ui, rect, store);
+        }
+        if self.emotes_open && !self.menu {
+            self.emote_box(ui, rect, store);
         }
 
         // Hlášky hry.
@@ -1126,15 +1153,54 @@ impl Session {
             e.request_focus();
             self.chat_text.clear();
         }
-        if e.has_focus() && self.chat_text == "/" {
+        // Lomítko, kterým se chat otevřel, do řádku nepatří. Další už ano, začíná jím příkaz.
+        if self.chat_text == "/" && self.chat_slash.is_some_and(|t| t.elapsed().as_millis() < 120) {
             self.chat_text.clear();
         }
         if e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
             let t = self.chat_text.trim().to_string();
-            if !t.is_empty() {
-                self.client.send(&C2S::Chat(t));
+            match emote::command(&t, self.chat_slash.is_some()) {
+                Some(emote::Command::Play(e)) => self.client.send(&C2S::Emote(e.into())),
+                Some(emote::Command::Unknown(e)) => {
+                    let list = EMOTES.iter().map(|e| e.cmd).collect::<Vec<_>>().join(", ");
+                    let text = if e.is_empty() { list } else { format!("{}: {e}\n{list}", i18n::raw("Tenhle emote neznám")) };
+                    self.chat.push((String::new(), i18n::shown(text)));
+                    self.chat_at = Instant::now();
+                }
+                None if !t.is_empty() => self.client.send(&C2S::Chat(t)),
+                None => {}
             }
             self.chat_text.clear();
+            self.chat_slash = None;
+        }
+    }
+
+    /// Nabídka emotů u spodního okraje.
+    fn emote_box(&mut self, ui: &mut Ui, rect: Rect, store: &Store) {
+        const COLS: usize = 4;
+        let (w, h, gap) = (142.0f32.min((rect.width() - 80.0) / COLS as f32), 40.0, 6.0);
+        let rows = EMOTES.len().div_ceil(COLS) as f32;
+        let size = vec2(COLS as f32 * (w + gap) + gap, rows * (h + gap) + gap + 26.0);
+        let r = Rect::from_center_size(pos2(rect.center().x, rect.bottom() - 88.0 - size.y * 0.5), size);
+        ui.interact(r, Id2::unique("emoty-podklad"), Sense::click());
+        let p = ui.painter().clone();
+        p.rect_filled(r, 6.0, Color32::from_rgba_unmultiplied(22, 25, 31, 225));
+        p.text(r.center_bottom() - vec2(0.0, 16.0), Align2::CENTER_CENTER, t("V chatu stačí napsat třeba /e dance. Pohybem emote skončí."), font(13.0), Color32::from_gray(190));
+        let now = self.client.me.and_then(|m| self.client.humanoid(m)).map_or("", |h| h.text(Prop::Emote)).to_string();
+        for (i, e) in EMOTES.iter().enumerate() {
+            let at = r.min + vec2(gap + (i % COLS) as f32 * (w + gap), gap + (i / COLS) as f32 * (h + gap));
+            let q = Rect::from_min_size(at, vec2(w, h));
+            let b = ui.interact(q, Id2::unique(("emote", i)), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
+            let on = now == e.cmd;
+            p.rect_filled(q, 4.0, if on { ORANGE } else { Color32::from_white_alpha(if b.hovered() { 62 } else { 30 }) });
+            let g = ui::fit(&p, t(e.name), bold(14.5), w - 12.0, Color32::WHITE);
+            p.galley(pos2(q.center().x - g.size().x * 0.5, q.top() + 3.0), g, Color32::WHITE);
+            p.text(pos2(q.center().x, q.bottom() - 10.0), Align2::CENTER_CENTER, format!("/e {}", e.cmd), font(11.5), Color32::from_gray(if on { 255 } else { 180 }));
+            if b.clicked() {
+                self.client.send(&C2S::Emote(e.cmd.into()));
+                store.audio.play("click");
+                self.emotes_open = false;
+            }
         }
     }
 

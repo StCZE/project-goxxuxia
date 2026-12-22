@@ -31,9 +31,10 @@ pub struct Drive {
     boat: bool,
 }
 
-/// Díly auta: nejbližší model nad sedačkou, nebo sedačka sama.
+/// Díly auta: nejbližší model nad sedačkou, pokud v něm je volant. Židle v domě je jen židle, ne celý dům.
 pub fn car_parts(dm: &Dm, seat: Id) -> Vec<Id> {
-    let Some(m) = dm.ancestor_of_class(seat, Class::Model) else { return vec![seat] };
+    let wheel = |m: Id| dm.class(seat) == Some(Class::VehicleSeat) || dm.descendants(m).into_iter().any(|d| dm.class(d) == Some(Class::VehicleSeat));
+    let Some(m) = dm.ancestor_of_class(seat, Class::Model).filter(|m| wheel(*m)) else { return vec![seat] };
     dm.descendants(m).into_iter().filter(|d| dm.class(*d).is_some_and(|c| c.is_part()) && dm.ancestor_of_class(*d, Class::Tool).is_none()).collect()
 }
 

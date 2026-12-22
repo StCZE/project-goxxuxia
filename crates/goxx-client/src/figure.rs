@@ -1,8 +1,9 @@
 //! Postavička: kostra, animace a předměty z katalogu.
 
 use crate::mesh::Mesh;
+use crate::moves::{self, Rig};
 use crate::render::{Frame, Inst, lin};
-use goxx_core::avatar::Avatar;
+use goxx_core::avatar::{Avatar, Outfit};
 use goxx_core::controller::CharState;
 use goxx_core::{CF, Vec3, math::rgb, vec3};
 use std::f32::consts::{FRAC_PI_2, PI};
@@ -139,8 +140,70 @@ pub const ITEMS: &[Item] = &[
     ] },
 ];
 
+/// Pracovní oblečení, které hráči navléká skript hry (vlastnost `Outfit`). V obchodě se neprodává.
+const UNIFORMS: &[Item] = &[
+    Item { id: 101, name: "", price: 0, slot: Slot::Hat, pieces: &[
+        (Ball, [0.0, -0.05, 0.0], [1.42, 0.95, 1.42], Z, 0x3D7BE0, 0.0),
+        (Round, [0.0, -0.13, -0.82], [1.1, 0.12, 0.8], [-8.0, 0.0, 0.0], 0x2B5CB0, 0.0),
+        (Cyl, [0.0, 0.14, -0.62], [0.5, 0.08, 0.5], [68.0, 0.0, 0.0], 0xFFD25E, 1.0),
+    ] },
+    // Papírová lodička baličů.
+    Item { id: 103, name: "", price: 0, slot: Slot::Hat, pieces: &[
+        (Round, [0.0, 0.12, 0.0], [1.0, 0.5, 1.5], Z, 0xE8A92C, 0.0),
+        (Round, [0.0, 0.02, 0.0], [1.12, 0.26, 1.62], Z, 0xFFF3D6, 0.0),
+    ] },
+    // Přilba rozvozu.
+    Item { id: 104, name: "", price: 0, slot: Slot::Hat, pieces: &[
+        (Ball, [0.0, -0.06, 0.05], [1.62, 1.25, 1.66], Z, 0x2FA36B, 1.0),
+        (Round, [0.0, 0.42, 0.05], [0.34, 0.34, 1.3], Z, 0xFFFFFF, 1.0),
+        (Round, [0.0, -0.22, -0.78], [1.16, 0.34, 0.1], [-14.0, 0.0, 0.0], 0x1D232B, 9.0),
+    ] },
+    // Přilba skladníků.
+    Item { id: 105, name: "", price: 0, slot: Slot::Hat, pieces: &[
+        (Ball, [0.0, 0.0, 0.0], [1.5, 1.1, 1.55], Z, 0x9A5BD0, 1.0),
+        (Cyl, [0.0, -0.12, -0.06], [1.78, 0.1, 1.86], Z, 0x8248B8, 1.0),
+        (Round, [0.0, 0.3, 0.0], [0.24, 0.54, 1.36], Z, 0xB98AE2, 1.0),
+    ] },
+    // Zástěry a vesty: střed je na zádech trupu, předek je o hloubku trupu dál.
+    Item { id: 111, name: "", price: 0, slot: Slot::Back, pieces: APRON_WHITE },
+    Item { id: 112, name: "", price: 0, slot: Slot::Back, pieces: APRON_YELLOW },
+    Item { id: 113, name: "", price: 0, slot: Slot::Back, pieces: APRON_BLUE },
+    Item { id: 114, name: "", price: 0, slot: Slot::Back, pieces: &[
+        (Cube, [0.0, 0.38, -1.05], [2.06, 0.2, 0.06], Z, 0xE8F26B, MAT_NEON),
+        (Cube, [0.0, -0.3, -1.05], [2.06, 0.2, 0.06], Z, 0xE8F26B, MAT_NEON),
+        (Cube, [0.0, 0.38, 0.04], [2.06, 0.2, 0.06], Z, 0xE8F26B, MAT_NEON),
+        (Cube, [0.0, -0.3, 0.04], [2.06, 0.2, 0.06], Z, 0xE8F26B, MAT_NEON),
+    ] },
+];
+const APRON_WHITE: &[Piece] = &apron(0xF7F7F4, 0xD9DCE0);
+const APRON_YELLOW: &[Piece] = &apron(0xF2BE4A, 0xC98F1C);
+const APRON_BLUE: &[Piece] = &apron(0x5C94EE, 0x2B5CB0);
+const fn apron(c: u32, dark: u32) -> [Piece; 5] {
+    [
+        (Round, [0.0, 0.28, -1.05], [1.3, 1.1, 0.08], Z, c, 1.0),
+        (Round, [0.0, -0.62, -1.06], [1.9, 0.86, 0.1], Z, c, 1.0),
+        (Round, [0.0, -0.62, -1.13], [0.9, 0.4, 0.05], Z, dark, 1.0),
+        (Cube, [0.0, -0.24, 0.04], [2.04, 0.14, 0.05], Z, dark, 1.0),
+        (Cube, [0.0, -0.24, -1.1], [2.04, 0.14, 0.05], Z, dark, 1.0),
+    ]
+}
+
 pub fn item(id: u16) -> Option<&'static Item> {
-    ITEMS.iter().find(|i| i.id == id)
+    ITEMS.iter().chain(UNIFORMS).find(|i| i.id == id)
+}
+
+/// Vzhled s pracovním oblečením ze hry navrch. Čepice nahradí čepici, brýle a podobné zůstanou.
+pub fn dressed(a: &Avatar, outfit: &str) -> Avatar {
+    let mut a = a.clone();
+    let Some(o) = Outfit::decode(outfit) else { return a };
+    let used: Vec<Slot> = o.items.iter().filter_map(|i| item(*i)).map(|i| i.slot).collect();
+    a.items.retain(|i| item(*i).is_none_or(|i| !used.contains(&i.slot)));
+    a.items.extend(o.items);
+    for (to, from) in [(&mut a.torso, o.torso), (&mut a.arms, o.arms), (&mut a.legs, o.legs), (&mut a.shirt_color, o.shirt_color)] {
+        *to = from.unwrap_or(*to);
+    }
+    a.shirt = o.shirt.unwrap_or(a.shirt);
+    a.sanitized()
 }
 
 pub const FACES: &[(&str, u32)] = &[
@@ -165,6 +228,10 @@ pub struct Anim {
     /// Zbývající čas máchnutí nástrojem.
     pub swing: f32,
     time: f32,
+    /// Puštěný emote, čas od jeho začátku a jak moc je vidět.
+    emote: Option<&'static goxx_core::emote::Emote>,
+    since: f32,
+    show: f32,
 }
 
 pub struct Pose<'a> {
@@ -175,6 +242,8 @@ pub struct Pose<'a> {
     /// Díly drženého nástroje (tvar, rámec vůči ruce, instance).
     pub tool: &'a [(Mesh, CF, Inst)],
     pub alpha: f32,
+    /// Příkaz emotu (`dance`), prázdný = žádný.
+    pub emote: &'a str,
 }
 
 impl Anim {
@@ -192,6 +261,16 @@ impl Anim {
         let to = if swims && p.vel.length() > 2.0 { FRAC_PI_2 - (p.vel.y).atan2(speed.max(0.5)) } else { 0.1 };
         k(&mut self.tilt, to.clamp(0.0, 2.7) * (swims as u8 as f32) * if speed < 2.0 && p.vel.y > 0.0 { 0.0 } else { 1.0 }, 6.0);
         k(&mut self.hold, !p.tool.is_empty() as u8 as f32, 18.0);
+        let on = goxx_core::emote::find(p.emote).filter(|_| p.state == CharState::Idle);
+        self.since += dt;
+        if let Some(e) = on.filter(|e| self.emote.is_none_or(|q| q.cmd != e.cmd)) {
+            (self.emote, self.since) = (Some(e), 0.0);
+        }
+        let shown = on.is_some_and(|e| e.len == 0.0 || self.since < e.len);
+        k(&mut self.show, shown as u8 as f32, if shown { 12.0 } else { 16.0 });
+        if on.is_none() && self.show < 0.02 {
+            self.emote = None;
+        }
         self.phase += dt * if self.climb > 0.5 { p.vel.y * 0.75 } else { speed.max(6.0) * 0.62 };
     }
 
@@ -225,7 +304,22 @@ impl Anim {
         arm[1] = mix(arm[1], FRAC_PI_2 - swing * 1.15 + if swing > 0.0 { 0.5 * (1.0 - swing) } else { 0.0 }, self.hold * (1.0 - self.climb));
 
         let bob = (self.phase * 2.0).cos().abs() * 0.10 * self.run;
-        let body = p.root * CF::xyz(0.0, bob, 0.0) * CF::angles(-0.06 * self.run - self.tilt, 0.0, 0.0);
+        let out = 0.03 * (1.0 + self.air * 4.0);
+        let mut rig = Rig {
+            lift: vec3(0.0, bob, 0.0),
+            turn: vec3(-0.06 * self.run - self.tilt, 0.0, 0.0),
+            bend: 0.0,
+            head: vec3(breath * 0.015 + 0.04 * self.run, 0.0, 0.0),
+            arm: arm.map(|a| [a, out]),
+            leg: leg.map(|l| [l, 0.0]),
+        };
+        if let Some(m) = self.emote.and_then(|e| moves::pose(e.cmd, self.since)) {
+            rig = rig.mix(&m, self.show);
+            // Věc v ruce zůstane vepředu.
+            rig.arm[1][0] = mix(rig.arm[1][0], arm[1], self.hold);
+        }
+        let body = p.root * CF::xyz(rig.lift.x, rig.lift.y, rig.lift.z) * CF::angles(rig.turn.x, rig.turn.y, rig.turn.z);
+        let top = body * CF::xyz(0.0, -0.6, 0.0) * CF::angles(rig.bend, 0.0, 0.0) * CF::xyz(0.0, 0.6, 0.0);
         let mut put = |m: Mesh, cf: CF, size: Vec3, color: [f32; 3], mat: f32, r: f32, e: [f32; 2]| {
             let mut i = Inst::new(&cf, size, color, mat).round(r).alpha(p.alpha);
             i.extra[1] = e[0];
@@ -233,20 +327,20 @@ impl Anim {
             f.push(m, i);
         };
         let round = Mesh::Round;
-        let torso = body * CF::xyz(0.0, 0.4, 0.0);
+        let torso = top * CF::xyz(0.0, 0.4, 0.0);
         let c2 = lin(a.shirt_color).map(|c| (c.powf(1.0 / 2.2) * 255.0).round() as u32);
         let packed = (c2[0] | c2[1] << 8 | c2[2] << 16) as f32;
         put(round, torso, vec3(2.0, 2.0, 1.02), a.torso, MAT_SHIRT, 0.13, [a.shirt as f32, packed]);
-        let head = body * CF::xyz(0.0, 2.02, 0.0) * CF::angles(breath * 0.015 + 0.04 * self.run, 0.0, 0.0);
-        put(round, body * CF::xyz(0.0, 1.42, 0.0), vec3(0.7, 0.2, 0.6), a.head.map(|c| c * 0.88), MAT_PLASTIC, 0.05, [0.0; 2]);
+        let head = top * CF::xyz(0.0, 1.42, 0.0) * CF::angles(rig.head.x, rig.head.y, rig.head.z) * CF::xyz(0.0, 0.6, 0.0);
+        put(round, top * CF::xyz(0.0, 1.42, 0.0), vec3(0.7, 0.2, 0.6), a.head.map(|c| c * 0.88), MAT_PLASTIC, 0.05, [0.0; 2]);
         put(round, head, vec3(1.26, 1.2, 1.26), a.head, MAT_FACE, 0.32, [a.face as f32, 0.0]);
         for i in 0..2 {
             let x = if i == 0 { -1.0 } else { 1.0 };
             // Paže: kloub v rameni, rukáv v barvě trička.
-            let sh = body * CF::xyz(x * 1.5, 1.05, 0.0) * CF::angles(arm[i], 0.0, x * 0.03 * (1.0 + self.air * 4.0));
+            let sh = top * CF::xyz(x * 1.5, 1.05, 0.0) * CF::angles(rig.arm[i][0], 0.0, x * rig.arm[i][1]);
             put(round, sh * CF::xyz(0.0, -0.68, 0.0), vec3(0.94, 1.96, 0.94), a.arms, MAT_PLASTIC, 0.14, [0.0; 2]);
             put(round, sh * CF::xyz(0.0, -0.06, 0.0), vec3(1.0, 0.82, 1.0), a.torso, MAT_PLASTIC, 0.14, [0.0; 2]);
-            let hip = body * CF::xyz(x * 0.505, -0.6, 0.0) * CF::angles(leg[i], 0.0, 0.0);
+            let hip = body * CF::xyz(x * 0.505, -0.6, 0.0) * CF::angles(rig.leg[i][0], 0.0, x * rig.leg[i][1]);
             put(round, hip * CF::xyz(0.0, -0.95, 0.0), vec3(0.97, 1.95, 0.97), a.legs, MAT_PLASTIC, 0.12, [0.0; 2]);
             put(round, hip * CF::xyz(0.0, -1.78, -0.07), vec3(1.03, 0.42, 1.18), a.legs.map(|c| c * 0.45), MAT_PLASTIC, 0.12, [0.0; 2]);
         }
@@ -264,7 +358,7 @@ impl Anim {
         }
         if !p.tool.is_empty() {
             // Úchop: konec pravé paže; nástroj míří dopředu, jeho +Y vzhůru.
-            let sh = body * CF::xyz(1.5, 1.05, 0.0) * CF::angles(arm[1], 0.0, 0.0);
+            let sh = top * CF::xyz(1.5, 1.05, 0.0) * CF::angles(rig.arm[1][0], 0.0, 0.0);
             let grip = sh * CF::xyz(0.0, -1.55, 0.0) * CF::angles(-FRAC_PI_2 - 0.35, 0.0, 0.0);
             for (m, l, i) in p.tool {
                 let mut i = *i;

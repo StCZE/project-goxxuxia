@@ -455,6 +455,7 @@ fn handle(w: &RefCell<World>, host: &Host, clients: &mut HashMap<u64, Client>, c
                         }
                         C2S::Drive { seq, seat, cf } => b.drive(p, seq, seat, cf),
                         C2S::Stand => b.stand(p),
+                        C2S::Emote(e) => b.emote(p, &e),
                         C2S::Panel { id, ok } => b.emit(p, "PanelClosed", vec![Arg::Str(id.chars().take(60).collect()), Arg::Bool(ok)]),
                         C2S::Ping(n) => b.out.push((Some(p), S2C::Pong(n))),
                         C2S::Hello { .. } => {}

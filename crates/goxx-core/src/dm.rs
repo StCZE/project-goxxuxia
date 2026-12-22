@@ -44,6 +44,7 @@ named_enum!(Prop {
     ToolTip, Cooldown,
     Team, Occupant, MaxSpeed, Torque, TurnSpeed, Face,
     Density, Floats, WaterEnabled, WaterLevel, WaterColor, WaterTransparency, WaveSize, WaveSpeed, GrassBlades,
+    Emote, Outfit,
 });
 
 pub const MATERIALS: &[&str] = &[
@@ -265,10 +266,12 @@ fn build_defaults(c: Class) -> Vec<(Prop, Value)> {
             (P::MaxHealth, Num(100.0)),
             (P::WalkSpeed, Num(16.0)),
             (P::JumpPower, Num(50.0)),
+            (P::Emote, Str(String::new())),
         ],
         Class::Player => vec![
             (P::UserId, Num(0.0)),
             (P::Avatar, Str(String::new())),
+            (P::Outfit, Str(String::new())),
             (P::Character, Ref(None)),
             (P::RespawnLocation, Ref(None)),
             (P::Team, Ref(None)),

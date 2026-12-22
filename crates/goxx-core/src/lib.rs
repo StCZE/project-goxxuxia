@@ -6,6 +6,7 @@ pub mod client;
 pub mod controller;
 pub mod dm;
 pub mod drive;
+pub mod emote;
 pub mod filter;
 pub mod math;
 pub mod net;

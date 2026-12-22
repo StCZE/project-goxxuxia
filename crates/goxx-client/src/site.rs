@@ -669,7 +669,7 @@ impl Site {
         let av = s.profile.avatar.clone();
         let root = CF::yaw(Vec3::ZERO, self.spin);
         let (vel, state) = if self.walk { (root.look() * 16.0, CharState::Run) } else { (Vec3::ZERO, CharState::Idle) };
-        let pose = Pose { root, vel, state, avatar: &av, tool: &[], alpha: 1.0 };
+        let pose = Pose { root, vel, state, avatar: &av, tool: &[], alpha: 1.0, emote: "" };
         self.anim.update(&pose, dt);
         self.anim.draw(&pose, &mut f);
         let mut disc = crate::render::Inst::new(&CF::xyz(0.0, -2.72, 0.0), goxx_core::vec3(4.6, 0.2, 4.6), rgb(0xB9C4CF), 1.0);
@@ -858,6 +858,15 @@ impl Site {
                         }
                     }
                 });
+                ui.add_space(14.0);
+                ui.label(RichText::new(t("Grafika (po dalším spuštění)")).font(bold(16.0)));
+                let gfx = &mut s.profile.settings.gfx;
+                ComboBox::from_id_salt("grafika").width(190.0).selected_text(t(crate::gfx::LIST[crate::gfx::index(gfx)].1)).show_ui(ui, |ui| {
+                    for (code, name) in crate::gfx::LIST {
+                        ui.selectable_value(gfx, code.to_string(), t(name));
+                    }
+                });
+                ui.label(RichText::new(crate::gfx::running(&s.r.rs.adapter)).font(font(13.0)).color(DIM));
                 ui.add_space(14.0);
                 ui.label(RichText::new(t("Data hráče a vlastní hry")).font(bold(16.0)));
                 ui.add(Label::new(RichText::new(crate::profile::root().display().to_string()).font(font(13.0)).color(DIM)).wrap().selectable(true));

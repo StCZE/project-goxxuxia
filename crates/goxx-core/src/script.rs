@@ -171,7 +171,7 @@ fn event_name(c: Class, key: &str) -> Option<&'static str> {
     let list: &[&'static str] = match c {
         c if c.is_part() && !c.is_seat() => &["Touched", "TouchEnded"],
         Class::Players => &["PlayerAdded", "PlayerRemoving"],
-        Class::Player => &["CharacterAdded", "Chatted", "PanelClosed"],
+        Class::Player => &["CharacterAdded", "Chatted", "PanelClosed", "Emoted"],
         Class::Seat | Class::VehicleSeat => &["Touched", "TouchEnded", "Occupied", "Vacated"],
         Class::Humanoid => &["Died", "HealthChanged"],
         Class::Tool => &["Activated", "Equipped", "Unequipped"],

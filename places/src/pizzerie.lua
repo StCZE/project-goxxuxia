@@ -73,8 +73,19 @@ local cihla, omitka = "#A84F3A", "#F1E3C8"
 local function Zed(x1, z1, x2, z2, y1, y2, color, mat, extra)
 	return P("Zeď", V((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2), V(math.max(x2 - x1, 1), y2 - y1, math.max(z2 - z1, 1)), color or omitka, mat or "SmoothPlastic", extra, D)
 end
-P("Podlaha", V(0, 0.3, 18), V(84, 0.6, 20), "#D8C6A2", "Wood", nil, D)
-P("Podlaha", V(0, 0.3, -10), V(84, 0.6, 36), "#E6E8EA", "SmoothPlastic", nil, D)
+P("Podlaha", V(0, 0.3, 15.5), V(84, 0.6, 25), "#D8C6A2", "Wood", nil, D)
+P("Podlaha", V(0, 0.3, -12.5), V(84, 0.6, 31), "#EEF1F2", "SmoothPlastic", nil, D)
+-- dlaždice v kuchyni a podložky v barvách profesí
+for i = 0, 13 do
+	for j = 0, 4 do
+		if (i + j) % 2 == 0 then P("Dlaždice", V(-39 + i * 6, 0.61, -25 + j * 6), V(6, 0.06, 6), "#C3CED6", "SmoothPlastic", { CanCollide = false, CastShadow = false }, D) end
+	end
+end
+for _, r in ipairs({ { -23, -18.4, 25, 4, "#B4483A" }, { 14.5, -18, 19, 3.4, "#D99A24" }, { -4, -0.6, 56, 3, "#3D72CE" }, { 39.2, -16, 3.4, 16, "#2E9163" } }) do
+	P("Podložka", V(r[1], 0.68, r[2]), V(r[3], 0.1, r[4]), r[5], "Plastic", { CanCollide = false, CastShadow = false }, D)
+end
+P("Strop", V(0, 16.9, 0), V(83, 0.2, 55), "#F1EADD", "SmoothPlastic", { CastShadow = false }, D)
+P("Strop", V(-60, 16.9, 0), V(35, 0.2, 55), "#E4ECF2", "SmoothPlastic", { CastShadow = false }, D)
 P("Podlaha", V(-60, 0.3, 0), V(36, 0.6, 56), "#B58A5A", "Wood", nil, D)
 -- jih: vchod a výlohy
 Zed(-42, 27.5, -9, 28.5, 0, 3.4, cihla, "Brick") Zed(9, 27.5, 42, 28.5, 0, 3.4, cihla, "Brick")
@@ -121,17 +132,22 @@ local St = New("Folder", { Name = "Stanice" })
 local druhy = { { "Sýrová", "#FFD25E" }, { "Šunková", "#F2938C" }, { "Hříbková", "#C9A27A" }, { "Pálivá", "#D8412F" } }
 
 -- pult a pokladny
-P("Pult", V(-6, 2, 8), V(72, 2.8, 2.6), "#8A4B32", "Wood", nil, D)
-P("Deska", V(-6, 3.5, 8), V(73, 0.4, 3.4), "#F6F0E4", "SmoothPlastic", nil, D)
+P("Pult", V(-6, 2, 3), V(72, 2.8, 2.6), "#8A4B32", "Wood", nil, D)
+P("Deska", V(-6, 3.5, 3), V(73, 0.4, 3.4), "#F6F0E4", "SmoothPlastic", nil, D)
+P("Lišta", V(-6, 1.1, 4.35), V(72, 0.5, 0.2), "#C8321F", "SmoothPlastic", nil, D)
 for i, x in ipairs({ -26, -4, 18 }) do
 	local m = New("Model", { Name = "Pokladna" .. i }, St)
-	P("Stojan", V(x, 4.9, 7.6), V(7.6, 2.6, 0.5), "#2B3240", "SmoothPlastic", nil, m)
-	for k, d in ipairs(druhy) do
-		local b = P(d[1], V(x + ((k - 1) % 2 == 0 and 1.8 or -1.8), k <= 2 and 5.5 or 4.3, 7.25), V(3.3, 1, 0.4), d[2], "SmoothPlastic", nil, m)
-		Sign(b, d[1], "Front", 0, "#2B2F36", 40)
+	Sign(P("Stojan", V(x, 5.4, 2.6), V(9, 3.6, 0.4), "#2B3240", "SmoothPlastic", nil, m), "Objednávej tady", "Back", 1, "#FFE9B0", 60)
+	local dis = P("Displej", V(x, 6.65, 2.35), V(8.4, 0.8, 0.2), "#16241C", "SmoothPlastic", nil, m)
+	Sign(dis, "Vyber pizzu", "Front", 0, "#9BE37C", 40)
+	-- z pohledu pokladní zleva doprava, dvě řady
+	for k, d in ipairs({ druhy[1], druhy[2], { "Malinovka", "#E0355A", "#FFFFFF" }, druhy[3], druhy[4], { "Zaplatit", "#2FA36B", "#FFFFFF" } }) do
+		local b = P(d[1], V(x + 2.85 - (k - 1) % 3 * 2.85, k <= 3 and 5.6 or 4.4, 2.3), V(2.65, 1.05, 0.3), d[2], "SmoothPlastic", nil, m)
+		Sign(b, d[1], "Front", 0, d[3] or "#2B2F36", 40)
 		New("ClickDetector", { MaxDistance = 14 }, b)
 	end
-	local c = P("Číslo", V(x, 13.2, 8), V(6, 2.2, 0.5), "#3D7BE0", "SmoothPlastic", nil, m)
+	local c = P("Číslo", V(x, 14.6, 3), V(6.4, 1.5, 0.4), "#3D7BE0", "SmoothPlastic", nil, m)
+	for _, o in ipairs({ -2.4, 2.4 }) do P("Závěs", V(x + o, 16.1, 3), V(0.16, 1.6, 0.16), "#8E98A5", "Metal", { CastShadow = false }, m) end
 	Sign(c, "Pokladna " .. i, "Back", 0, nil, 90)
 	Sign(c, "Pokladna " .. i, "Front", 0, nil, 90)
 end
@@ -141,55 +157,104 @@ local function Stul(x, z, sx, sz, color)
 	P("Stůl", V(x, 1.9, z), V(sx, 2.6, sz), color or "#AEB7C1", "Metal", nil, D)
 	P("Deska", V(x, 3.3, z), V(sx + 0.4, 0.3, sz + 0.4), "#EEF1F4", "SmoothPlastic", nil, D)
 end
-Stul(-36, -8, 6, 6)
+P("Obklad", V(-19, 6.2, -27.4), V(46, 11.2, 0.3), "#D5E3E8", "SmoothPlastic", { Reflectance = 0.06 }, D)
+-- 1. regál s těstem
 local testo = New("Model", { Name = "Těsto" }, St)
-for i = 0, 5 do P("Bochánek", V(-37.6 + (i % 3) * 1.6, 3.95, -8.8 + (i // 3) * 1.6), V(1.4, 1.2, 1.4), "#F2DDB0", "SmoothPlastic", { Shape = "Ball" }, testo) end
-P("Podnos", V(-36, 3.5, -8), V(5.4, 0.2, 5), "#C9CED6", "Metal", nil, testo)
+for _, o in ipairs({ { -2.3, -1.6 }, { 2.3, -1.6 }, { -2.3, 1.6 }, { 2.3, 1.6 } }) do P("Sloupek", V(-38 + o[1], 4.1, -24.6 + o[2]), V(0.3, 7, 0.3), "#8E98A5", "Metal", nil, testo) end
+for y = 0, 2 do
+	P("Podnos", V(-38, 2 + y * 2, -24.6), V(4.7, 0.2, 3.5), "#C9CED6", "Metal", nil, testo)
+	for i = 0, 5 do P("Bochánek", V(-39.5 + (i % 3) * 1.5, 2.55 + y * 2, -25.3 + (i // 3) * 1.5), V(1.25, 0.95, 1.25), "#F2DDB0", "SmoothPlastic", { Shape = "Ball", CastShadow = false }, testo) end
+end
 New("ClickDetector", { MaxDistance = 14 }, testo)
-for i, d in ipairs(druhy) do
-	local x = -39 + (i - 1) * 4.4
-	Stul(x, -25, 4, 4)
-	local m = New("Model", { Name = "Miska " .. d[1] }, St)
-	P("Mísa", V(x, 3.9, -25), V(3.2, 1, 3.2), "#DDE3EA", "Metal", { Shape = "Cylinder" }, m)
-	P("Náplň", V(x, 4.4, -25), V(2.7, 0.4, 2.7), d[2], "SmoothPlastic", { Shape = "Cylinder" }, m)
-	local s = P("Cedulka", V(x, 7, -27.3), V(4, 1.6, 0.3), d[2], "SmoothPlastic", nil, m)
-	Sign(s, d[1], "Back", 0, "#2B2F36", 60)
+Label(testo, "Těsto", 18, V(0, 5.4, 0), 40)
+-- 2. linka: prkna na straně kuchařů, přísady za nimi
+P("Linka", V(-23, 1.9, -12.1), V(24, 2.6, 5.8), "#AEB7C1", "Metal", nil, D)
+P("Deska", V(-23, 3.3, -12.1), V(24.6, 0.3, 6.2), "#EEF1F4", "SmoothPlastic", nil, D)
+P("Police", V(-23, 3.95, -10.4), V(23, 1, 2.4), "#8E98A5", "Metal", nil, D)
+for i = 1, 3 do
+	local x = -32 + (i - 1) * 9
+	local m = New("Model", { Name = "Prkno" .. i }, St)
+	P("Prkno", V(x, 3.6, -13.4), V(5.4, 0.3, 3), "#C08A4E", "Wood", nil, m)
+	P("Váleček", V(x + 3.4, 3.7, -13.4), V(0.55, 2.4, 0.55), "#E3BE8A", "Wood", { Shape = "Cylinder", Rotation = V(90, 0, 0) }, m)
+	P("Bochánek", V(x, 4.2, -13.4), V(1.5, 1.1, 1.5), "#F2DDB0", "SmoothPlastic", { Shape = "Ball", Transparency = 1 }, m)
+	P("Placka", V(x, 3.86, -13.4), V(2.8, 0.24, 2.8), "#F2DDB0", "SmoothPlastic", { Shape = "Cylinder", Transparency = 1 }, m)
+	P("Omáčka", V(x, 3.99, -13.4), V(2.4, 0.1, 2.4), "#C8321F", "SmoothPlastic", { Shape = "Cylinder", Transparency = 1, CastShadow = false }, m)
+	P("Náplň", V(x, 4.06, -13.4), V(2.2, 0.12, 2.2), "#FFD25E", "SmoothPlastic", { Shape = "Cylinder", Transparency = 1, CastShadow = false }, m)
+	New("ClickDetector", { MaxDistance = 14 }, m)
+	Label(m["Prkno"], "Volné místo", 16, V(0, 2.2, 0), 34)
+end
+for i, d in ipairs({ { "Omáčka", "#C8321F" }, druhy[1], druhy[2], druhy[3], druhy[4] }) do
+	local x = -31 + (i - 1) * 4
+	local m = New("Model", { Name = i == 1 and "Omáčka" or "Miska " .. d[1] }, St)
+	P("Mísa", V(x, 4.75, -10.4), V(3, 0.7, 2.2), "#DDE3EA", "Metal", nil, m)
+	P("Náplň", V(x, 5.1, -10.4), V(2.6, 0.2, 1.8), d[2], "SmoothPlastic", nil, m)
+	if i > 1 then
+		for k = 0, 4 do P("Kousek", V(x - 0.9 + k * 0.45, 5.24, -10.4 + (k % 2) * 0.7 - 0.35), V(0.5, 0.2, 0.36), d[2], "Plastic", { Rotation = V(k * 9 - 18, k * 37, 0), CastShadow = false }, m) end
+	end
+	local s = P("Cedulka", V(x, 3.95, -11.68), V(3.7, 0.86, 0.14), d[2], "SmoothPlastic", nil, m)
+	Sign(s, d[1], "Front", 0, i == 1 and "#FFFFFF" or "#2B2F36", 60)
 	New("ClickDetector", { MaxDistance = 14 }, m)
 end
+-- 3. pece: pizza je uvnitř vidět
 for i = 1, 4 do
-	local x = -18 + (i - 1) * 6
+	local x = -22 + (i - 1) * 6
 	local m = New("Model", { Name = "Pec" .. i }, St)
-	P("Tělo", V(x, 3.6, -25), V(5.4, 6, 5), "#8E3A2B", "Brick", nil, m)
-	P("Komín", V(x, 11.8, -26), V(1.6, 10.4, 1.6), "#5A6068", "Metal", nil, m)
-	P("Rám", V(x, 3.6, -22.4), V(4.4, 3.2, 0.4), "#3A3F47", "Metal", nil, m)
-	P("Dvířka", V(x, 3.6, -22.2), V(3.6, 2.4, 0.3), "#23262B", "SmoothPlastic", nil, m)
+	P("Sokl", V(x, 1.65, -25), V(6, 2.1, 5), "#8E3A2B", "Brick", nil, m)
+	for _, o in ipairs({ -2.5, 2.5 }) do P("Bok", V(x + o, 4.05, -25), V(1, 2.7, 5), "#8E3A2B", "Brick", nil, m) end
+	P("Vršek", V(x, 6.4, -25), V(6, 2, 5), "#8E3A2B", "Brick", nil, m)
+	P("Záda", V(x, 4.05, -27.2), V(4, 2.7, 0.4), "#2A1C16", "Slate", nil, m)
+	P("Kámen", V(x, 2.8, -24.8), V(4, 0.2, 4.6), "#8D857A", "Slate", nil, m)
+	local o = P("Oheň", V(x, 3.4, -26.8), V(3.8, 1, 0.4), "#3A2A22", "SmoothPlastic", { CastShadow = false }, m)
+	New("PointLight", { Range = 9, Brightness = 0, Color = C("#FF9A3C") }, o)
+	P("Placka", V(x, 3.04, -24.5), V(3, 0.26, 3), "#F2DDB0", "SmoothPlastic", { Shape = "Cylinder", Transparency = 1 }, m)
+	P("Náplň", V(x, 3.2, -24.5), V(2.5, 0.14, 2.5), "#FFD25E", "SmoothPlastic", { Shape = "Cylinder", Transparency = 1, CastShadow = false }, m)
+	P("Rám", V(x, 5.55, -22.4), V(4.6, 0.4, 0.4), "#3A3F47", "Metal", nil, m)
+	for _, q in ipairs({ -2.15, 2.15 }) do P("Rám", V(x + q, 4.05, -22.4), V(0.3, 2.7, 0.4), "#3A3F47", "Metal", nil, m) end
+	P("Dvířka", V(x, 4.05, -22.45), V(4, 2.6, 0.14), "#2B2F36", "Glass", { Transparency = 0.85, CastShadow = false }, m)
+	P("Madlo", V(x, 2.95, -22.1), V(2.6, 0.2, 0.3), "#C9CED6", "Metal", nil, m)
+	P("Pozadí", V(x - 0.4, 6.4, -22.45), V(3.9, 0.6, 0.2), "#23262B", "SmoothPlastic", nil, m)
+	P("Ukazatel", V(x - 0.4, 6.4, -22.35), V(3.7, 0.4, 0.2), "#FF7A1F", "Neon", { Transparency = 1, CastShadow = false }, m)
+	P("Kontrolka", V(x + 2.2, 6.4, -22.4), V(0.7, 0.7, 0.4), "#5A6068", "SmoothPlastic", { Shape = "Ball" }, m)
 	New("ClickDetector", { MaxDistance = 14 }, m)
-	Label(m["Rám"], "Volná pec", 17, V(0, 3.4, 0.4), 42)
+	New("BillboardGui", { Name = "Stav", Text = "Volná pec", TextSize = 17, Offset = V(0, 1.2, 0.8), MaxDistance = 42 }, m["Vršek"])
 end
+P("Digestoř", V(-13, 8.7, -25), V(25, 2, 5.6), "#B9C1CA", "Metal", nil, D)
+P("Roura", V(-13, 13.2, -25.4), V(3.4, 7.2, 3.4), "#9AA4B0", "Metal", { Shape = "Cylinder" }, D)
+local sme = P("Tabule směny", V(-13, 8.7, -22.1), V(23, 1.4, 0.2), "#23262B", "SmoothPlastic", nil, St)
+Sign(sme, "Směna", "Back", 0, "#FFC93C", 110)
 local kos = New("Model", { Name = "Koš" }, St)
-P("Nádoba", V(-25, 2.1, 1), V(3, 3, 3), "#5A6068", "Metal", { Shape = "Cylinder" }, kos)
-P("Víko", V(-25, 3.8, 1), V(3.3, 0.4, 3.3), "#2FA36B", "SmoothPlastic", { Shape = "Cylinder" }, kos)
+P("Nádoba", V(-5.5, 2.1, -12), V(3, 3, 3), "#5A6068", "Metal", { Shape = "Cylinder" }, kos)
+P("Víko", V(-5.5, 3.8, -12), V(3.3, 0.4, 3.3), "#2FA36B", "SmoothPlastic", { Shape = "Cylinder" }, kos)
 New("ClickDetector", { MaxDistance = 14 }, kos)
 Label(kos, "Koš", 15, V(0, 3, 0), 26)
-local tab = P("Tabule kuchyně", V(-32, 12, -27.2), V(17, 7, 0.4), "#22382E", "Slate", nil, St)
-Sign(tab, "Objednávky", "Back", 1.25, "#F6F0E4", 110)
-local zas = P("Tabule zásob", V(-41.3, 7.6, -20), V(0.4, 6.4, 9), "#2B3240", "SmoothPlastic", nil, St)
+-- objednávky visí nad linkou a čtou se z obou stran
+local tab = P("Tabule kuchyně", V(-23, 12.4, -10.4), V(17, 6, 0.4), "#22382E", "Slate", nil, St)
+for _, o in ipairs({ -7, 7 }) do P("Závěs", V(-23 + o, 16.1, -10.4), V(0.2, 1.6, 0.2), "#8E98A5", "Metal", { CastShadow = false }, D) end
+Sign(tab, "Objednávky", "Back", 1.1, "#F6F0E4", 110)
+Sign(tab, "Objednávky", "Front", 1.1, "#F6F0E4", 110)
+local zas = P("Tabule zásob", V(-41.3, 8.6, -17), V(0.4, 6.4, 8.4), "#2B3240", "SmoothPlastic", nil, St)
 Sign(zas, "Zásoby", "Right", 1.2, "#FFE9B0", 90)
 
 -- balení
 P("Pás", V(18, 2.6, -24), V(28, 0.6, 4), "#30353E", "Metal", nil, D)
 P("Podstavec", V(18, 1.4, -24), V(26, 2, 2.6), "#8E98A5", "Metal", nil, D)
 for i = 0, 1 do P("Lišta", V(18, 3.1, -26 + i * 4), V(28, 0.5, 0.3), "#E8A92C", "SmoothPlastic", nil, D) end
-Stul(12, -9, 6, 5)
+Stul(14, -12.5, 18, 5)
 local kart = New("Model", { Name = "Kartony" }, St)
-for i = 0, 5 do P("Karton", V(12, 3.65 + i * 0.36, -9), V(3.6, 0.34, 3.6), i % 2 == 0 and "#D9B07A" or "#C99C62", "SmoothPlastic", { Rotation = V(0, i * 4, 0) }, kart) end
+for i = 0, 5 do P("Karton", V(8.4, 3.65 + i * 0.36, -12.8), V(3.6, 0.34, 3.6), i % 2 == 0 and "#D9B07A" or "#C99C62", "SmoothPlastic", { Rotation = V(0, i * 4, 0) }, kart) end
 New("ClickDetector", { MaxDistance = 14 }, kart)
 Label(kart, "Krabice", 16, V(0, 2.6, 0), 34)
+local kraj = New("Model", { Name = "Krájení" }, St)
+P("Prkno", V(16, 3.6, -12.8), V(5, 0.3, 4), "#C08A4E", "Wood", nil, kraj)
+P("Kolečko", V(18, 4.5, -12.8), V(1.5, 0.12, 1.5), "#DDE3EA", "Metal", { Shape = "Cylinder", Rotation = V(0, 0, 90) }, kraj)
+P("Rukojeť", V(18, 4.9, -11.6), V(0.4, 0.4, 2), "#C8321F", "SmoothPlastic", { Rotation = V(-24, 0, 0) }, kraj)
+New("ClickDetector", { MaxDistance = 14 }, kraj)
+Label(kraj, "Krájení", 16, V(0, 2.4, 0), 34)
 local led = New("Model", { Name = "Lednice" }, St)
-P("Skříň", V(22, 4.6, -9), V(4.4, 8, 4), "#F2F5F8", "SmoothPlastic", nil, led)
-P("Sklo", V(22, 4.8, -11.1), V(3.6, 6.4, 0.3), "#9AD7F0", "Glass", { Transparency = 0.4 }, led)
-for i = 0, 5 do P("Lahev", V(20.9 + (i % 3) * 1.1, 3.4 + (i // 3) * 2.6, -11.35), V(0.7, 1.6, 0.7), "#E0355A", "SmoothPlastic", { Shape = "Cylinder", CastShadow = false }, led) end
-local ls = P("Cedulka", V(22, 9.2, -11), V(4.4, 1.4, 0.4), "#E0355A", "SmoothPlastic", nil, led)
+P("Skříň", V(26.4, 4.6, -12.4), V(4.4, 8, 4), "#F2F5F8", "SmoothPlastic", nil, led)
+P("Sklo", V(26.4, 4.8, -14.5), V(3.6, 6.4, 0.3), "#9AD7F0", "Glass", { Transparency = 0.4 }, led)
+for i = 0, 5 do P("Lahev", V(25.3 + (i % 3) * 1.1, 3.4 + (i // 3) * 2.6, -14.75), V(0.7, 1.6, 0.7), "#E0355A", "SmoothPlastic", { Shape = "Cylinder", CastShadow = false }, led) end
+local ls = P("Cedulka", V(26.4, 9.2, -14.4), V(4.4, 1.4, 0.4), "#E0355A", "SmoothPlastic", nil, led)
 Sign(ls, "Malinovka", "Front", 0, nil, 60)
 New("ClickDetector", { MaxDistance = 14 }, led)
 local tb = P("Tabule balení", V(18, 11.4, -27.2), V(22, 5.6, 0.4), "#22382E", "Slate", nil, St)
@@ -244,11 +309,13 @@ for i, z in ipairs({ { "Tenisky", "rychlejší chůze", 150, "#3D7BE0" }, { "Ter
 end
 local ob = P("Nápis", V(-62, 9.8, 27.2), V(28, 2.4, 0.4), "#2B3240", "SmoothPlastic", nil, D)
 Sign(ob, "Obchod", "Front", 0, "#FFE9B0", 90)
-Stul(-47, 5, 4, 12, "#6B4A2E")
-local vs = P("Nápis", V(-43.2, 8.6, 5.5), V(0.4, 2.4, 13), "#5B7796", "SmoothPlastic", nil, D)
+Stul(-47, 5.5, 4, 14, "#6B4A2E")
+local vs = P("Nápis", V(-43.2, 7.6, 5.5), V(0.4, 1.8, 14), "#5B7796", "SmoothPlastic", nil, D)
 Sign(vs, "Vedení", "Left", 0, nil, 90)
-for i, z in ipairs({ { "Reklama", "víc zákazníků", "#FFC93C" }, { "Prémie", "5 peněz všem", "#7CD67A" } }) do
-	local b = P("Páka" .. i, V(-47, 4, 2 + (i - 1) * 6), V(2.6, 1.1, 4.4), z[3], "SmoothPlastic", nil, St)
+local di = P("Dispečink", V(-43.2, 12.6, 5.5), V(0.4, 7.6, 14), "#22382E", "Slate", nil, St)
+Sign(di, "Kolik práce čeká", "Left", 1.05, "#F6F0E4", 110)
+for i, z in ipairs({ { "Reklama", "víc zákazníků", "#FFC93C" }, { "Prémie", "5 peněz všem", "#7CD67A" }, { "Turbo pece", "pečou dvakrát rychleji", "#FF9A5C" } }) do
+	local b = P("Páka" .. i, V(-47, 4, 1 + (i - 1) * 4.5), V(2.6, 1.1, 4), z[3], "SmoothPlastic", nil, St)
 	Sign(b, z[1] .. "\n" .. z[2], "Left", 0, "#2B2F36", 40)
 	Sign(b, z[1], "Top", 0, "#2B2F36", 40)
 	New("ClickDetector", { MaxDistance = 14 }, b)
@@ -298,17 +365,28 @@ local function Dum(n, x, z, r, zed, strecha)
 	end
 	W("Základ", V(0, 0.3, 0), V(28, 0.6, 22), "#B9B4AA", "Concrete")
 	W("Zdi", V(0, 6, 0), V(26, 11, 20), zed, "SmoothPlastic")
-	local s1 = W("Střecha", V(0, 14.4, 5.5), V(28, 6, 11), strecha, "Slate", { Shape = "Wedge" })
-	s1.CFrame = c * CFrame.new(0, 14.4, 5.5) * CFrame.Angles(0, math.pi, 0)
-	W("Střecha", V(0, 14.4, -5.5), V(28, 6, 11), strecha, "Slate", { Shape = "Wedge" })
-	W("Komín", V(8, 16, -3), V(2.4, 6, 2.4), cihla, "Brick")
+	-- štíty v barvě zdí, nad nimi dvě šikmé desky střechy s přesahem
+	local a, l = math.atan(0.6), 10 / math.cos(math.atan(0.6)) + 1.5
+	for _, o in ipairs({ 1, -1 }) do
+		local q = c * CFrame.Angles(0, o == 1 and math.pi or 0, 0)
+		W("Štít", V(0, 0, 0), V(26, 6, 10), zed, "SmoothPlastic", { Shape = "Wedge" }).CFrame = q * CFrame.new(0, 14.5, -5)
+		local s = q * CFrame.new(0, 17.5, 0) * CFrame.Angles(-a, 0, 0)
+		W("Střecha", V(0, 0, 0), V(29, 0.7, l), strecha, "Slate").CFrame = s * CFrame.new(0, 0.35, -l / 2)
+		for _, x in ipairs({ -14.6, 14.6 }) do W("Lem", V(0, 0, 0), V(0.4, 1.1, l), "#F6F0E4", "SmoothPlastic").CFrame = s * CFrame.new(x, 0.3, -l / 2) end
+		W("Okap", V(0, 0, 0), V(29.6, 0.6, 0.6), "#F6F0E4", "SmoothPlastic").CFrame = s * CFrame.new(0, 0.1, -l - 0.1)
+	end
+	W("Hřeben", V(0, 18.15, 0), V(29.6, 0.6, 1.3), strecha, "Slate")
+	W("Půda", V(13, 14.4, 0), V(0.3, 2.4, 2.4), "#9AD7F0", "Glass", { Reflectance = 0.2 })
+	W("Půda", V(-13, 14.4, 0), V(0.3, 2.4, 2.4), "#9AD7F0", "Glass", { Reflectance = 0.2 })
+	W("Komín", V(8, 17.2, -4), V(2.4, 6, 2.4), cihla, "Brick")
+	W("Komín", V(8, 20.3, -4), V(2.9, 0.5, 2.9), "#8D857A", "Concrete")
 	W("Dveře", V(0, 4.1, 10.1), V(4.4, 7, 0.4), "#6B4429", "Wood")
 	W("Klika", V(1.6, 4, 10.4), V(0.4, 0.4, 0.4), "#FFC93C", "Metal", { Shape = "Ball" })
 	for _, wx in ipairs({ -8, 8 }) do
 		W("Rám", V(wx, 6.4, 10.1), V(5.6, 4.6, 0.3), "#F6F0E4", "SmoothPlastic")
 		W("Okno", V(wx, 6.4, 10.25), V(4.8, 3.8, 0.3), "#9AD7F0", "Glass", { Reflectance = 0.2 })
 	end
-	local cislo = W("Číslo", V(0, 9.4, 10.3), V(3.6, 2.4, 0.4), "#2B3240", "SmoothPlastic")
+	local cislo = W("Číslo", V(0, 8.75, 10.4), V(3.4, 1.9, 0.4), "#2B3240", "SmoothPlastic")
 	Sign(cislo, tostring(n), "Back", 0, "#FFE9B0", 260)
 	W("Schod", V(0, 0.5, 12.6), V(7, 0.5, 4), "#C9C2B4", "Concrete")
 	local mat = W("Rohožka", V(0, 0.86, 13), V(5.4, 0.24, 3), "#E8A92C", "Neon")
@@ -417,13 +495,18 @@ local function Vec(name, tip)
 	P("Handle", V(0, 0, 0), V(0.4, 0.4, 0.4), "#EEF1F4", "SmoothPlastic", { Transparency = 1 }, t)
 	return t
 end
-local t = Vec("Těsto", "Teď přidej přísady")
+local t = Vec("Těsto", "Polož ho na volné prkno")
 P("Bochánek", V(0, 0.5, -1), V(1.7, 1.2, 1.7), "#F2DDB0", "SmoothPlastic", { Shape = "Ball" }, t)
 t = Vec("Syrová pizza", "Dej ji do volné pece")
 P("Placka", V(0, 0.3, -1.2), V(2.8, 0.3, 2.8), "#F2DDB0", "SmoothPlastic", { Shape = "Cylinder" }, t)
 P("Náplň", V(0, 0.5, -1.2), V(2.3, 0.16, 2.3), "#FFD25E", "SmoothPlastic", { Shape = "Cylinder" }, t)
 t = Vec("Prázdná krabice", "Vezmi pizzu z pásu")
 P("Karton", V(0, 0.3, -1.4), V(3, 0.4, 3), "#C99C62", "SmoothPlastic", nil, t)
+t = Vec("Otevřená krabice", "Nakrájej pizzu na prkně")
+P("Karton", V(0, 0.2, -1.4), V(3, 0.3, 3), "#C99C62", "SmoothPlastic", nil, t)
+P("Víko", V(0, 1.6, -2.9), V(3, 2.8, 0.2), "#D9B07A", "SmoothPlastic", { Rotation = V(-14, 0, 0) }, t)
+P("Placka", V(0, 0.45, -1.4), V(2.7, 0.2, 2.7), "#D9A25A", "SmoothPlastic", { Shape = "Cylinder" }, t)
+P("Náplň", V(0, 0.58, -1.4), V(2.3, 0.1, 2.3), "#FFD25E", "SmoothPlastic", { Shape = "Cylinder" }, t)
 t = Vec("Zabalená pizza", "Odlož ji do regálu")
 P("Karton", V(0, 0.3, -1.4), V(3, 0.6, 3), "#D9B07A", "SmoothPlastic", nil, t)
 P("Pruh", V(0, 0.62, -1.4), V(1, 0.06, 3.02), "#C8321F", "SmoothPlastic", nil, t)
@@ -449,14 +532,19 @@ lide.Parent = workspace
 
 local zasoby = { ["Těsto"] = 20, ["Přísady"] = 20, ["Kartony"] = 20, ["Malinovka"] = 20 }
 local poradi = { "Těsto", "Přísady", "Kartony", "Malinovka" }
+local pokladnyX = { -26, -4, 18 }
 local cekaji = {}   -- objednávky pro kuchyni
 local pas = {}      -- pizzy na pásu: { obj, m }
 local regal = {}    -- přihrádka → objednávka
 local otevrene = 0  -- přijaté a nedoručené objednávky
 local ruce = {}     -- hráč → { typ, obj, tool }
 local naposled = {} -- hráč → čas poslední práce
-local hraci = {}    -- hráč → { videl, delal, doruceno }
-local reklama = 0
+local hraci = {}    -- hráč → { videl, delal, doruceno, … }
+local moje = {}     -- kuchař → prkno, na kterém pracuje
+local reklama, turbo = 0, 0
+local smena = { cislo = 1, hotovo = 0, cil = 5 }
+local prejdi
+local zlata = hex("#FFD25E")
 
 -- ── Hráči a peníze ──
 local function penize(p) return p.leaderstats["Peníze"] end
@@ -471,15 +559,33 @@ local function kryto(jmeno)
 	for _, p in ipairs(vTymu(jmeno)) do if time() - (naposled[p] or 0) < 60 then return true end end
 	return false
 end
+-- Za odvedenou práci roste úroveň profese a s ní i výplata.
+local prahy = { 8, 25, 60, 120 }
+local function uroven(p, profese)
+	local z, u = p:GetData("prace " .. profese) or 0, 1
+	for _, n in ipairs(prahy) do if z >= n then u = u + 1 end end
+	return u
+end
 local function plat(p, kolik, profese)
 	if not p.Parent then return end
+	local h, u = hraci[p], 1
+	if profese then
+		u = uroven(p, profese)
+		kolik = kolik + u - 1
+	end
 	local v = penize(p)
 	v.Value = v.Value + kolik
 	p:SetData("penize", v.Value)
 	p:Popup("+" .. kolik)
-	naposled[p] = time()
-	local h = hraci[p]
 	if not h or not profese then return end
+	naposled[p] = time()
+	p:SetData("prace " .. profese, (p:GetData("prace " .. profese) or 0) + 1)
+	local n = uroven(p, profese)
+	if n > u then
+		p:Notify("Nová úroveň " .. n .. " v profesi " .. profese .. "! Za každou práci dostaneš o peníz víc.")
+		if p.Character then workspace:PlaySound("win", p.Character.HumanoidRootPart.Position) end
+	end
+	if tym(p) == profese then p.leaderstats["Úroveň"].Value = n end
 	if not h.delal.prvni then
 		h.delal.prvni = true
 		p:AwardBadge("vyplata", "První výplata", 10)
@@ -503,7 +609,12 @@ local function smi(p, profese)
 		naposled[p] = time()
 		return true
 	end
-	p:Notify("Tohle dělá " .. profese .. ". Profesi si změníš v zázemí.")
+	-- Kdo sáhne na cizí práci, může se k ní rovnou přidat.
+	local h = hraci[p]
+	if h and not (h.ptal == profese and time() - h.ptalOd < 5) then
+		h.ptal, h.ptalOd = profese, time()
+		p:ShowPanel("zmena " .. profese, profese, "Tohle dělá jiná profese.\nChceš se k ní přidat?", "Přidat se")
+	end
 	return false
 end
 
@@ -513,7 +624,8 @@ local function tabule()
 	local n, t = { 0, 0, 0, 0 }, "Objednávky"
 	for _, o in ipairs(cekaji) do n[o.druh] = n[o.druh] + 1 end
 	for i, k in ipairs(n) do if k > 0 then t = t .. "\n" .. druhy[i] .. " × " .. k end end
-	pis(St["Tabule kuchyně"].SurfaceGui, #cekaji > 0 and t or t .. "\nZatím klid")
+	t = #cekaji > 0 and t or t .. "\nZatím klid"
+	for _, g in ipairs(St["Tabule kuchyně"]:GetChildren()) do pis(g, t) end
 	local v = 0
 	for i = 1, 8 do if regal[i] then v = v + 1 end end
 	pis(St["Tabule balení"].SurfaceGui, "Balení\nNa pásu: " .. #pas .. "\nNa výdeji: " .. v)
@@ -523,6 +635,7 @@ local function tabule()
 		pis(St["Stav " .. k].SurfaceGui, k .. "\n" .. zasoby[k])
 	end
 	pis(St["Tabule zásob"].SurfaceGui, z)
+	pis(St["Tabule směny"].SurfaceGui, "Směna " .. smena.cislo .. ": doručeno " .. smena.hotovo .. " z " .. smena.cil)
 end
 local function spotrebuj(k, p)
 	if zasoby[k] <= 0 then
@@ -593,7 +706,7 @@ end
 -- ── Co kdo nese ──
 local function dej(p, typ, obj)
 	local t = Store["Do ruky"][typ]:Clone()
-	if typ == "Syrová pizza" then t["Náplň"].Color = barvy[obj.druh] end
+	if t:FindFirstChild("Náplň") then t["Náplň"].Color = barvy[obj.druh] end
 	ruce[p] = { typ = typ, obj = obj, tool = t }
 	t.Parent = p.Character
 end
@@ -613,7 +726,7 @@ local function pust(p)
 	if not r then return end
 	local o = poloz(p)
 	if r.typ == "Syrová pizza" then table.insert(cekaji, 1, o)
-	elseif r.typ == "Zabalená pizza" then naPas(o)
+	elseif r.typ == "Zabalená pizza" or r.typ == "Otevřená krabice" then naPas(o)
 	elseif r.typ == "Pizzy k rozvozu" then for _, x in ipairs(o) do doRegalu(x) end end
 	tabule()
 end
@@ -662,10 +775,16 @@ local function dojdi(m, pos, kam)
 	while chodci[m] do wait(0.1) end
 end
 local function rekni(m, text) pis(m.HumanoidRootPart["Řeč"], text) end
+local function pohyb(m, emote, jakDlouho)
+	m.Humanoid.Emote = emote
+	spawn(function()
+		wait(jakDlouho)
+		if m.Parent and m.Humanoid.Emote == emote then m.Humanoid.Emote = "" end
+	end)
+end
 
 -- ── Zákazníci a pokladny ──
 local fronty = { {}, {}, {} }
-local pokladnyX = { -26, -4, 18 }
 local odstiny = { "[1.0,0.83,0.67]", "[0.87,0.67,0.49]", "[0.63,0.44,0.3]", "[0.42,0.29,0.2]", "[0.98,0.88,0.76]" }
 local function nahoda(t) return t[math.random(1, #t)] end
 local function vzhled()
@@ -688,13 +807,13 @@ local function prijde()
 	table.insert(fronty[nej], z)
 	local i = #fronty[nej]
 	z.misto = i
-	jdi(m, { V(strana * 14, 0, 72), V(strana * 3, 0, 40), V(strana * 3, 0, 26), V(pokladnyX[nej], 0, 7.5 + i * 4.6) }, V(0, 0, -1), 12)
+	jdi(m, { V(strana * 14, 0, 72), V(strana * 3, 0, 40), V(strana * 3, 0, 26), V(pokladnyX[nej], 0, 3.2 + i * 4.2) }, V(0, 0, -1), 12)
 end
 local function fronta(i)
 	for k, z in ipairs(fronty[i]) do
 		if z.misto ~= k then
 			z.misto = k
-			local cil = V(pokladnyX[i], 0, 7.5 + k * 4.6)
+			local cil = V(pokladnyX[i], 0, 3.2 + k * 4.2)
 			local ch = chodci[z.m]
 			if ch then ch.cesta[#ch.cesta] = cil else jdi(z.m, { cil }, V(0, 0, -1)) end
 		end
@@ -702,51 +821,67 @@ local function fronta(i)
 	local z = fronty[i][1]
 	if z and not chodci[z.m] and not z.mluvi then
 		z.mluvi = time()
+		pohyb(z.m, "wave", 2.6)
 		rekni(z.m, z.piti and druhy[z.druh] .. " + malinovka" or druhy[z.druh])
 	end
 end
 local function prijmi(i)
 	local z = table.remove(fronty[i], 1)
-	table.insert(cekaji, { druh = z.druh, piti = z.piti, dum = z.dum, od = time() })
+	table.insert(cekaji, { druh = z.druh, piti = z.piti, dum = z.dum, od = time(), vzhled = z.m.Avatar.Value })
 	otevrene = otevrene + 1
 	rekni(z.m, "Děkuju! Čekám doma.")
 	local x = pokladnyX[i]
-	jdi(z.m, { V(x + 3.4, 0, 14), V(x + 3.4, 0, 24), V(z.strana * 5, 0, 26), V(z.strana * 5, 0, 40), V(z.strana * 14, 0, 72), V(z.strana * 105, 0, 78) }, nil, 13)
+	jdi(z.m, { V(x + 3.4, 0, 10), V(x + 3.4, 0, 24), V(z.strana * 5, 0, 26), V(z.strana * 5, 0, 40), V(z.strana * 14, 0, 72), V(z.strana * 105, 0, 78) }, nil, 13)
 	spawn(function()
 		wait(4)
 		rekni(z.m, "")
 		while chodci[z.m] do wait(0.5) end
 		z.m:Destroy()
 	end)
-	workspace:PlaySound("bell", V(x, 5, 8))
+	workspace:PlaySound("bell", V(x, 5, 3))
 	tabule()
 end
 for i = 1, 3 do
-	for k, d in ipairs(druhy) do
-		St["Pokladna" .. i][d].ClickDetector.MouseClick:Connect(function(p)
+	local kasa, vybrano, piti = St["Pokladna" .. i], nil, false
+	local function displej()
+		local t = vybrano and druhy[vybrano] or "Vyber pizzu"
+		if piti then t = vybrano and t .. " + malinovka" or "Malinovka" end
+		pis(kasa.Displej.SurfaceGui, t)
+	end
+	local function tlacitko(jmeno, f)
+		kasa[jmeno].ClickDetector.MouseClick:Connect(function(p)
 			if not smi(p, "Pokladna") then return end
-			local z = fronty[i][1]
-			if not z or not z.mluvi then
-				p:Notify("U téhle pokladny teď nikdo nečeká.")
-			elseif z.druh ~= k then
-				rekni(z.m, "To není ono!\n" .. druhy[z.druh])
-				workspace:PlaySound("hit", V(pokladnyX[i], 5, 8), 0.7)
-			else
-				prijmi(i)
-				ukaz(p)
-				plat(p, 8, "Pokladna")
-			end
+			workspace:PlaySound("click", kasa.Displej.Position)
+			f(p)
+			displej()
 		end)
 	end
+	for k, d in ipairs(druhy) do tlacitko(d, function() vybrano = k end) end
+	tlacitko("Malinovka", function() piti = not piti end)
+	tlacitko("Zaplatit", function(p)
+		local z = fronty[i][1]
+		if not z or not z.mluvi then
+			p:Notify("U téhle pokladny teď nikdo nečeká.")
+		elseif not vybrano then
+			p:Notify("Nejdřív vyber pizzu.")
+		elseif vybrano ~= z.druh or piti ~= z.piti then
+			rekni(z.m, "To není ono!\n" .. druhy[z.druh] .. (z.piti and " + malinovka" or ""))
+			pohyb(z.m, "shrug", 1.8)
+			workspace:PlaySound("hit", V(pokladnyX[i], 5, 3), 0.7)
+		else
+			local rychle = time() - z.mluvi < 10
+			prijmi(i)
+			if rychle then p:Popup("Spropitné!", zlata) end
+			plat(p, rychle and 12 or 8, "Pokladna")
+		end
+		vybrano, piti = nil, false
+	end)
 end
 
 -- ── Kuchyně ──
 St["Těsto"].ClickDetector.MouseClick:Connect(function(p)
-	if not smi(p, "Kuchyně") or not volneRuce(p) then return end
-	if #cekaji == 0 then p:Notify("Žádná objednávka teď nečeká.") return end
-	if not spotrebuj("Těsto", p) then return end
+	if not smi(p, "Kuchyně") or not volneRuce(p) or not spotrebuj("Těsto", p) then return end
 	dej(p, "Těsto")
-	ukaz(p)
 	workspace:PlaySound("click", St["Těsto"].Podnos.Position)
 	tabule()
 end)
@@ -755,40 +890,126 @@ local function vyber(druh)
 		if o.druh == druh then return table.remove(cekaji, i) end
 	end
 end
+local prkna = {}
+local napisy = { ["volné"] = "Volné místo", ["těsto"] = "Vyválej těsto", ["vyválené"] = "Přidej omáčku", ["omáčka"] = "Přidej přísady", ["hotová"] = "Vezmi pizzu" }
+local function placka(i, sirka, vyska)
+	local d = prkna[i].m["Placka"]
+	local dole = d.Position.Y - d.Size.Y / 2
+	d.Size = V(sirka, vyska, sirka)
+	d.Position = V(d.Position.X, dole + vyska / 2, d.Position.Z)
+end
+local function prkno(i, stav, o)
+	local x = prkna[i]
+	x.stav, x.obj, x.od, x.hity = stav, o, time(), 0
+	local m, vyvaleno = x.m, stav ~= "volné" and stav ~= "těsto"
+	if vyvaleno then placka(i, 2.8, 0.24) end
+	m["Bochánek"].Transparency = stav == "těsto" and 0 or 1
+	m["Placka"].Transparency = vyvaleno and 0 or 1
+	m["Omáčka"].Transparency = (stav == "omáčka" or stav == "hotová") and 0 or 1
+	m["Náplň"].Transparency = stav == "hotová" and 0 or 1
+	if o then m["Náplň"].Color = barvy[o.druh] end
+	pis(m.Prkno.BillboardGui, napisy[stav])
+end
+-- Každý kliknutím těsto kousek rozválí, na třetí je z něj placka.
+local function valej(i)
+	local x = prkna[i]
+	x.hity, x.od = x.hity + 1, time()
+	workspace:PlaySound("pop", x.m.Prkno.Position, 0.7 + x.hity * 0.15)
+	if x.hity >= 3 then prkno(i, "vyválené") return end
+	x.m["Bochánek"].Transparency = 1
+	x.m["Placka"].Transparency = 0
+	placka(i, 1.2 + x.hity * 0.55, 0.9 - x.hity * 0.25)
+end
+-- Prkno, na kterém hráč pracuje, a když tam nic takového není, tak jakékoli jiné.
+local function hledej(p, stav)
+	local i = moje[p]
+	if i and prkna[i].stav == stav and not prkna[i].robot then return i end
+	for j, x in ipairs(prkna) do if x.stav == stav and not x.robot then return j end end
+end
+for i = 1, 3 do
+	local m = St["Prkno" .. i]
+	prkna[i] = { m = m, stav = "volné", od = 0, hity = 0 }
+	m.ClickDetector.MouseClick:Connect(function(p)
+		if not smi(p, "Kuchyně") then return end
+		local x = prkna[i]
+		if x.robot then p:Notify("Na tomhle prkně zrovna pracuje robot.") return end
+		if x.stav == "volné" then
+			if not maVruce(p, "Těsto") then p:Notify("Nejdřív si vezmi těsto.") return end
+			poloz(p)
+			prkno(i, "těsto")
+			workspace:PlaySound("land", m.Prkno.Position)
+		elseif not volneRuce(p) then
+			return
+		elseif x.stav == "těsto" then
+			valej(i)
+		elseif x.stav == "hotová" then
+			dej(p, "Syrová pizza", x.obj)
+			prkno(i, "volné")
+			workspace:PlaySound("click", m.Prkno.Position)
+		else
+			p:Notify(x.stav == "vyválené" and "Teď přidej omáčku." or "Teď přidej přísady podle tabule.")
+		end
+		moje[p] = i
+	end)
+end
+St["Omáčka"].ClickDetector.MouseClick:Connect(function(p)
+	if not smi(p, "Kuchyně") then return end
+	local i = hledej(p, "vyválené")
+	if not i then p:Notify("Nejdřív vyválej těsto na prkně.") return end
+	prkno(i, "omáčka")
+	moje[p] = i
+	workspace:PlaySound("splash", St["Omáčka"]["Mísa"].Position, 1.6)
+end)
 for k, d in ipairs(druhy) do
 	local miska = St["Miska " .. d]
 	miska.ClickDetector.MouseClick:Connect(function(p)
 		if not smi(p, "Kuchyně") then return end
-		if not maVruce(p, "Těsto") then p:Notify("Nejdřív si vezmi těsto.") return end
+		local i = hledej(p, "omáčka")
+		if not i then p:Notify(hledej(p, "vyválené") and "Teď přidej omáčku." or "Nejdřív vyválej těsto na prkně.") return end
 		if zasoby["Přísady"] <= 0 then spotrebuj("Přísady", p) return end
 		local o = vyber(k)
 		if not o then p:Notify("Tuhle teď nikdo nechce. Koukni na tabuli.") return end
 		spotrebuj("Přísady")
-		poloz(p)
-		dej(p, "Syrová pizza", o)
+		prkno(i, "hotová", o)
+		moje[p] = i
 		workspace:PlaySound("pop", miska["Mísa"].Position)
 		tabule()
 	end)
 end
 local pece = {}
+local function ukazatel(x, k)
+	local w = math.max(0.05, 3.7 * math.min(k, 1))
+	x.pruh.Size = V(w, 0.4, 0.2)
+	x.pruh.Position = V(x.x0 - 1.85 + w / 2, x.pruh.Position.Y, x.pruh.Position.Z)
+end
 local function pec(i, stav, obj)
 	local x = pece[i]
-	x.stav, x.obj, x.od = stav, obj, time()
-	x.dvirka.Color = hex(stav == "peče" and "#FF7A1F" or stav == "hotovo" and "#7CD67A" or "#23262B")
-	x.dvirka.Material = (stav == "peče" or stav == "hotovo") and "Neon" or "SmoothPlastic"
+	local m, plna, zar = x.m, stav ~= "volná", stav == "peče"
+	x.stav, x.obj, x.od, x.upeceno = stav, obj, time(), 0
+	m["Placka"].Transparency = plna and 0 or 1
+	m["Náplň"].Transparency = plna and 0 or 1
+	m["Placka"].Color = hex(stav == "peče" and "#F2DDB0" or stav == "spálená" and "#2A211C" or "#D9A25A")
+	if obj then m["Náplň"].Color = stav == "spálená" and hex("#1B1714") or barvy[obj.druh] end
+	m["Oheň"].Color = hex(zar and "#FF7A1F" or "#3A2A22")
+	m["Oheň"].Material = zar and "Neon" or "SmoothPlastic"
+	m["Oheň"].PointLight.Brightness = zar and 1.6 or 0
+	m["Kontrolka"].Color = hex(zar and "#FFC93C" or stav == "hotovo" and "#5BE36A" or stav == "spálená" and "#FF3B2F" or "#5A6068")
+	m["Kontrolka"].Material = plna and "Neon" or "SmoothPlastic"
+	x.pruh.Transparency = plna and 0 or 1
+	x.pruh.Color = m["Kontrolka"].Color
+	ukazatel(x, zar and 0 or 1)
 	x.dym.Enabled = stav == "spálená"
-	pis(x.gui, stav == "volná" and "Volná pec" or stav == "hotovo" and "Hotovo!" or stav == "spálená" and "Spálená!" or "Peče se: 8 s")
+	pis(x.gui, stav == "volná" and "Volná pec" or stav == "hotovo" and "Hotovo!" or stav == "spálená" and "Spálená!" or "Peče se: " .. (time() < turbo and 4 or 8) .. " s")
 end
 local function vyndej(i)
 	local x = pece[i]
-	if x.stav == "spálená" then
-		table.insert(cekaji, 1, x.obj)
-		pec(i, "volná")
+	local o, spalena = x.obj, x.stav == "spálená"
+	pec(i, "volná")
+	if spalena then
+		table.insert(cekaji, 1, o)
 		tabule()
 		return false
 	end
-	local o = x.obj
-	pec(i, "volná")
 	naPas(o)
 	return true
 end
@@ -798,22 +1019,26 @@ for i = 1, 4 do
 	dym.Style = "Smoke"
 	dym.Rate = 14
 	dym.Enabled = false
-	dym.Parent = m["Dvířka"]
-	pece[i] = { dvirka = m["Dvířka"], gui = m["Rám"].BillboardGui, dym = dym, stav = "volná" }
+	dym.Parent = m["Placka"]
+	pece[i] = { m = m, gui = m["Vršek"].Stav, pruh = m["Ukazatel"], x0 = m["Ukazatel"].Position.X, dym = dym, stav = "volná", od = 0, upeceno = 0 }
 	m.ClickDetector.MouseClick:Connect(function(p)
 		if not smi(p, "Kuchyně") then return end
-		local s = pece[i].stav
-		if s == "volná" then
+		local x = pece[i]
+		if x.stav == "volná" then
 			if not maVruce(p, "Syrová pizza") then p:Notify("Do pece patří pizza s přísadami.") return end
 			pec(i, "peče", poloz(p))
-			workspace:PlaySound("sizzle", m["Dvířka"].Position)
-		elseif s == "peče" then
+			workspace:PlaySound("sizzle", m["Placka"].Position)
+		elseif x.stav == "peče" then
 			p:Notify("Ještě chvilku, peče se.")
-		elseif vyndej(i) then
-			plat(p, 10, "Kuchyně")
-			workspace:PlaySound("bell", m["Dvířka"].Position)
 		else
-			p:Notify("Tahle se spálila. Objednávka je zpátky na tabuli.")
+			local akorat = time() - x.od < 10
+			if vyndej(i) then
+				if akorat then p:Popup("Akorát!", zlata) end
+				plat(p, akorat and 15 or 10, "Kuchyně")
+				workspace:PlaySound("bell", m["Placka"].Position)
+			else
+				p:Notify("Tahle se spálila. Objednávka je zpátky na tabuli.")
+			end
 		end
 	end)
 end
@@ -822,8 +1047,7 @@ end
 St.Kartony.ClickDetector.MouseClick:Connect(function(p)
 	if not smi(p, "Balení") or not volneRuce(p) or not spotrebuj("Kartony", p) then return end
 	dej(p, "Prázdná krabice")
-	ukaz(p)
-	workspace:PlaySound("click", V(12, 4, -9))
+	workspace:PlaySound("click", V(8, 4, -13))
 	tabule()
 end)
 zPasu = function(p, x)
@@ -831,19 +1055,31 @@ zPasu = function(p, x)
 	if not maVruce(p, "Prázdná krabice") then p:Notify("Nejdřív si vezmi krabici.") return end
 	if not sPasu(x) then return end
 	poloz(p)
-	dej(p, "Zabalená pizza", x.obj)
-	workspace:PlaySound("pop", V(20, 4, -24))
-	if x.obj.piti and not x.obj.nalito then p:Notify("K téhle pizze patří malinovka z lednice.") end
+	dej(p, "Otevřená krabice", x.obj)
+	workspace:PlaySound("pop", V(28, 4, -24))
 	tabule()
 end
+St["Krájení"].ClickDetector.MouseClick:Connect(function(p)
+	if not smi(p, "Balení") then return end
+	if not maVruce(p, "Otevřená krabice") then p:Notify("Sem polož krabici s pizzou z pásu.") return end
+	local o, k = poloz(p), St["Krájení"]["Kolečko"]
+	dej(p, "Zabalená pizza", o)
+	workspace:PlaySound("swing", k.Position)
+	k:TweenTo(CFrame.new(14.6, 4.5, -12.8) * CFrame.Angles(0, 0, math.pi / 2), 0.25)
+	spawn(function()
+		wait(0.4)
+		k:TweenTo(CFrame.new(18, 4.5, -12.8) * CFrame.Angles(0, 0, math.pi / 2), 0.3)
+	end)
+	if o.piti and not o.nalito then p:Notify("K téhle pizze patří malinovka z lednice.") end
+end)
 St.Lednice.ClickDetector.MouseClick:Connect(function(p)
 	if not smi(p, "Balení") then return end
 	local r = ruce[p]
-	if not r or r.typ ~= "Zabalená pizza" then p:Notify("Nejdřív zabal pizzu.") return end
+	if not r or r.typ ~= "Zabalená pizza" and r.typ ~= "Otevřená krabice" then p:Notify("Nejdřív zabal pizzu.") return end
 	if not r.obj.piti or r.obj.nalito then p:Notify("K téhle pizze pití nepatří.") return end
 	if not spotrebuj("Malinovka", p) then return end
 	r.obj.nalito = true
-	workspace:PlaySound("pop", V(22, 5, -11), 1.5)
+	workspace:PlaySound("pop", V(26, 5, -14), 1.5)
 	plat(p, 3, "Balení")
 	tabule()
 end)
@@ -851,6 +1087,7 @@ end)
 -- ── Rozvoz ──
 local function unese(p) return p:GetData("taska") and 5 or 3 end
 St["Regál"].ClickDetector.MouseClick:Connect(function(p)
+	if maVruce(p, "Otevřená krabice") and tym(p) == "Balení" then p:Notify("Nejdřív pizzu nakrájej.") return end
 	if maVruce(p, "Zabalená pizza") and tym(p) == "Balení" then
 		local o = ruce[p].obj
 		if o.piti and not o.nalito then p:Notify("K téhle pizze patří malinovka z lednice.") return end
@@ -872,25 +1109,57 @@ St["Regál"].ClickDetector.MouseClick:Connect(function(p)
 	workspace:PlaySound("pop", V(35, 4, -16))
 	tabule()
 end)
-local function doruceno(o)
+-- Směna: společný cíl pro všechny. Kdo při ní pracoval, dostane odměnu.
+local function doruceno()
 	otevrene = otevrene - 1
-	for _, s in ipairs(vTymu("Vedení")) do plat(s, 3) end
+	for _, s in ipairs(vTymu("Vedení")) do plat(s, 3, "Vedení") end
+	smena.hotovo = smena.hotovo + 1
+	if smena.hotovo >= smena.cil then
+		smena.cislo, smena.hotovo, smena.cil = smena.cislo + 1, 0, math.min(smena.cil + 3, 20)
+		for _, p in ipairs(Players:GetPlayers()) do
+			if tym(p) ~= "Přestávka" and time() - (naposled[p] or -999) < 180 then
+				plat(p, 25)
+				p:Notify("Směna je hotová! Kdo pracoval, dostává 25 peněz.")
+				p:AwardBadge("smena", "Sehraná směna", 30)
+			end
+		end
+		workspace:PlaySound("win", V(-13, 8, -22))
+	end
+	tabule()
+end
+-- Zákazník si pro pizzu otevře a poděkuje.
+local function otevri(n, o)
+	local m = Store["Zákazník"]:Clone()
+	m.Avatar.Value = o.vzhled
+	m.HumanoidRootPart.CFrame = dumy[n].CFrame * CFrame.new(0, 2.5, -1.9) * CFrame.Angles(0, math.pi, 0)
+	m.Parent = lide
+	rekni(m, "Děkuju, to voní!")
+	pohyb(m, "cheer", 2.6)
+	spawn(function()
+		wait(5)
+		m:Destroy()
+	end)
 end
 for n, mat in pairs(dumy) do
 	mat.Touched:Connect(function(hit)
 		local p = Players:GetPlayerFromCharacter(hit.Parent)
 		if not p or not maVruce(p, "Pizzy k rozvozu") then return end
-		local ob, celkem, kusu = ruce[p].obj, 0, 0
+		local ob, celkem, kusu, rychle, komu = ruce[p].obj, 0, 0, false, nil
 		for i = #ob, 1, -1 do
 			if ob[i].dum == n then
-				celkem = celkem + 20 + (ob[i].piti and 3 or 0) + (time() - ob[i].od < 150 and 7 or 0)
+				komu = table.remove(ob, i)
+				local vcas = time() - komu.od < 150
+				rychle = rychle or vcas
+				celkem = celkem + 20 + (komu.piti and 3 or 0) + (vcas and 7 or 0)
 				kusu = kusu + 1
-				doruceno(table.remove(ob, i))
+				doruceno()
 			end
 		end
 		if kusu == 0 then return end
 		if #ob == 0 then poloz(p) else stoh(p) end
 		workspace:PlaySound("bell", mat.Position, 1.2)
+		otevri(n, komu)
+		if rychle then p:Popup("Spropitné!", zlata) end
 		plat(p, celkem, "Rozvoz")
 		local h = hraci[p]
 		h.doruceno = h.doruceno + kusu
@@ -960,7 +1229,6 @@ for i, k in ipairs(poradi) do
 		b.Parent = St
 		table.insert(pasy[k], { b = b, od = time() })
 		workspace:PlaySound("pop", nasl.Position, 0.8)
-		ukaz(p)
 	end)
 end
 local function rozjed()
@@ -992,28 +1260,40 @@ local function vyloz()
 	if naValniku == 0 or math.abs(d.X) > 14 or math.abs(d.Z) > 18 then return end
 	local k = table.remove(naklad)
 	naValniku = naValniku - 1
+	local chybi = zasoby[k] < 8
 	zasoby[k] = math.min(99, zasoby[k] + 5)
 	valnikUkaz()
 	tabule()
 	workspace:PlaySound("pop", valnik.m.Korba.Position)
 	local p = valnik.m["Řidič"].Occupant
-	if p then plat(p, 6, "Sklad") end
+	if p then
+		if chybi then p:Popup("Zrovna docházelo!", zlata) end
+		plat(p, chybi and 10 or 6, "Sklad")
+	end
 end
 
 -- ── Zázemí: profese, obchod, vedení, poklad ──
 local mista = {
-	["Pokladna"] = { V(-4, 6, 4), "Pokladna" }, ["Kuchyně"] = { V(-36, 6, -8), "Těsto" }, ["Balení"] = { V(12, 7, -9), "Krabice" },
-	["Rozvoz"] = { V(35, 7, -16), "Výdej" }, ["Sklad"] = { V(-187, 6, 0), "Sklad" }, ["Vedení"] = { V(-47, 6, 5), "Vedení" },
+	["Pokladna"] = { V(-4, 8, 2.6), "Pokladna" }, ["Kuchyně"] = { V(-38, 8, -24.6), "Těsto" }, ["Balení"] = { V(8.4, 7, -12.8), "Krabice" },
+	["Rozvoz"] = { V(35, 7, -16), "Výdej" }, ["Sklad"] = { V(-187, 6, 0), "Sklad" }, ["Vedení"] = { V(-47, 6.5, 5.5), "Vedení" },
 }
 local navody = {
-	["Pokladna"] = "Zákazníci čekají u pultu.\nPodívej se, jakou pizzu chtějí,\na klikni na tlačítko stejné barvy.",
-	["Kuchyně"] = "Vezmi těsto a přidej přísady podle tabule.\nPizzu dej do pece a počkej na zelené světlo.\nKdyž ji necháš moc dlouho, spálí se!",
-	["Balení"] = "Vezmi krabici a klikni na pizzu na pásu.\nKdyž k ní patří malinovka, přidej ji z lednice.\nHotovou krabici odlož do regálu.",
+	["Pokladna"] = "Zákazník ti řekne, co chce.\nKlikni na pizzu, případně na malinovku, a pak na Zaplatit.\nKdo obslouží rychle, dostane spropitné.",
+	["Kuchyně"] = "Vezmi těsto, polož ho na prkno a třikrát klikni, ať se vyválí.\nPřidej omáčku a pak přísady podle tabule.\nUpečenou pizzu vyndej včas, jinak se spálí!",
+	["Balení"] = "Vezmi krabici a klikni na pizzu na pásu.\nNakrájej ji a přidej malinovku, když k ní patří.\nHotovou krabici odlož do regálu.",
 	["Rozvoz"] = "Vezmi krabice z regálu a nasedni do auta.\nŠipka tě dovede ke správnému domu.\nVystup a stoupni si na rohožku.",
-	["Sklad"] = "Sklad je na druhé straně silnice.\nStoupni si na barevný kruh a zásoby vyjedou na pás.\nValníkem je odvez na vykládku za pizzerií.",
-	["Vedení"] = "Reklama přivede víc zákazníků.\nPrémie potěší každého, kdo pracuje.\nZa každou doručenou pizzu dostaneš 3 peníze.",
+	["Sklad"] = "Stoupni si na barevný kruh a zásoby vyjedou na pás.\nValníkem je odvez na vykládku za pizzerií.\nZa zboží, které dochází, dostaneš víc.",
+	["Vedení"] = "Na tabuli vidíš, kde čeká nejvíc práce.\nReklama přivede zákazníky a turbo zrychlí pece.\nZa každou doručenou pizzu dostaneš 3 peníze.",
 }
-local function prejdi(p, jmeno)
+local obleky = {
+	["Pokladna"] = '{"torso":[0.95,0.96,0.98],"legs":[0.16,0.24,0.42],"shirt":0,"items":[101,113]}',
+	["Kuchyně"] = '{"torso":[0.8,0.27,0.2],"legs":[0.24,0.25,0.29],"shirt":0,"items":[5,111]}',
+	["Balení"] = '{"torso":[0.97,0.95,0.89],"legs":[0.36,0.27,0.2],"shirt":0,"items":[103,112]}',
+	["Rozvoz"] = '{"torso":[0.18,0.62,0.41],"legs":[0.17,0.21,0.27],"shirt":0,"items":[104,114]}',
+	["Sklad"] = '{"torso":[0.55,0.33,0.76],"legs":[0.24,0.27,0.34],"shirt":0,"items":[105,114]}',
+	["Vedení"] = '{"torso":[0.15,0.19,0.26],"legs":[0.12,0.14,0.19],"shirt":4,"shirt_color":[0.85,0.25,0.2]}',
+}
+prejdi = function(p, jmeno)
 	local h = hraci[p]
 	if not h or tym(p) == jmeno then return end
 	if jmeno == "Vedení" and #vTymu(jmeno) > 0 then
@@ -1023,10 +1303,13 @@ local function prejdi(p, jmeno)
 	end
 	pust(p)
 	p.Team = Teams:FindFirstChild(jmeno)
+	p.Outfit = obleky[jmeno] or ""
+	p.leaderstats["Úroveň"].Value = obleky[jmeno] and uroven(p, jmeno) or 0
 	naposled[p] = time()
+	moje[p] = nil
 	workspace:PlaySound("checkpoint", p.Character and p.Character.HumanoidRootPart.Position)
 	local m = mista[jmeno]
-	ukaz(p, m and m[1], m and m[2])
+	h.vybral, h.cesta = true, m
 	if m and not h.videl[jmeno] then
 		h.videl[jmeno] = true
 		p:ShowPanel(jmeno, jmeno, navody[jmeno], "Jdu na to")
@@ -1059,18 +1342,20 @@ for i, z in ipairs({ { "tenisky", 150 }, { "taska", 250 }, { "motor", 400 } }) d
 		p:Notify("Koupeno! Zůstane ti to i příště.")
 	end)
 end
-local dalsi = { 0, 0 }
-for i = 1, 2 do
+local dalsi, pauza = { 0, 0, 0 }, { 150, 180, 120 }
+for i = 1, 3 do
 	local b = St["Páka" .. i]
 	b.ClickDetector.MouseClick:Connect(function(p)
 		if not smi(p, "Vedení") then return end
 		if time() < dalsi[i] then p:Notify("Znovu to půjde za " .. math.ceil(dalsi[i] - time()) .. " s.") return end
-		dalsi[i] = time() + (i == 1 and 150 or 180)
+		dalsi[i] = time() + pauza[i]
 		workspace:PlaySound("win", b.Position)
-		if i == 1 then reklama = time() + 60 end
+		if i == 1 then reklama = time() + 60 elseif i == 3 then turbo = time() + 30 end
 		for _, q in ipairs(Players:GetPlayers()) do
 			if i == 1 then
 				q:Notify("Běží reklama! Minutu bude chodit víc zákazníků.")
+			elseif i == 3 then
+				q:Notify("Turbo pece! Půl minuty pečou dvakrát rychleji.")
 			elseif q ~= p and tym(q) ~= "Přestávka" then
 				plat(q, 5)
 				q:Notify("Vedení rozdává prémie!")
@@ -1094,19 +1379,24 @@ local function pridej(p)
 	v.Name = "Peníze"
 	v.Value = p:GetData("penize") or 0
 	v.Parent = ls
+	local u = Instance.new("IntValue")
+	u.Name = "Úroveň"
+	u.Parent = ls
 	ls.Parent = p
 	p.Team = Teams["Přestávka"]
 	p.CharacterAdded:Connect(function()
 		pust(p)
 		vybava(p)
 	end)
+	p.PanelClosed:Connect(function(id, ok)
+		if ok and id:sub(1, 6) == "zmena " then prejdi(p, id:sub(7)) end
+	end)
 	p:ShowPanel("vitej", "Vítej v pizzerii!", "Práce je rozdělená do profesí.\nStoupni si na barevný kruh a vyber si.\nKde nikdo nepracuje, tam pomáhají roboti.", "Vybrat profesi")
-	ukaz(p, V(-60, 2.5, -22), "Vyber si profesi")
 end
 Players.PlayerAdded:Connect(pridej)
 Players.PlayerRemoving:Connect(function(p)
 	pust(p)
-	hraci[p], naposled[p] = nil, nil
+	hraci[p], naposled[p], moje[p] = nil, nil, nil
 end)
 
 -- ── Roboti: zaskakují, kde nikdo nepracuje ──
@@ -1114,70 +1404,90 @@ local function robot(profese, doma, kam, prace)
 	spawn(function()
 		local m = Store.Robot:Clone()
 		m.HumanoidRootPart.CFrame = CFrame.new(doma, doma + kam)
+		-- Robot nosí čepici a zástěru své profese.
+		m.Avatar.Value = m.Avatar.Value:gsub('"items":%[5%]', obleky[profese]:match('"items":%[.-%]'))
 		rekni(m, "Robot na výpomoc")
+		local nuda = 0
 		while true do
 			wait(1)
 			local ma = #Players:GetPlayers() > 0 and not kryto(profese)
 			if ma and not m.Parent then m.Parent = lide end
 			if not ma and m.Parent then m.Parent = nil end
-			if ma and prace(m) then dojdi(m, doma, kam) end
+			if ma and prace(m) then
+				nuda = 0
+				dojdi(m, doma, kam)
+			else
+				nuda = nuda + 1
+			end
+			-- Když dlouho nemá co dělat, zatancuje si.
+			m.Humanoid.Emote = nuda > 12 and nuda % 24 > 12 and "robot" or ""
 		end
 	end)
 end
-robot("Pokladna", V(-4, 3.2, 3), V(0, 0, 1), function(m)
+robot("Pokladna", V(-4, 3.2, -1), V(0, 0, 1), function(m)
 	for i = 1, 3 do
 		local z = fronty[i][1]
 		if z and z.mluvi then
-			dojdi(m, V(pokladnyX[i], 0, 4), V(0, 0, 1))
+			dojdi(m, V(pokladnyX[i], 0, -0.6), V(0, 0, 1))
 			wait(3)
 			if fronty[i][1] == z then prijmi(i) end
 			return true
 		end
 	end
 end)
-robot("Kuchyně", V(-26, 3.2, -10), V(0, 0, -1), function(m)
-	for i = 1, 4 do
+local function kPeci(m, i) dojdi(m, V(-22 + (i - 1) * 6, 0, -19.6), V(0, 0, -1)) end
+robot("Kuchyně", V(-27, 3.2, -18.4), V(0, 0, 1), function(m)
+	local volna, volne
+	for i = 4, 1, -1 do
 		if pece[i].stav == "hotovo" or pece[i].stav == "spálená" then
-			dojdi(m, V(-18 + (i - 1) * 6, 0, -19), V(0, 0, -1))
-			wait(1)
+			kPeci(m, i)
+			wait(0.8)
 			if pece[i].stav == "hotovo" or pece[i].stav == "spálená" then vyndej(i) end
 			return true
 		end
+		if pece[i].stav == "volná" then volna = i end
+		if prkna[i] and prkna[i].stav == "volné" then volne = i end
 	end
-	if #cekaji == 0 or zasoby["Těsto"] <= 0 or zasoby["Přísady"] <= 0 then return end
-	for i = 1, 4 do
-		if pece[i].stav == "volná" then
-			local o = table.remove(cekaji, 1)
-			spotrebuj("Těsto")
-			spotrebuj("Přísady")
-			tabule()
-			dojdi(m, V(-36, 0, -13), V(0, 0, 1))
-			wait(1.5)
-			dojdi(m, V(-39 + (o.druh - 1) * 4.4, 0, -21), V(0, 0, -1))
-			wait(1.5)
-			dojdi(m, V(-18 + (i - 1) * 6, 0, -19), V(0, 0, -1))
-			while pece[i].stav ~= "volná" do wait(1) end
-			pec(i, "peče", o)
-			return true
-		end
+	if not volna or not volne or #cekaji == 0 or zasoby["Těsto"] <= 0 or zasoby["Přísady"] <= 0 then return end
+	local o, x = table.remove(cekaji, 1), prkna[volne]
+	x.robot = true
+	spotrebuj("Těsto")
+	spotrebuj("Přísady")
+	tabule()
+	dojdi(m, V(-36.5, 0, -20.6), V(0, 0, -1))
+	wait(0.8)
+	dojdi(m, V(-32 + (volne - 1) * 9, 0, -17), V(0, 0, 1))
+	for _, stav in ipairs({ "těsto", "vyválené", "omáčka" }) do
+		prkno(volne, stav)
+		wait(0.8)
 	end
+	prkno(volne, "hotová", o)
+	wait(0.8)
+	prkno(volne, "volné")
+	x.robot = nil
+	kPeci(m, volna)
+	while pece[volna].stav ~= "volná" do wait(1) end
+	pec(volna, "peče", o)
+	return true
 end)
-robot("Balení", V(16, 3.2, -16), V(0, 0, -1), function(m)
+robot("Balení", V(16, 3.2, -18.4), V(0, 0, -1), function(m)
 	local x = pas[1]
 	if not x or zasoby.Kartony <= 0 or (x.obj.piti and not x.obj.nalito and zasoby.Malinovka <= 0) then return end
-	dojdi(m, V(12, 0, -13), V(0, 0, 1))
-	wait(1.5)
+	dojdi(m, V(8.4, 0, -17), V(0, 0, 1))
+	wait(1)
 	if not sPasu(x) then return true end
 	spotrebuj("Kartony")
 	tabule()
-	dojdi(m, V(27, 0, -20), V(0, 0, -1))
-	wait(1.5)
+	dojdi(m, V(28, 0, -20), V(0, 0, -1))
+	wait(1)
+	dojdi(m, V(16, 0, -17), V(0, 0, 1))
+	wait(1)
 	if x.obj.piti and not x.obj.nalito then
 		spotrebuj("Malinovka")
-		dojdi(m, V(22, 0, -13), V(0, 0, 1))
-		wait(1)
+		dojdi(m, V(26.4, 0, -17), V(0, 0, 1))
+		wait(0.8)
 	end
-	dojdi(m, V(31, 0, -16), V(1, 0, 0))
+	dojdi(m, V(31, 0, -17), V(1, 0, 0))
 	while not doRegalu(x.obj) do wait(1) end
 	tabule()
 	return true
@@ -1192,7 +1502,7 @@ robot("Rozvoz", V(38, 3.2, -4), V(-1, 0, 0), function(m)
 	dojdi(m, V(66, 0, 0), V(1, 0, 0))
 	m.Parent = nil
 	wait(18)
-	doruceno(o)
+	doruceno()
 	m.Parent = lide
 	return true
 end)
@@ -1207,6 +1517,96 @@ robot("Sklad", V(-20, 2.75, -46), V(0, 0, 1), function(m)
 	tabule()
 	return true
 end)
+
+-- ── Navádění ──
+-- Šipka vede rozvoz k domům a valník mezi skladem a vykládkou. Kdo je v profesi nový, toho vede krok za krokem.
+local function kamDal(p, root)
+	local h, t, r = hraci[p], tym(p), ruce[p]
+	if t == "Přestávka" then
+		if not h.vybral then return V(-60, 2.5, -22), "Vyber si profesi" end
+		return
+	end
+	local function blizko(a) return (V(a.X, 0, a.Z) - V(root.Position.X, 0, root.Position.Z)).Magnitude end
+	if r and r.typ == "Pizzy k rozvozu" then
+		local cil, nej
+		for _, o in ipairs(r.obj) do
+			local d = blizko(dumy[o.dum].Position)
+			if not nej or d < nej then cil, nej = o.dum, d end
+		end
+		naposled[p] = time()
+		return dumy[cil].Position + V(0, 5, 0), "Dům " .. cil
+	end
+	local sedi = p:GetSeat()
+	if sedi and sedi == valnik.m["Řidič"] then
+		if t == "Sklad" then naposled[p] = time() end
+		local doma = (sedi.Position - V(-147, 3, 0)).Magnitude < 40
+		if naValniku > 0 and not (doma and naValniku < 8) then return St["Vykládka"].Position + V(0, 6, 0), "Vykládka" end
+		if not doma then return V(-147, 6, 0), "Sklad" end
+		return
+	end
+	if h.cesta then
+		if blizko(h.cesta[1]) > 11 then return h.cesta[1], h.cesta[2] end
+		h.cesta = nil
+	end
+	if uroven(p, t) > 1 then return end
+	if t == "Pokladna" then
+		local cil, nej
+		for i = 1, 3 do
+			local z = fronty[i][1]
+			local d = math.abs(root.Position.X - pokladnyX[i])
+			if z and z.mluvi and (not nej or d < nej) then cil, nej = i, d end
+		end
+		if cil then return V(pokladnyX[cil], 8.2, 2.6), "Zákazník" end
+	elseif t == "Kuchyně" then
+		if r and r.typ == "Těsto" then
+			for i, x in ipairs(prkna) do if x.stav == "volné" and not x.robot then return V(-32 + (i - 1) * 9, 7, -13.4), "Volné místo" end end
+		elseif r and r.typ == "Syrová pizza" then
+			for i, x in ipairs(pece) do if x.stav == "volná" then return x.m["Vršek"].Position + V(0, 3.4, 2), "Volná pec" end end
+		else
+			for i, x in ipairs(pece) do if x.stav == "hotovo" then return x.m["Vršek"].Position + V(0, 3.4, 2), "Hotovo!" end end
+			local x = moje[p] and prkna[moje[p]]
+			if x and x.stav ~= "volné" and not x.robot then
+				if x.stav == "vyválené" then return St["Omáčka"]["Mísa"].Position + V(0, 2.4, 0), "Omáčka" end
+				if x.stav == "omáčka" then
+					local d = cekaji[1] and druhy[cekaji[1].druh]
+					if d then return St["Miska " .. d]["Mísa"].Position + V(0, 2.4, 0), d end
+					return
+				end
+				return x.m.Prkno.Position + V(0, 3.4, 0), napisy[x.stav]
+			end
+			if #cekaji > 0 then return mista["Kuchyně"][1], "Těsto" end
+		end
+	elseif t == "Balení" then
+		if not r then
+			if #pas > 0 then return mista["Balení"][1], "Krabice" end
+		elseif r.typ == "Prázdná krabice" then
+			if pas[1] then return V(29.5, 6, -24), "Pizza" end
+		elseif r.typ == "Otevřená krabice" then
+			return V(16, 7, -12.8), "Krájení"
+		elseif r.obj and r.obj.piti and not r.obj.nalito then
+			return V(26.4, 11.4, -13), "Malinovka"
+		else
+			return mista["Rozvoz"][1], "Výdej"
+		end
+	elseif t == "Rozvoz" then
+		for i = 1, 8 do if regal[i] then return mista["Rozvoz"][1], "Výdej" end end
+	elseif t == "Sklad" then
+		local malo, kusu = poradi[1], naValniku
+		for _, k in ipairs(poradi) do
+			kusu = kusu + #pasy[k]
+			if zasoby[k] + #pasy[k] * 5 < zasoby[malo] + #pasy[malo] * 5 then malo = k end
+		end
+		if kusu >= 4 then return valnik.m["Řidič"].Position + V(0, 6, 0), "Valník" end
+		return St["Nášlap " .. malo].Position + V(0, 4, 0), malo
+	end
+end
+local function dispecink()
+	local lidi, vydej, dochazi = 0, 0, 0
+	for i = 1, 3 do lidi = lidi + #fronty[i] end
+	for i = 1, 8 do if regal[i] then vydej = vydej + 1 end end
+	for _, k in ipairs(poradi) do if zasoby[k] < 8 then dochazi = dochazi + 1 end end
+	pis(St["Dispečink"].SurfaceGui, "Kolik práce čeká\nPokladna: " .. lidi .. "\nKuchyně: " .. #cekaji .. "\nBalení: " .. #pas .. "\nRozvoz: " .. vydej .. "\nSklad: " .. dochazi)
+end
 
 -- ── Tep celého provozu ──
 local prichod, tik = 0, 0
@@ -1223,20 +1623,35 @@ while true do
 	for i = 1, 3 do fronta(i) end
 	for i, x in ipairs(pece) do
 		if x.stav == "peče" then
-			local zb = math.ceil(8 - (time() - x.od))
-			if zb <= 0 then
+			local v = time() < turbo and 2 or 1
+			x.upeceno = x.upeceno + v / 2
+			if x.upeceno >= 8 then
 				pec(i, "hotovo", x.obj)
-				workspace:PlaySound("bell", x.dvirka.Position, 0.9)
+				workspace:PlaySound("bell", x.m["Placka"].Position, 0.9)
 			else
-				pis(x.gui, "Peče se: " .. zb .. " s")
+				ukazatel(x, x.upeceno / 8)
+				pis(x.gui, "Peče se: " .. math.ceil((8 - x.upeceno) / v) .. " s")
 			end
 		elseif x.stav == "hotovo" and time() - x.od > 30 then
 			pec(i, "spálená", x.obj)
 		end
 	end
 	rozjed()
+	-- Rozdělaná pizza po kuchaři, který odešel, se uklidí a objednávka se vrátí.
+	for i, x in ipairs(prkna) do
+		if x.stav ~= "volné" and not x.robot and time() - x.od > 20 and not kryto("Kuchyně") then
+			if x.obj then table.insert(cekaji, 1, x.obj) end
+			prkno(i, "volné")
+			tabule()
+		end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do
+		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if root and hraci[p] then ukaz(p, kamDal(p, root)) end
+	end
 	if tik % 2 == 0 then
 		vyloz()
+		dispecink()
 		for _, a in pairs(auta) do
 			if a.m["Řidič"].Position.Y < -60 then
 				for _, s in ipairs(a.sedadla) do if s.Occupant then s.Occupant:Stand() end end
@@ -1246,32 +1661,6 @@ while true do
 				if a.od > 90 then domu(a) end
 			else
 				a.od = 0
-			end
-		end
-		for _, p in ipairs(Players:GetPlayers()) do
-			local ch = p.Character
-			local root = ch and ch:FindFirstChild("HumanoidRootPart")
-			local sedi = p:GetSeat()
-			if maVruce(p, "Pizzy k rozvozu") and root then
-				local cil, nej
-				for _, o in ipairs(ruce[p].obj) do
-					local d = (dumy[o.dum].Position - root.Position).Magnitude
-					if not nej or d < nej then cil, nej = o.dum, d end
-				end
-				ukaz(p, dumy[cil].Position + V(0, 5, 0), "Dům " .. cil)
-				naposled[p] = time()
-			elseif sedi and sedi == valnik.m["Řidič"] then
-				local doma = (sedi.Position - V(-147, 3, 0)).Magnitude < 40
-				if naValniku > 0 and not (doma and naValniku < 8) then
-					ukaz(p, St["Vykládka"].Position + V(0, 6, 0), "Vykládka")
-				elseif not doma then
-					ukaz(p, V(-147, 6, 0), "Sklad")
-				else
-					ukaz(p)
-				end
-				if tym(p) == "Sklad" then naposled[p] = time() end
-			elseif tym(p) == "Rozvoz" and hraci[p] and hraci[p].znacka and hraci[p].znacka:find("Dům") then
-				ukaz(p, mista["Rozvoz"][1], "Výdej")
 			end
 		end
 	end

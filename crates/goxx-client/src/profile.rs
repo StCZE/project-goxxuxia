@@ -15,12 +15,14 @@ pub struct Settings {
     pub shadows: bool,
     pub grass: bool,
     pub theme: usize,
+    /// Grafické rozhraní: dx12, vulkan, gl; prázdné = vybere program.
+    pub gfx: String,
     /// Kód jazyka; prázdný = podle systému.
     pub lang: String,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { volume: 0.6, sensitivity: 1.0, fov: 70.0, shadows: true, grass: true, theme: 0, lang: String::new() }
+        Settings { volume: 0.6, sensitivity: 1.0, fov: 70.0, shadows: true, grass: true, theme: 0, gfx: String::new(), lang: String::new() }
     }
 }
 

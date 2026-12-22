@@ -399,7 +399,7 @@ pub fn body_cam() -> Camera {
 
 pub fn figure_frame(a: &Avatar, yaw: f32) -> Frame {
     let mut f = Frame::default();
-    let p = Pose { root: CF::yaw(Vec3::ZERO, yaw), vel: Vec3::ZERO, state: CharState::Idle, avatar: a, tool: &[], alpha: 1.0 };
+    let p = Pose { root: CF::yaw(Vec3::ZERO, yaw), vel: Vec3::ZERO, state: CharState::Idle, avatar: a, tool: &[], alpha: 1.0, emote: "" };
     let mut an = Anim::default();
     an.update(&p, 0.3);
     an.draw(&p, &mut f);

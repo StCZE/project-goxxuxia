@@ -106,10 +106,17 @@ struct Out { @location(0) color: vec4f, @location(1) detail: vec4f };
     var bump = array<f32, 9>(1.1, 3.4, 2.0, 1.1, 0.9, 0.7, 0.7, 2.6, 2.4);
     var rough = array<f32, 9>(0.92, 0.80, 0.95, 0.90, 0.62, 0.12, 0.85, 0.90, 0.0);
     let e = 1.0 / 512.0;
-    let h = height(i.layer, i.uv);
-    let dx = height(i.layer, i.uv + vec2f(e, 0.0)) - height(i.layer, i.uv - vec2f(e, 0.0));
-    let dy = height(i.layer, i.uv + vec2f(0.0, e)) - height(i.layer, i.uv - vec2f(0.0, e));
-    let n = normalize(vec3f(-vec2f(dx, dy) * bump[i.layer] * 7.0, 1.0));
+    // Střed a čtyři sousedé ve smyčce: rozepsané pod sebou je překladač DirectX zpracovával přes deset sekund.
+    var h = 0.0;
+    var slope = vec2f(0.0);
+    for (var k = 0; k < 5; k++) {
+        var side = vec2f(0.0);
+        if (k == 1) { side.x = 1.0; } else if (k == 2) { side.x = -1.0; } else if (k == 3) { side.y = 1.0; } else if (k == 4) { side.y = -1.0; }
+        let v = height(i.layer, i.uv + side * e);
+        if (k == 0) { h = v; }
+        slope += side * v;
+    }
+    let n = normalize(vec3f(-slope * bump[i.layer] * 7.0, 1.0));
     var o: Out;
     o.color = vec4f(clamp(color(i.layer, i.uv, h), vec3f(0.0), vec3f(1.0)), clamp(h, 0.0, 1.0));
     o.detail = vec4f(n.xy * 0.5 + 0.5, rough[i.layer], mix(0.55, 1.0, smoothstep(0.05, 0.6, h)));
@@ -117,9 +124,9 @@ struct Out { @location(0) color: vec4f, @location(1) detail: vec4f };
 }
 
 // Zmenšení na poloviční velikost pro vzdálené plochy.
-@group(0) @binding(0) var a: texture_2d<f32>;
-@group(0) @binding(1) var b: texture_2d<f32>;
+@group(0) @binding(0) var a: texture_2d_array<f32>;
+@group(0) @binding(1) var b: texture_2d_array<f32>;
 @group(0) @binding(2) var smp: sampler;
 @fragment fn fs_mip(i: V) -> Out {
-    return Out(textureSampleLevel(a, smp, i.uv, 0.0), textureSampleLevel(b, smp, i.uv, 0.0));
+    return Out(textureSampleLevel(a, smp, i.uv, i.layer, 0.0), textureSampleLevel(b, smp, i.uv, i.layer, 0.0));
 }

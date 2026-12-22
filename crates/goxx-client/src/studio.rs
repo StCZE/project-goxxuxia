@@ -265,6 +265,8 @@ fn prop_help(p: Prop) -> &'static str {
         Prop::WaveSize => "Výška vln ve studech.",
         Prop::WaveSpeed => "Rychlost vln.",
         Prop::GrassBlades => "Na trávě rostou stébla.",
+        Prop::Emote => "Pohyb postavy, třeba dance nebo wave.",
+        Prop::Outfit => "Pracovní oblečení přes vzhled hráče (JSON).",
         Prop::FallHeight => "Pod touto výškou se postava rozpadne.",
         Prop::ClockTime => "Hodina ve hře, 0 až 24.",
         Prop::Offset => "Posun popisku od dílu.",

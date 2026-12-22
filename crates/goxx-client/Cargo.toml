@@ -11,7 +11,7 @@ path = "src/main.rs"
 [dependencies]
 bytemuck = { version = "1.25.2", features = ["derive"] }
 eframe = { version = "0.38.1", default-features = false, features = ["wgpu", "default_fonts"] }
-goxx-core = { version = "0.1.0", path = "../goxx-core" }
+goxx-core = { version = "0.2.0", path = "../goxx-core" }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 rodio = { version = "0.23.0", default-features = false, features = ["playback"] }
 serde = { version = "1.0.230", features = ["derive"] }
@@ -19,4 +19,4 @@ serde_json = "1.0.157"
 unicode-bidi = "0.3.18"
 
 [target."cfg(windows)".dependencies]
-windows = { version = "0.62", features = ["Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_Globalization"] }
+windows = { version = "0.62", features = ["Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_Globalization", "Win32_UI_WindowsAndMessaging"] }

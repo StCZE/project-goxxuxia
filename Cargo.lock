@@ -880,7 +880,7 @@ dependencies = [
 
 [[package]]
 name = "goxx-client"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "eframe",
@@ -895,7 +895,7 @@ dependencies = [
 
 [[package]]
 name = "goxx-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "glam 0.33.12",
  "mlua",
@@ -907,7 +907,7 @@ dependencies = [
 
 [[package]]
 name = "goxx-server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "goxx-core",
 ]

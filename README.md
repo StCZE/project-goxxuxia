@@ -6,7 +6,7 @@ A brick-built game platform inspired by the era around 2016. Everything is writt
 
 ## Getting started
 
-**[Download the latest version](https://github.com/StCZE/project-goxxuxia/releases/latest)**, unpack the whole ZIP and start `goxxuxia.exe`. There is nothing to install. You need 64-bit Windows and a graphics card with DirectX 12 or Vulkan support.
+**[Download the latest version](https://github.com/StCZE/project-goxxuxia/releases/latest)**, unpack the whole ZIP and start `goxxuxia.exe`. There is nothing to install. You need 64-bit Windows and a graphics card that supports DirectX 12, Vulkan or OpenGL 3.3. The program picks one by itself; you can choose another in Settings, and if it does not start, the program falls back to one that works.
 
 The program isn't digitally signed, so Windows may show a blue "Windows protected your PC" window. If you trust the download, choose **More info** and then **Run anyway**.
 
@@ -68,13 +68,18 @@ Arabic text runs from right to left, but the window layout stays the same as in 
 | L | lock the camera behind your character |
 | left mouse button | use a tool or click a part |
 | 1–9 | tools from the backpack |
-| / | chat |
+| / | chat; `/e dance` plays an emote |
+| G | emote menu |
 | W A S D, Space in a car or boat | drive, get out |
 | in water | Space takes you up, holding W while looking down makes you dive, Space near the shore lifts you out |
 | Tab, Esc, F11 | player list, menu, full screen |
 | F12, F9 | screenshot (PNG), start and stop video (MP4 without sound) |
 
 Screenshots and videos are saved to the `snimky` folder inside the player data.
+
+### Emotes
+
+Type `/e` and a name in the chat, or press G and click. There are sixteen: `dance`, `dance2`, `dance3`, `dance4`, `wave`, `cheer`, `clap`, `laugh`, `point`, `bow`, `salute`, `shrug`, `robot`, `think`, `sit` and `sleep`. The other players see them too. Moving ends the emote.
 
 ## Pearl Islands
 
@@ -92,16 +97,18 @@ A storm with high waves arrives roughly every four minutes and leaves shells on 
 
 ## Gox's Pizzeria
 
-Pick a job on a coloured circle in the back room. If a job is empty for a minute, a slow robot fills in, so you can also play alone.
+Pick a job on a coloured circle in the back room, or click something that belongs to another job and join it on the spot. Each job has its own work clothes. If a job is empty for a minute, a slow robot fills in, so you can also play alone.
 
 | Job | What you do | Pay |
 | --- | --- | --- |
-| Register | the customer says what they want, click the button of the same colour | 8 |
-| Kitchen | dough, toppings from the board, oven; a finished pizza burns after half a minute | 10 |
-| Packing | box, pizza from the belt, raspberry soda if ordered, shelf | 10 (+3 for the soda) |
+| Register | the customer says what they want; click the pizza, the raspberry soda if ordered, then Pay | 8 (+4 tip for quick service) |
+| Kitchen | put dough on a board, click three times to roll it, add sauce and the ordered toppings, bake; a finished pizza burns after half a minute | 10 (+5 when taken out in time) |
+| Packing | box, pizza from the belt, cutting, raspberry soda if ordered, shelf | 10 (+3 for the soda) |
 | Delivery | take boxes from the shelf, drive to the house shown by the arrow and step on the doormat | 20–30 |
-| Warehouse | coloured circles make crates, the truck takes them to the unloading bay behind the pizzeria | 6 per crate |
-| Management (one player only) | adverts and bonuses | 3 per delivery |
+| Warehouse | coloured circles make crates, the truck takes them to the unloading bay behind the pizzeria | 6 per crate (+4 when supplies are low) |
+| Management (one player only) | adverts, bonuses and turbo ovens; a board shows where work is waiting | 3 per delivery |
+
+Every job has five levels. Each level adds one coin to the pay for that job. An arrow guides you step by step on the first level. Everyone shares a shift goal: when enough pizzas are delivered, everyone who worked gets 25 coins.
 
 The back room sells sneakers, a thermal bag and a strong engine. Money and purchases are saved on the server you play on. You can also drive the car into the sea.
 
@@ -171,6 +178,7 @@ end)
 | `SurfaceGui` inside a part | text on a side of the part (`Text`, `Face`, `TextSize`, 0 = fill the side) |
 | `player:Popup("+10")` | a reward popping up in the corner |
 | `player:ShowPanel(id, title, text, button)` | a panel with instructions; the answer arrives in the event `player.PanelClosed(id, ok)` |
+| `character.Humanoid.Emote = "dance"` | plays an emote on a player's or your own figure, an empty text stops it; when a player starts one, `player.Emoted(name)` fires |
 | `player:PointAt(position, text)` | an arrow to a target with the distance; call it without a position to hide it |
 | `game:FilterText(text)` | returns the text with swear words masked |
 

@@ -652,3 +652,49 @@ fn islands_every_treasure_can_be_dug_up() {
     assert!(stuck.is_empty(), "poklady, které nejdou vykopat: {stuck:?}");
     no_errors(&h);
 }
+
+/// Ze židle uvnitř budovy se vstává vedle ní, ne ven za zeď domu.
+#[test]
+fn standing_up_stays_next_to_the_chair() {
+    let src = r##"
+        local V = Vector3.new
+        local function part(class, pos, size, parent)
+            local p = Instance.new(class) p.Anchored = true p.Size = size p.Position = pos p.Parent = parent return p
+        end
+        part("Part", V(0, -1, 0), V(500, 2, 500), workspace)
+        part("SpawnLocation", V(0, 0.1, 0), V(4, 0.2, 4), workspace)
+        local dum = Instance.new("Model") dum.Name = "Dům" dum.Parent = workspace
+        for _, w in ipairs({ { 0, 30, 60, 1 }, { 0, -30, 60, 1 }, { 30, 0, 1, 60 }, { -30, 0, 1, 60 } }) do part("Part", V(w[1], 8, w[2]), V(w[3], 16, w[4]), dum) end
+        part("Seat", V(10, 1.5, 10), V(2.6, 0.5, 2.6), dum).Name = "Volná"
+        -- před druhou je stůl a vlevo hned zeď
+        part("Seat", V(-28, 1.5, 10), V(2.6, 0.5, 2.6), dum).Name = "V rohu"
+        part("Part", V(-28, 1.5, 6), V(5, 3, 5), dum)
+        local s = Instance.new("Script")
+        s.Source = [[game:GetService("Players").PlayerAdded:Connect(function(p) p.Chatted:Connect(function(t) workspace["Dům"][t]:Sit(p) end) end)]]
+        s.Parent = game:GetService("ServerScriptService")
+    "##;
+    let place = server::build_place(src, "zidle").unwrap();
+    let h = server::start(ServerConfig { place, place_id: "zidle".into(), port: 0, lan: false, max_players: 4, save_dir: None, host_name: "t".into() }).unwrap();
+    let mut c = GameClient::connect(&format!("127.0.0.1:{}", h.port), "Ada", &Avatar::default()).unwrap();
+    let mut now = Instant::now();
+    let mut step = |c: &mut GameClient, s: f32| {
+        let end = Instant::now() + Duration::from_secs_f32(s);
+        while Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(5));
+            let dt = now.elapsed().as_secs_f32();
+            now = Instant::now();
+            c.update(dt, Input::default());
+        }
+    };
+    step(&mut c, 0.8);
+    for (chair, at) in [("Volná", vec3(10.0, 0.0, 10.0)), ("V rohu", vec3(-28.0, 0.0, 10.0))] {
+        c.send(&C2S::Chat(chair.into()));
+        step(&mut c, 0.5);
+        assert!(c.seat(c.me.unwrap()).is_some(), "{chair}: hráč nesedí");
+        c.send(&C2S::Stand);
+        step(&mut c, 0.8);
+        assert!(c.seat(c.me.unwrap()).is_none());
+        let feet = c.ctl.as_ref().unwrap().feet;
+        assert!(feet.distance(at) < 5.0 && feet.x > -29.5, "{chair}: hráč vstal na {feet}");
+    }
+}

@@ -199,6 +199,8 @@ pub struct Target {
     color: wgpu::TextureView,
     resolve: wgpu::TextureView,
     depth: wgpu::TextureView,
+    /// Hloubka bez vyhlazení, ze které čte hladina v OpenGL.
+    flat: Option<wgpu::TextureView>,
     /// Hotová scéna bez vody; hladina přes ni láme dno a zrcadlí okolí.
     behind: wgpu::TextureView,
     water: wgpu::BindGroup,
@@ -216,6 +218,7 @@ pub struct Renderer {
     part: wgpu::RenderPipeline,
     part_clear: wgpu::RenderPipeline,
     shadow: [wgpu::RenderPipeline; 2],
+    flat: wgpu::RenderPipeline,
     sky: wgpu::RenderPipeline,
     particle: wgpu::RenderPipeline,
     text: wgpu::RenderPipeline,
@@ -302,11 +305,19 @@ pub fn pipeline(d: &wgpu::Device, p: Pipe) -> wgpu::RenderPipeline {
     })
 }
 
+/// Přeloží víc shaderů najednou, na DirectX jinak trvá start dlouho. OpenGL umí jen jedno vlákno.
+pub fn pipelines<const N: usize>(d: &wgpu::Device, at_once: bool, list: [Pipe; N]) -> [wgpu::RenderPipeline; N] {
+    if !at_once {
+        return list.map(|p| pipeline(d, p));
+    }
+    std::thread::scope(|s| list.map(|p| s.spawn(move || pipeline(d, p))).map(|t| t.join().unwrap()))
+}
+
 impl Renderer {
     pub fn new(rs: RenderState) -> Self {
         let d = &rs.device;
         let module = d.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("scéna"),
+            label: Some("scena"),
             source: wgpu::ShaderSource::Wgsl(concat!(include_str!("common.wgsl"), include_str!("shader.wgsl")).into()),
         });
         let post = d.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -357,7 +368,7 @@ impl Renderer {
             ],
         });
         let shadow_tex = d.create_texture(&wgpu::TextureDescriptor {
-            label: Some("stíny"),
+            label: Some("stiny"),
             size: wgpu::Extent3d { width: SHADOW_SIZE, height: SHADOW_SIZE, depth_or_array_layers: 2 },
             mip_level_count: 1,
             sample_count: 1,
@@ -423,64 +434,34 @@ impl Renderer {
             cull,
         };
         let none = wgpu::DepthBiasState::default();
-        let part = pipeline(d, base("díly", "vs_part", Some("fs_part"), &geo, None, Some((true, less, none)), true));
-        let part_clear = pipeline(
-            d,
-            base("průhledné", "vs_part", Some("fs_part"), &geo, Some(wgpu::BlendState::ALPHA_BLENDING), Some((false, less, none)), true),
-        );
-        let sky = pipeline(
-            d,
-            base("obloha", "vs_sky", Some("fs_sky"), &[], None, Some((false, wgpu::CompareFunction::LessEqual, none)), false),
-        );
-        let particle = pipeline(
-            d,
-            base(
-                "částice",
-                "vs_particle",
-                Some("fs_particle"),
-                &[Some(PARTICLE_LAYOUT)],
-                Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING),
-                Some((false, less, none)),
-                false,
-            ),
-        );
         let text_layout = d.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: None,
             entries: &[tex(0, float, wgpu::TextureViewDimension::D2), smp_entry(1, wgpu::SamplerBindingType::Filtering)],
         });
         let pl_text = layout(&[Some(&l_globals), Some(&text_layout)]);
         let glyph = d.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("nápisy"),
+            label: Some("napisy"),
             source: wgpu::ShaderSource::Wgsl(include_str!("text.wgsl").into()),
         });
-        let text = pipeline(
-            d,
-            Pipe {
-                layout: &pl_text,
-                module: &glyph,
-                ..base("nápisy", "vs_text", Some("fs_text"), &[Some(TEXT_LAYOUT)], Some(wgpu::BlendState::ALPHA_BLENDING), Some((false, less, none)), false)
-            },
-        );
-        let land = LandPipes::new(d, &rs.queue, &l_globals, &l_shadow);
-        let bias = wgpu::DepthBiasState { constant: 1, slope_scale: 1.5, clamp: 0.0 };
-        let shadow = ["vs_shadow0", "vs_shadow1"].map(|vs| {
-            pipeline(
-                d,
-                Pipe {
-                    label: "stín",
-                    layout: &pl_shadow,
-                    module: &module,
-                    vs,
-                    fs: None,
-                    buffers: &geo,
-                    format: HDR,
-                    blend: None,
-                    depth: Some((true, less, bias)),
-                    samples: 1,
-                    cull: false,
-                },
-            )
+        let alpha = Some(wgpu::BlendState::ALPHA_BLENDING);
+        let list = [
+            base("dily", "vs_part", Some("fs_part"), &geo, None, Some((true, less, none)), true),
+            base("pruhledne", "vs_part", Some("fs_part"), &geo, alpha, Some((false, less, none)), true),
+            base("obloha", "vs_sky", Some("fs_sky"), &[], None, Some((false, wgpu::CompareFunction::LessEqual, none)), false),
+            base("castice", "vs_particle", Some("fs_particle"), &[Some(PARTICLE_LAYOUT)], Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING), Some((false, less, none)), false),
+            Pipe { layout: &pl_text, module: &glyph, ..base("napisy", "vs_text", Some("fs_text"), &[Some(TEXT_LAYOUT)], alpha, Some((false, less, none)), false) },
+        ];
+        let at_once = rs.adapter.get_info().backend != wgpu::Backend::Gl;
+        let by_hand = !rs.adapter.get_downlevel_capabilities().flags.contains(wgpu::DownlevelFlags::READ_ONLY_DEPTH_STENCIL);
+        let make_land = || LandPipes::new(d, &rs.queue, &l_globals, &l_shadow, at_once, by_hand);
+        let (land, [part, part_clear, sky, particle, text]) = std::thread::scope(|t| {
+            let land = at_once.then(|| t.spawn(make_land));
+            let pipes = pipelines(d, at_once, list);
+            (land.map_or_else(make_land, |l| l.join().unwrap()), pipes)
         });
+        let bias = wgpu::DepthBiasState { constant: 1, slope_scale: 1.5, clamp: 0.0 };
+        let dark = |vs, bias| Pipe { layout: &pl_shadow, samples: 1, ..base("stin", vs, None, &geo, None, Some((true, less, bias)), false) };
+        let [s0, s1, flat] = pipelines(d, at_once, [dark("vs_shadow0", bias), dark("vs_shadow1", bias), dark("vs_part", none)]);
         let pp = |label, fs, format, blend| {
             pipeline(
                 d,
@@ -505,9 +486,9 @@ impl Renderer {
             operation: wgpu::BlendOperation::Add,
         };
         let bright = pp("jas", "fs_bright", HDR, None);
-        let down = pp("dolů", "fs_down", HDR, None);
+        let down = pp("dolu", "fs_down", HDR, None);
         let up = pp("nahoru", "fs_up", HDR, Some(wgpu::BlendState { color: add, alpha: add }));
-        let tone = pp("tón", "fs_tone", LDR, None);
+        let tone = pp("ton", "fs_tone", LDR, None);
         let meshes = MESHES
             .iter()
             .map(|m| {
@@ -535,7 +516,8 @@ impl Renderer {
             shadow_views,
             part,
             part_clear,
-            shadow,
+            shadow: [s0, s1],
+            flat,
             sky,
             particle,
             text,
@@ -568,9 +550,11 @@ impl Renderer {
         use wgpu::TextureUsages as U;
         let (out, view) = texture(d, w, h, LDR, 1, U::RENDER_ATTACHMENT | U::TEXTURE_BINDING);
         let color = texture(d, w, h, HDR, MSAA, U::RENDER_ATTACHMENT).1;
-        let depth = texture(d, w, h, DEPTH, MSAA, U::RENDER_ATTACHMENT | U::TEXTURE_BINDING).1;
+        let by_hand = self.land.by_hand;
+        let depth = texture(d, w, h, DEPTH, MSAA, if by_hand { U::RENDER_ATTACHMENT } else { U::RENDER_ATTACHMENT | U::TEXTURE_BINDING }).1;
+        let flat = by_hand.then(|| texture(d, w, h, DEPTH, 1, U::RENDER_ATTACHMENT | U::TEXTURE_BINDING).1);
         let behind = texture(d, w, h, HDR, 1, U::RENDER_ATTACHMENT | U::TEXTURE_BINDING).1;
-        let water = self.land.water_group(d, &depth, &behind, &self.smp);
+        let water = self.land.water_group(d, flat.as_ref().unwrap_or(&depth), &behind, &self.smp);
         let resolve = texture(d, w, h, HDR, 1, U::RENDER_ATTACHMENT | U::TEXTURE_BINDING).1;
         let bind = |a: &wgpu::TextureView, b: &wgpu::TextureView| {
             d.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -591,7 +575,7 @@ impl Renderer {
             bloom.push((v, from, own));
         }
         let tone = bind(&resolve, &bloom[0].0);
-        Target { size: (w, h), out, view, egui_id: None, color, resolve, depth, behind, water, bloom, tone }
+        Target { size: (w, h), out, view, egui_id: None, color, resolve, depth, flat, behind, water, bloom, tone }
     }
 
     /// Zpřístupní cíl v egui (a při změně velikosti vymění texturu pod stejným ID).
@@ -737,7 +721,7 @@ impl Renderer {
         if self.shadows {
             for l in 0..2 {
                 let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("stíny"),
+                    label: Some("stiny"),
                     color_attachments: &[],
                     depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                         view: &self.shadow_views[l],
@@ -774,7 +758,7 @@ impl Renderer {
         let keep = if water { wgpu::StoreOp::Store } else { wgpu::StoreOp::Discard };
         {
             let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("scéna"),
+                label: Some("scena"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &t.color,
                     depth_slice: None,
@@ -811,6 +795,40 @@ impl Renderer {
                 rest(&mut p);
             }
         }
+        if let Some(view) = t.flat.as_ref().filter(|_| water) {
+            {
+                let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("hloubka"),
+                    color_attachments: &[],
+                    depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                        view,
+                        depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store }),
+                        stencil_ops: None,
+                    }),
+                    ..Default::default()
+                });
+                p.set_bind_group(0, &self.bg_globals, &[]);
+                p.set_vertex_buffer(1, self.inst.slice(..));
+                p.set_pipeline(&self.flat);
+                for (m, r, _) in &ranges {
+                    draw(&mut p, *m, r.clone());
+                }
+                self.land.draw_flat(&d, &mut p, &f.land, &vp);
+            }
+            let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("hladina"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &t.color,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store },
+                })],
+                ..Default::default()
+            });
+            p.set_bind_group(0, &self.bg_globals, &[]);
+            p.set_bind_group(1, &self.bg_shadow, &[]);
+            self.land.draw_water(&d, &mut p, &t.water, f.sea.is_some(), &f.pools);
+        }
         if water {
             let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("voda"),
@@ -826,7 +844,9 @@ impl Renderer {
             });
             p.set_bind_group(0, &self.bg_globals, &[]);
             p.set_bind_group(1, &self.bg_shadow, &[]);
-            self.land.draw_water(&d, &mut p, &t.water, f.sea.is_some(), &f.pools);
+            if !self.land.by_hand {
+                self.land.draw_water(&d, &mut p, &t.water, f.sea.is_some(), &f.pools);
+            }
             rest(&mut p);
         }
         let mut post = |view: &wgpu::TextureView, pipe: &wgpu::RenderPipeline, bg: &wgpu::BindGroup, load| {

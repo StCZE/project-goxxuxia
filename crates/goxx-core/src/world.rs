@@ -41,6 +41,8 @@ pub struct PlayerRt {
     /// Sedačka, na které hráč sedí, a kdy naposledy vstal.
     pub seat: Option<Id>,
     pub stood: f64,
+    /// Odkdy a dokdy hraje emote, který si hráč pustil.
+    pub emote: Option<(f64, f64)>,
 }
 
 pub struct Tween {
@@ -162,6 +164,7 @@ impl World {
                 last_use: 0.0,
                 last_state: 0.0,
                 seat: None,
+                emote: None,
                 stood: 0.0,
             },
         );
@@ -384,6 +387,28 @@ impl World {
         let c = CF::yaw(pos, yaw);
         let _ = self.dm.set_quiet(root, Prop::CFrame, Value::CF(c));
         self.phys.place_part(root, &c);
+        // Zpráva, že hráč už stojí, může dorazit chvilku po emotu.
+        if state != CharState::Idle && self.players.get(&player).and_then(|p| p.emote).is_some_and(|e| self.time - e.0 > 0.3) {
+            self.stop_emote(player);
+        }
+    }
+
+    /// Pustí hráči emote. Neznámý se nepustí, vsedě taky ne a chůze ho hned ukončí.
+    pub fn emote(&mut self, player: Id, cmd: &str) {
+        let time = self.time;
+        let (Some(e), Some(h)) = (crate::emote::find(cmd), self.humanoid(player)) else { return };
+        let Some(p) = self.players.get_mut(&player).filter(|p| !p.dead && p.seat.is_none()) else { return };
+        p.emote = Some((time, if e.len > 0.0 { time + e.len as f64 } else { f64::INFINITY }));
+        let _ = self.dm.set(h, Prop::Emote, Value::Str(e.cmd.into()));
+        self.emit(player, "Emoted", vec![Arg::Str(e.cmd.into())]);
+    }
+
+    fn stop_emote(&mut self, player: Id) {
+        if self.players.get_mut(&player).and_then(|p| p.emote.take()).is_some() {
+            if let Some(h) = self.humanoid(player) {
+                let _ = self.dm.set(h, Prop::Emote, Value::Str(String::new()));
+            }
+        }
     }
 
     // ── Sedačky a auta ──────────────────────────────────────────────────
@@ -434,11 +459,22 @@ impl World {
         let (lo, hi) = drive::extent(&self.dm, seat);
         let l = c.look();
         let yaw = CF::yaw(c.p, (-l.x).atan2(-l.z));
-        let spots = [Vec3::new(lo.x - 1.8, 0.0, 0.0), Vec3::new(hi.x + 1.8, 0.0, 0.0), Vec3::new(0.0, 0.0, hi.z + 1.8), Vec3::new(0.0, 0.0, lo.z - 1.8)];
+        let own = drive::car_parts(&self.dm, seat);
+        let chair = own.len() == 1;
+        let (left, right) = (Vec3::new(lo.x - 1.8, 0.0, 0.0), Vec3::new(hi.x + 1.8, 0.0, 0.0));
+        let (front, back) = (Vec3::new(0.0, 0.0, lo.z - 1.8), Vec3::new(0.0, 0.0, hi.z + 1.8));
+        // Z auta se vystupuje dveřmi, ze židle dopředu.
+        let spots = if chair { [front, left, right, back] } else { [left, right, back, front] };
         self.phys.refresh_queries();
         let free = spots.iter().find_map(|s| {
             let from = yaw.point(*s) + Vec3::Y * 3.0;
-            let h = self.phys.raycast(from, Vec3::NEG_Y, 14.0, true, &|_| false).filter(|h| h.dist > 0.01)?;
+            // Mezi sedačkou a místem nesmí být zeď.
+            let head = c.p + Vec3::Y * 3.0;
+            let own = |id: Id| own.contains(&id) || self.phys.is_character(id);
+            if self.phys.raycast(head, from - head, head.distance(from), true, &own).is_some() {
+                return None;
+            }
+            let h = self.phys.raycast(from, Vec3::NEG_Y, if chair { 8.0 } else { 14.0 }, true, &|_| false).filter(|h| h.dist > 0.01)?;
             let at = h.point + Vec3::Y * (ROOT_HEIGHT + 0.12);
             self.phys.capsule_free(at).then_some(at)
         });
@@ -585,6 +621,9 @@ impl World {
             let Some(root) = self.char_root(pl) else { continue };
             if self.players[&pl].dead {
                 continue;
+            }
+            if self.players[&pl].emote.is_some_and(|e| time > e.1) || self.players[&pl].seat.is_some() {
+                self.stop_emote(pl);
             }
             // Sedící postava jede se sedačkou.
             if let Some(s) = self.players[&pl].seat {

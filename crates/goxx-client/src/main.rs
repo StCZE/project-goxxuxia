@@ -5,9 +5,11 @@ mod audio;
 mod code;
 mod figure;
 mod game;
+mod gfx;
 mod i18n;
 mod land;
 mod mesh;
+mod moves;
 mod profile;
 mod record;
 mod render;
@@ -22,6 +24,7 @@ use game::{Loading, Out, Session};
 use profile::Profile;
 use render::Renderer;
 use site::{Go, Page, Site};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use store::Store;
 use studio::{End, Studio};
@@ -87,6 +90,10 @@ struct App {
     asked: bool,
     pause: std::time::Instant,
     pause_len: f32,
+    pick: gfx::Pick,
+    /// Kolikátý snímek; po pár snímcích je jasné, že grafika funguje.
+    frames: u32,
+    running: Arc<AtomicBool>,
 }
 
 impl App {
@@ -246,6 +253,17 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.store.begin_frame();
+        self.frames = self.frames.saturating_add(1);
+        // Klidná stránka by se sama nepřekreslovala a grafika by zůstala nepotvrzená.
+        if self.frames < 20 {
+            ctx.request_repaint();
+        }
+        if self.frames == 20 {
+            self.running.store(true, Ordering::Relaxed);
+            if self.pick.works(&mut self.store.profile) {
+                self.store.toast(i18n::t("Vybraná grafika se nespustila"), i18n::shown(format!("{}: {}", i18n::raw("Místo ní běží"), gfx::running(&self.store.r.rs.adapter))));
+            }
+        }
         let mut next = None;
         match &mut self.view {
             View::Site => {
@@ -326,21 +344,27 @@ fn window_icon() -> IconData {
 
 fn main() -> eframe::Result {
     let args = parse();
+    let mut profile = Profile::load();
+    let code = args.lang.clone().unwrap_or_else(|| profile.settings.lang.clone());
+    i18n::set(if code.is_empty() { i18n::system() } else { &code });
+    let pick = gfx::Pick::new(&mut profile);
     let size = args.size.unwrap_or((1280.0, 760.0));
-    let opt = eframe::NativeOptions {
+    let running = Arc::new(AtomicBool::new(false));
+    let test = args.shot.is_some();
+    let mut opt = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_title("Project Goxxuxia").with_icon(window_icon()).with_inner_size([size.0, size.1]).with_min_inner_size([900.0, 560.0]),
         ..Default::default()
     };
-    eframe::run_native(
+    opt.wgpu_options.wgpu_setup = pick.setup();
+    let again = pick.clone();
+    let ok = running.clone();
+    let start = move || eframe::run_native(
         "Goxxuxia",
         opt,
         Box::new(move |cc| {
-            let profile = Profile::load();
-            let code = args.lang.clone().unwrap_or_else(|| profile.settings.lang.clone());
-            i18n::set(if code.is_empty() { i18n::system() } else { &code });
             ui::setup(&cc.egui_ctx);
             let _ = goxx_core::server::TRANSLATE.set(|s| i18n::game_raw(s, 0));
-            let rs = cc.wgpu_render_state.clone().ok_or(i18n::raw("Chybí grafika s podporou DirectX 12 nebo Vulkan."))?;
+            let rs = cc.wgpu_render_state.clone().ok_or("wgpu")?;
             let mut site = Site::new();
             site.page = Site::by_name(&args.page);
             site.set_tab(args.tab);
@@ -354,6 +378,9 @@ fn main() -> eframe::Result {
                 asked: false,
                 pause: std::time::Instant::now(),
                 pause_len: 1.0,
+                pick,
+                frames: 0,
+                running,
                 args,
             };
             if let Some((id, what)) = app.args.studio.clone().map(|s| s.split_once(':').map(|(a, b)| (a.to_string(), b.to_string())).unwrap_or((s, String::new()))) {
@@ -374,5 +401,20 @@ fn main() -> eframe::Result {
             }
             Ok(Box::new(app))
         }),
-    )
+    );
+    // Když grafika selže hned při startu, program to zkusí znovu s jinou.
+    let end = std::panic::catch_unwind(std::panic::AssertUnwindSafe(start));
+    let why = match &end {
+        Ok(Ok(())) => return Ok(()),
+        Ok(Err(e)) => e.to_string(),
+        Err(p) => p.downcast_ref::<String>().cloned().or(p.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default(),
+    };
+    if !ok.load(Ordering::Relaxed) && !test {
+        again.failed(&why.chars().take(500).collect::<String>());
+        return Ok(());
+    }
+    match end {
+        Ok(r) => r,
+        Err(p) => std::panic::resume_unwind(p),
+    }
 }

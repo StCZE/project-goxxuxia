@@ -1,5 +1,7 @@
 # Project Goxxuxia
 
+**Čeština** · [English](README.en.md)
+
 Vlastní herní platforma z kostek inspirovaná érou kolem roku 2016. Celá je napsaná od nuly v Rustu: vykreslování, server, síť, skripty, domovské stránky i Studio. Názvy, logo, postavy, předměty, zvuky a hry jsou původní.
 
 ## Spuštění

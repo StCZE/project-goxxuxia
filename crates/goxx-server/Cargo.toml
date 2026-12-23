@@ -9,4 +9,4 @@ name = "goxxuxia-server"
 path = "src/main.rs"
 
 [dependencies]
-goxx-core = { version = "0.2.0", path = "../goxx-core" }
+goxx-core = { version = "0.3.0", path = "../goxx-core" }

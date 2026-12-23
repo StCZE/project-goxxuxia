@@ -4,7 +4,7 @@ mod menu;
 
 use crate::i18n::{self, t};
 use crate::render::{Camera, Frame, Target};
-use crate::scene::{Scene, env_of};
+use crate::scene::Scene;
 use crate::store::Store;
 use crate::tr;
 use crate::ui::{self, *};
@@ -187,6 +187,9 @@ pub struct Session {
     panel: Option<Panel>,
     /// Kdy naposledy hrálo zrnko zvuku motoru a kdy hráč usedl.
     hum: Instant,
+    /// Kdy se naposledy ozval déšť a vítr a jak moc je hráč pod střechou.
+    heard: [f32; 2],
+    roof: f32,
     seated: Option<Instant>,
     /// Kdo z ostatních hráčů je právě ve vodě.
     swimmers: HashSet<Id>,
@@ -248,6 +251,8 @@ impl Session {
             pops: vec![],
             panel: None,
             hum: Instant::now(),
+            heard: [0.0; 2],
+            roof: 0.0,
             seated: None,
             swimmers: HashSet::new(),
             turned: Instant::now(),
@@ -364,6 +369,33 @@ impl Session {
         if self.hum.elapsed().as_secs_f32() > 0.15 / pitch {
             self.hum = Instant::now();
             store.audio.play_id(goxx_core::world::sound_id("engine"), 0.22 + (d.speed.abs() / 300.0).min(0.2), pitch, None);
+        }
+    }
+
+    /// Déšť, vítr a hrom; pod střechou tlumeně.
+    fn weather_sounds(&mut self, store: &Store, dt: f32) {
+        let m = self.scene.sky.mood();
+        let play = |name: &str, volume: f32, pitch: f32| store.audio.play_id(goxx_core::world::sound_id(name), volume, pitch, None);
+        for (v, p) in self.scene.sky.thunder.drain(..) {
+            play("thunder", v * (1.0 - 0.35 * self.roof), p * (1.0 - 0.15 * self.roof));
+        }
+        let wind = ((m.wind.length() - 7.0) / 38.0).clamp(0.0, 1.0);
+        self.heard.iter_mut().for_each(|h| *h += dt);
+        if m.rain < 0.02 && wind < 0.02 {
+            return;
+        }
+        let eye = self.cam.cf.p;
+        let phys = &self.client.phys;
+        let under = phys.raycast(eye, Vec3::Y, 160.0, true, &|id| phys.is_character(id)).is_some();
+        self.roof += (under as u8 as f32 - self.roof) * (1.0 - (-4.0 * dt).exp());
+        let dull = 1.0 - 0.3 * self.roof;
+        if m.rain > 0.02 && self.heard[0] > 1.2 / dull {
+            self.heard[0] = 0.0;
+            play("rain", (0.12 + 0.5 * m.rain) * (1.0 - 0.5 * self.roof), dull);
+        }
+        if wind > 0.02 && self.heard[1] > 2.0 / dull {
+            self.heard[1] = 0.0;
+            play("wind", 0.75 * wind * (1.0 - 0.6 * self.roof), dull);
         }
     }
 
@@ -656,12 +688,16 @@ impl Session {
         let me_alpha = ((self.shown_dist - 1.2) / 2.0).clamp(0.0, 1.0);
         self.scene.draw_figures(&self.client, me_alpha, dt, &mut self.frame);
         self.scene.time = self.client.phys.time - dt;
+        self.scene.rough = Some(self.client.phys.rough);
+        self.scene.sky.calm = !store.profile.settings.flashes;
         self.scene.draw_world(&self.client.dm, self.cam.cf.p, dt, &mut self.frame);
+        self.weather_sounds(store, dt);
         self.scene.draw_signs(&self.client.dm, self.cam.cf.p, ui.ctx(), &mut self.frame);
         store.r.shadows = store.profile.settings.shadows;
         store.r.grass = store.profile.settings.grass;
+        store.r.effects = store.profile.settings.drops;
         let t = self.target.as_ref().unwrap();
-        store.r.draw(t, &self.cam, &env_of(&self.client.dm), &mut self.frame);
+        store.r.draw(t, &self.cam, &self.scene.sky.env(&self.client.dm), &mut self.frame);
         ui.painter().image(t.egui_id.unwrap(), rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
     }
 
@@ -1315,6 +1351,9 @@ trait Pipe: Sized {
 }
 impl Pipe for u32 {}
 
+/// Kolik kapek a vloček se má kreslit.
+pub const DROPS: [&str; 3] = ["Žádný", "Méně", "Všechen"];
+
 pub fn settings_ui(ui: &mut Ui, store: &mut Store) {
     ui.label(RichText::new(t("Hra")).font(bold(16.0)));
     let s = &mut store.profile.settings;
@@ -1333,4 +1372,12 @@ pub fn settings_ui(ui: &mut Ui, store: &mut Store) {
     ui.add_space(4.0);
     ui.checkbox(&mut s.shadows, t("Stíny"));
     ui.checkbox(&mut s.grass, t("Stébla trávy"));
+    ui.checkbox(&mut s.flashes, t("Záblesky při bouřce"));
+    ui.add_space(4.0);
+    ui.label(t("Déšť a sníh"));
+    ui.horizontal(|ui| {
+        for (i, name) in DROPS.into_iter().enumerate() {
+            ui.selectable_value(&mut s.drops, i as u8, t(name));
+        }
+    });
 }

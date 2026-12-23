@@ -23,35 +23,35 @@
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[33.25966,5.0,13.7766,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[33.25966,10.6,13.7766,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[33.25966,10.6,13.7766,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[13.7766,5.0,33.25966,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[13.7766,10.6,33.25966,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[13.7766,10.6,33.25966,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[-13.7766,5.0,33.25966,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-13.7766,10.6,33.25966,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-13.7766,10.6,33.25966,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[-33.25966,5.0,13.7766,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-33.25966,10.6,13.7766,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-33.25966,10.6,13.7766,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[-33.25966,5.0,-13.7766,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-33.25966,10.6,-13.7766,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-33.25966,10.6,-13.7766,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[-13.7766,5.0,-33.25966,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-13.7766,10.6,-33.25966,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[-13.7766,10.6,-33.25966,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[13.7766,5.0,-33.25966,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[13.7766,10.6,-33.25966,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[13.7766,10.6,-33.25966,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sloup","props":{"Anchored":true,"CFrame":[33.25966,5.0,-13.7766,0.0,0.0,0.0,1.0],"Color":"#3A3F47","Material":"Metal","Shape":"Cylinder","Size":[0.6,10.0,0.6]}},
 {"children":[
-{"class":"PointLight","props":{"Brightness":1.4,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[33.25966,10.6,-13.7766,0.0,0.0,0.0,1.0],"Color":"#FFE9B0","Material":"Neon","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
+{"class":"PointLight","props":{"Brightness":0.0,"Range":26.0}}],"class":"Part","name":"Světlo","props":{"Anchored":true,"CFrame":[33.25966,10.6,-13.7766,0.0,0.0,0.0,1.0],"Color":"#E9E4D6","Material":"Glass","Shape":"Ball","Size":[1.8,1.8,1.8]}}],"class":"Model","name":"Lampa"},
 {"children":[
 {"class":"Part","name":"Sedák","props":{"Anchored":true,"CFrame":[-16.0,1.6,17.0,0.0,0.34202,0.0,0.93969],"Color":"#A9703C","Material":"Wood","Size":[7.0,0.5,2.0]}},
 {"class":"Part","name":"Opěrka","props":{"Anchored":true,"CFrame":[-15.42149,3.0,17.68944,0.0,0.34202,0.0,0.93969],"Color":"#A9703C","Material":"Wood","Size":[7.0,1.8,0.4]}},
@@ -280,7 +280,7 @@
 {"children":[
 {"class":"BillboardGui","props":{"MaxDistance":90.0,"Offset":[0.0,6.0,0.0],"Text":"Disko","TextSize":26.0}}],"class":"Part","name":"Pult","props":{"Anchored":true,"CFrame":[84.0,2.0,-104.0,0.0,0.0,0.0,1.0],"Color":"#333844","Material":"SmoothPlastic","Size":[12.0,4.0,3.0]}}],"class":"Workspace"},
 {"class":"Terrain"},
-{"class":"Lighting","props":{"ClockTime":14.5}},
+{"class":"Lighting","props":{"ClockTime":14.5,"DayLength":20.0,"WeatherMinutes":4.0,"WeatherPower":0.6,"Wind":[6.0,0.0,3.0]}},
 {"class":"ReplicatedStorage"},
 {"children":[
 {"children":[
@@ -292,6 +292,7 @@
 {"class":"Part","name":"Hlavice","props":{"Anchored":true,"CFrame":[0.0,2.8,0.0,0.0,0.0,0.0,1.0],"Color":"#8B5CC7","Material":"Neon","Size":[1.4,1.4,2.8]}},
 {"class":"Script","name":"Skok","props":{"Source":"local tool = script.Parent\ntool.Activated:Connect(function(cil)\n\tlocal ch = tool.Parent\n\tlocal root, hum = ch:FindFirstChild(\"HumanoidRootPart\"), ch:FindFirstChild(\"Humanoid\")\n\tif not root or not hum then return end\n\tlocal s = cil - root.Position\n\ts = Vector3.new(s.X, 0, s.Z).Unit\n\thum:Launch(s * 45 + Vector3.new(0, 85, 0))\n\tworkspace:PlaySound(\"spring\", root.Position)\nend)\n"}}],"class":"Tool","name":"Kladivo","props":{"Cooldown":1.0,"ToolTip":"Odpálí tě do vzduchu"}}],"class":"ServerStorage"},
 {"children":[
+{"class":"Script","name":"Lampy","props":{"Source":"-- Večer se lampy jedna po druhé rozsvítí, ráno zase zhasnou.\nlocal L = game:GetService(\"Lighting\")\nlocal function lampy(sviti)\n\tfor _, m in ipairs(workspace:GetChildren()) do\n\t\tif m.Name == \"Lampa\" then\n\t\t\tlocal s = m[\"Světlo\"]\n\t\t\ts.Material = sviti and \"Neon\" or \"Glass\"\n\t\t\ts.Color = Color3.fromHex(sviti and \"#FFE9B0\" or \"#E9E4D6\")\n\t\t\ts.PointLight.Range = 34\n\t\t\ts.PointLight.Brightness = sviti and 1.7 or 0\n\t\t\twait(0.15)\n\t\tend\n\tend\nend\nL.Sunset:Connect(function() lampy(true) end)\nL.Sunrise:Connect(function() lampy(false) end)\nif L.ClockTime < 6 or L.ClockTime >= 18 then lampy(true) end\n"}},
 {"class":"Script","name":"Půjčovna","props":{"Source":"local Players = game:GetService(\"Players\")\nlocal sklad = game:GetService(\"ServerStorage\")\nlocal pauza = {}\nfor _, p in ipairs(workspace:GetChildren()) do\n\tif p.Name == \"Podstavec\" then\n\t\tlocal co = p[\"Nástroj\"].Value\n\t\tp.Touched:Connect(function(hit)\n\t\t\tlocal hrac = Players:GetPlayerFromCharacter(hit.Parent)\n\t\t\tif not hrac or pauza[hrac] then return end\n\t\t\tpauza[hrac] = true\n\t\t\tdelay(1, function() pauza[hrac] = nil end)\n\t\t\tif co == \"Boty\" then\n\t\t\t\tlocal h = hit.Parent.Humanoid\n\t\t\t\th.WalkSpeed = 34\n\t\t\t\thrac:Notify(\"Rychloboty nazuty!\")\n\t\t\t\tworkspace:PlaySound(\"buy\", p.Position)\n\t\t\t\tdelay(15, function() if h.Parent then h.WalkSpeed = 16 end end)\n\t\t\telseif not hrac.Backpack:FindFirstChild(co) and not hit.Parent:FindFirstChild(co) then\n\t\t\t\tsklad[co]:Clone().Parent = hrac.Backpack\n\t\t\t\thrac:Notify(\"Máš nový nástroj: \" .. co)\n\t\t\t\tworkspace:PlaySound(\"buy\", p.Position)\n\t\t\tend\n\t\tend)\n\tend\nend\n"}},
 {"class":"Script","name":"Disko","props":{"Source":"local d = {}\nfor _, p in ipairs(workspace:GetChildren()) do\n\tif p.Name == \"Dlaždice\" then table.insert(d, p) end\nend\nwhile true do\n\tlocal f = math.random()\n\tfor i, p in ipairs(d) do\n\t\tp.Color = Color3.fromHSV((f + (i * 7 % 36) / 36) % 1, 0.75, 1)\n\tend\n\twait(0.7)\nend\n"}},
 {"class":"Script","name":"Mince","props":{"Source":"local Players = game:GetService(\"Players\")\nlocal function novaMince()\n\tlocal m = Instance.new(\"Part\")\n\tm.Name = \"Mince\"\n\tm.Shape = \"Cylinder\"\n\tm.Size = Vector3.new(2.4, 0.4, 2.4)\n\tm.Color = Color3.fromHex(\"#FFC93C\")\n\tm.Material = \"Metal\"\n\tm.Reflectance = 0.2\n\tm.Anchored = true\n\tm.CanCollide = false\n\tlocal x, z\n\trepeat\n\t\tx, z = math.random(-118, 118), math.random(-118, 118)\n\t\tlocal n = workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -100, 0))\n\tuntil n and n.Position.Y < 1\n\tm.CFrame = CFrame.new(x, 2.4, z) * CFrame.Angles(math.rad(90), 0, math.random() * 6)\n\tm.Parent = workspace\n\tlocal hotovo = false\n\tm.Touched:Connect(function(hit)\n\t\tlocal p = Players:GetPlayerFromCharacter(hit.Parent)\n\t\tif not p or hotovo then return end\n\t\thotovo = true\n\t\tlocal v = p.leaderstats.Mince\n\t\tv.Value = v.Value + 1\n\t\tp:SetData(\"mince\", v.Value)\n\t\tworkspace:PlaySound(\"coin\", m.Position)\n\t\tif v.Value == 10 then p:AwardBadge(\"sberatel\", \"Sběratel: 10 mincí na náměstí\", 20) end\n\t\tm:Destroy()\n\t\twait(4)\n\t\tnovaMince()\n\tend)\nend\nPlayers.PlayerAdded:Connect(function(p)\n\tlocal ls = Instance.new(\"Folder\")\n\tls.Name = \"leaderstats\"\n\tlocal v = Instance.new(\"IntValue\")\n\tv.Name = \"Mince\"\n\tv.Value = p:GetData(\"mince\") or 0\n\tv.Parent = ls\n\tls.Parent = p\nend)\nfor i = 1, 40 do novaMince() end\n"}}],"class":"ServerScriptService"},

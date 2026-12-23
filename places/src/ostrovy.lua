@@ -747,10 +747,12 @@ spawn(function()
 	while true do
 		wait(170)
 		vsem("Blíží se bouře! Moře se zvedá.")
+		svetlo.Weather = "Storm"
 		for i = 1, 40 do pocasi(i / 40) wait(0.2) end
 		wait(40)
 		for i = 39, 0, -1 do pocasi(i / 40) wait(0.2) end
 		vsem("Bouře přešla a na pláže vyplavila mušle.")
+		svetlo.Weather = "Clear"
 		for _, m in ipairs(plaz) do
 			local y = T:GetHeight(m.X, m.Z)
 			if y then

@@ -177,6 +177,7 @@ fn event_name(c: Class, key: &str) -> Option<&'static str> {
         Class::Tool => &["Activated", "Equipped", "Unequipped"],
         Class::ClickDetector => &["MouseClick"],
         Class::RunService => &["Heartbeat"],
+        Class::Lighting => &["Sunrise", "Sunset", "WeatherChanged"],
         _ => &[],
     };
     let any: &[&'static str] = &["Changed", "ChildAdded"];
@@ -1243,6 +1244,33 @@ mod tests {
         let b = w.borrow();
         assert!(b.dm.terrain.is_empty() && b.full_terrain().is_empty());
         assert!(b.out.iter().any(|m| matches!(&m.1, S2C::Terrain(k) if k.iter().any(|k| !k.1.is_empty()))));
+    }
+
+    #[test]
+    fn days_and_weather_reach_scripts() {
+        let (w, h) = game(
+            r#"
+            local L = game:GetService("Lighting")
+            L.ClockTime = 5.5
+            L.DayLength = 0.1
+            L.Sunrise:Connect(function() print("svítá", math.floor(L.ClockTime)) end)
+            L.Sunset:Connect(function() print("stmívá", math.floor(L.ClockTime)) end)
+            L.WeatherChanged:Connect(function(k) print("počasí", k) end)
+            L.Weather = "Rain"
+            print(pcall(function() L.Weather = "Zmrzlina" end))
+        "#,
+        );
+        run(&w, &h, 5.0);
+        let l = logs(&w).join("\n");
+        assert!(l.contains("svítá 6") && l.contains("stmívá 18") && l.contains("počasí Rain"), "{l}");
+        assert_eq!(l.matches("svítá").count(), 1, "{l}");
+        assert!(l.contains("false"), "{l}");
+        // Náhodné střídání: za pár krátkých období se počasí samo změní.
+        let id = w.borrow().dm.service(Class::Lighting);
+        w.borrow_mut().dm.put(id, Prop::WeatherMinutes, Value::Num(0.1));
+        run(&w, &h, 25.0);
+        let l = logs(&w).join("\n");
+        assert!(l.matches("počasí").count() >= 2, "{l}");
     }
 
     #[test]

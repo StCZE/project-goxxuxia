@@ -221,7 +221,7 @@ impl Drive {
                 self.roll += (roll - self.roll) * ease(12.0);
             }
             _ => {
-                self.vy = (self.vy - gravity * dt).max(-160.0);
+                self.vy = (self.vy - gravity * dt).clamp(-160.0, 160.0);
                 p.y += self.vy * dt;
                 self.pitch += (0.0 - self.pitch) * ease(1.5);
                 self.roll += (0.0 - self.roll) * ease(1.5);

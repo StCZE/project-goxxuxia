@@ -2,12 +2,13 @@
 
 mod land;
 pub mod ribbon;
+pub mod world_tab;
 
 use crate::code;
 use crate::game::{Loading, Out, Session};
 use crate::i18n::{self, t};
 use crate::render::{Camera, Frame as Scene3, Target};
-use crate::scene::{Scene, env_of};
+use crate::scene::Scene;
 use crate::store::{Store, new_path};
 use crate::tr;
 use crate::ui::{self, *};
@@ -98,6 +99,7 @@ pub struct Studio {
     command: String,
     history: Vec<String>,
     history_at: usize,
+    world: world_tab::WorldTab,
 }
 
 /// Které panely jsou vidět.
@@ -112,7 +114,7 @@ const SHOWN: &[Class] = &[Class::Workspace, Class::Terrain, Class::Lighting, Cla
 const INSERT: &[Class] = &[
     Class::Script, Class::Model, Class::Folder, Class::Tool, Class::PointLight, Class::ParticleEmitter, Class::BillboardGui, Class::SurfaceGui, Class::ClickDetector, Class::Sound,
     Class::Hint, Class::Humanoid, Class::BoolValue, Class::IntValue, Class::NumberValue, Class::StringValue, Class::Part, Class::SpawnLocation, Class::TrussPart,
-    Class::Seat, Class::VehicleSeat, Class::Team,
+    Class::Seat, Class::VehicleSeat, Class::GravityZone, Class::Team,
 ];
 
 /// Hotové stavebnice: název a skript, který je poskládá. Texty v «» se při vložení přeloží.
@@ -231,11 +233,16 @@ fn prop_group(p: Prop) -> usize {
         Prop::Color | Prop::Material | Prop::Shape | Prop::Transparency | Prop::Reflectance | Prop::Studs | Prop::CastShadow | Prop::Brightness | Prop::Ambient => 1,
         Prop::FogColor | Prop::FogEnd | Prop::SkyTop | Prop::SkyHorizon | Prop::Clouds | Prop::ClockTime | Prop::Style | Prop::Text | Prop::Face | Prop::TextSize | Prop::ToolTip => 1,
         Prop::WaterColor | Prop::WaterTransparency | Prop::WaveSize | Prop::GrassBlades => 1,
+        Prop::SunSize | Prop::SunColor | Prop::MoonSize | Prop::Stars | Prop::SkyImage | Prop::SkyAuthor | Prop::SkyLicense => 1,
         Prop::Source | Prop::Value => 0,
         _ => 3,
     }
 }
 
+#[cfg(test)]
+pub fn prop_helps() -> Vec<&'static str> {
+    Prop::ALL.iter().map(|p| prop_help(*p)).collect()
+}
 fn prop_help(p: Prop) -> &'static str {
     match p {
         Prop::Anchored => "Drží na místě a nepadá.",
@@ -255,7 +262,19 @@ fn prop_help(p: Prop) -> &'static str {
         Prop::Loose => "Oddělí se od pevného modelu a hýbe se sám.",
         Prop::Rigid => "Celý model drží pohromadě jako jedno těleso.",
         Prop::Disabled => "Vypnutý skript se nespustí.",
-        Prop::Gravity => "Gravitace světa. Země má 196, Měsíc 32.",
+        Prop::Gravity => "Síla gravitace. Země má 196, Měsíc 32, záporná táhne vzhůru.",
+        Prop::DayLength => "Kolik minut trvá celý den, 0 = čas stojí.",
+        Prop::SunSize => "Velikost slunce, 0 ho schová.",
+        Prop::SunColor => "Barva slunečního světla.",
+        Prop::MoonSize => "Velikost měsíce, 0 ho schová.",
+        Prop::Stars => "Kolik hvězd je v noci vidět.",
+        Prop::SkyImage => "Vlastní obrázek oblohy, vkládá se na kartě Svět.",
+        Prop::SkyAuthor => "Kdo obrázek oblohy vytvořil.",
+        Prop::SkyLicense => "Za jakých podmínek se obrázek smí používat.",
+        Prop::Weather => "Počasí ve hře.",
+        Prop::WeatherPower => "Síla počasí 0 až 1.",
+        Prop::WeatherMinutes => "Po kolika minutách se počasí samo změní, 0 = nikdy.",
+        Prop::Wind => "Směr a rychlost větru.",
         Prop::Density => "Hustota proti vodě: pod 1 plave, 0 = podle materiálu.",
         Prop::Floats => "Sedadlo řídí loď místo auta.",
         Prop::WaterEnabled => "Moře po celém světě.",
@@ -294,6 +313,7 @@ fn icon(c: Class) -> (&'static str, Color32) {
         Class::Terrain => ("⛰", h(0x5B8A3A)),
         Class::Part | Class::SpawnLocation => ("■", h(0x4A90D0)),
         Class::TrussPart => ("▤", h(0x7A828C)),
+        Class::GravityZone => ("⬇", h(0x8E7BE0)),
         Class::Seat | Class::VehicleSeat => ("🚗", h(0xD0503A)),
         Class::Team | Class::Teams => ("⚑", h(0x2FA84F)),
         Class::Model => ("❒", h(0xC07A28)),
@@ -360,6 +380,7 @@ impl Studio {
             command: String::new(),
             history: vec![],
             history_at: 0,
+            world: Default::default(),
             dirty: path.is_none(),
             path,
             dm,
@@ -774,6 +795,7 @@ impl Studio {
         });
         self.sync();
         self.meta_dialog(&ctx, store);
+        self.sky_dialog(&ctx, store);
         if close {
             self.quit = true;
         }
@@ -1177,6 +1199,10 @@ impl Studio {
                                 self.open_script(first.id);
                             }
                         }),
+                        // Obrázek je dlouhý text, do políčka nepatří.
+                        Value::Str(ref s) if p == Prop::SkyImage => row(ui, p.name(), t(prop_help(p)), &mut |ui| {
+                            ui.label(RichText::new(if s.is_empty() { "–".into() } else { format!("{} kB", s.len() * 3 / 4096) }).color(DIM));
+                        }),
                         _ => row(ui, p.name(), t(prop_help(p)), &mut |ui| out = value_edit(ui, p, &v)),
                     }
                     if let Some(v) = out {
@@ -1320,11 +1346,19 @@ impl Studio {
             self.target = Some(t);
         }
         self.frame.reset();
+        self.scene.sky.fast = true;
+        self.scene.sky.calm = !store.profile.settings.flashes;
         self.scene.draw_world(&self.dm, self.cam, dt, &mut self.frame);
         self.scene.draw_signs(&self.dm, self.cam, ui.ctx(), &mut self.frame);
         self.scene.draw_npcs(&self.dm, &HashSet::new(), 0.0, &mut self.frame);
         let tg = self.target.as_ref().unwrap();
-        store.r.draw(tg, &cam, &env_of(&self.dm), &mut self.frame);
+        let mut env = self.scene.sky.env(&self.dm);
+        if let Some(h) = &mut self.world.run {
+            // Celý den za 24 vteřin.
+            *h = (*h + dt).rem_euclid(24.0);
+            (env.clock, env.runs) = (*h, true);
+        }
+        store.r.draw(tg, &cam, &env, &mut self.frame);
         let p = ui.painter_at(rect);
         p.image(tg.egui_id.unwrap(), rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         self.draw_gizmos(&p, &v, ctx.input(|i| i.pointer.hover_pos()));
@@ -1775,10 +1809,14 @@ fn value_edit(ui: &mut Ui, p: Prop, v: &Value) -> Option<Value> {
         Value::Num(n) => {
             let mut n = *n;
             let r = match p {
-                Prop::Transparency | Prop::Reflectance | Prop::Clouds | Prop::WaterTransparency => 0.0..=1.0,
+                Prop::Transparency | Prop::Reflectance | Prop::Clouds | Prop::WaterTransparency | Prop::WeatherPower => 0.0..=1.0,
                 Prop::ClockTime => 0.0..=24.0,
                 Prop::Friction | Prop::Elasticity | Prop::Volume => 0.0..=5.0,
                 Prop::WaveSize | Prop::WaveSpeed => 0.0..=6.0,
+                Prop::SunSize | Prop::MoonSize => 0.0..=12.0,
+                Prop::Stars => 0.0..=4.0,
+                Prop::DayLength | Prop::WeatherMinutes => 0.0..=1440.0,
+                Prop::Gravity => -1000.0..=1000.0,
                 Prop::Density => 0.0..=20.0,
                 _ => -1e6..=1e6,
             };

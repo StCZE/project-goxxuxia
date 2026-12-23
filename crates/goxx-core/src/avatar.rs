@@ -14,6 +14,9 @@ pub struct Avatar {
     /// Číslo vzoru trička (0 = bez vzoru).
     pub shirt: u8,
     pub shirt_color: [f32; 3],
+    /// Číslo vzoru kalhot (0 = bez vzoru).
+    pub pants: u8,
+    pub pants_color: [f32; 3],
     /// Identifikátory předmětů z katalogu (klobouky a doplňky).
     pub items: Vec<u16>,
 }
@@ -28,6 +31,8 @@ impl Default for Avatar {
             face: 0,
             shirt: 1,
             shirt_color: rgb(0xFFF3E0),
+            pants: 0,
+            pants_color: rgb(0xFFF3E0),
             items: vec![],
         }
     }
@@ -36,7 +41,7 @@ impl Default for Avatar {
 impl Avatar {
     /// Ořízne hodnoty přijaté po síti na bezpečný rozsah.
     pub fn sanitized(mut self) -> Self {
-        for c in [&mut self.head, &mut self.torso, &mut self.arms, &mut self.legs, &mut self.shirt_color] {
+        for c in [&mut self.head, &mut self.torso, &mut self.arms, &mut self.legs, &mut self.shirt_color, &mut self.pants_color] {
             for v in c.iter_mut() {
                 *v = if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.5 };
             }
@@ -61,6 +66,8 @@ pub struct Outfit {
     pub legs: Option<[f32; 3]>,
     pub shirt: Option<u8>,
     pub shirt_color: Option<[f32; 3]>,
+    pub pants: Option<u8>,
+    pub pants_color: Option<[f32; 3]>,
     pub items: Vec<u16>,
 }
 impl Outfit {

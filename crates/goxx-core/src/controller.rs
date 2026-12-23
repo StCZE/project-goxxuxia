@@ -16,6 +16,8 @@ const MIN_GROUND_NY: f32 = 0.6;
 /// O kolik je plovoucí postava ponořená a od jaké hloubky se dá plavat.
 const DRAFT: f32 = 3.9;
 const DEEP: f32 = 3.3;
+/// Při menší gravitaci (nahoru i dolů) se postava ve vzduchu vznáší a letí, kam míří.
+const WEIGHTLESS: f32 = 6.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum CharState {
@@ -298,8 +300,19 @@ impl Controller {
                 self.ground = None;
                 ev.jumped = true;
             }
+            if self.grounded && self.gravity < -WEIGHTLESS {
+                // Gravitace táhne vzhůru, na zemi se postava neudrží.
+                self.vel.y = 1.0;
+                self.grounded = false;
+                self.ground = None;
+            }
             if !self.grounded {
-                self.vel.y = (self.vel.y - self.gravity * dt).max(-260.0);
+                self.vel.y = (self.vel.y - self.gravity * dt).clamp(-260.0, 260.0);
+                if self.gravity.abs() < WEIGHTLESS && !self.thrown {
+                    // Ve stavu beztíže se letí jako ve vodě: mezerník nahoru, pohled dolů dolů.
+                    let up = if input.jump { 1.0 } else { input.dive.clamp(-1.0, 1.0) };
+                    self.vel.y += (up * self.walk_speed * 0.8 - self.vel.y) * (1.0 - (-1.6 * dt).exp());
+                }
             }
         }
 
@@ -413,6 +426,32 @@ mod tests {
         s.run(Vec3::X, false, 2.0);
         assert!((s.c.feet.x - 32.0).abs() < 2.0, "x={}", s.c.feet.x);
         assert_eq!(s.c.state, CharState::Run);
+    }
+
+    #[test]
+    fn flies_without_gravity_and_returns_with_it() {
+        let mut s = sim(&[FLOOR]);
+        s.run(Vec3::ZERO, false, 1.0);
+        s.c.gravity = 0.0;
+        s.run(Vec3::ZERO, false, 1.0);
+        assert!(s.c.grounded, "bez pokynu stojí na zemi");
+        s.run(Vec3::X, true, 2.0);
+        let top = s.c.feet.y;
+        assert!(top > 20.0 && s.c.feet.x > 20.0, "{:?}", s.c.feet);
+        s.run(Vec3::ZERO, false, 4.0);
+        let rest = s.c.feet.y;
+        s.run(Vec3::ZERO, false, 1.0);
+        assert!((s.c.feet.y - rest).abs() < 0.2, "bez pokynu zůstane viset");
+        for _ in 0..90 {
+            s.c.step(&s.dm, &s.ph, Input { dive: -1.0, ..Input::default() }, 1.0 / 60.0);
+        }
+        assert!(s.c.feet.y < rest - 8.0, "pohledem dolů se klesá");
+        s.c.gravity = 196.2;
+        s.run(Vec3::ZERO, false, 3.0);
+        assert!(s.c.grounded && s.c.feet.y.abs() < 0.01);
+        s.c.gravity = -40.0;
+        s.run(Vec3::ZERO, false, 1.0);
+        assert!(s.c.feet.y > 10.0, "záporná gravitace zvedne i stojící postavu");
     }
 
     #[test]

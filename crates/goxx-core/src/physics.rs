@@ -4,6 +4,7 @@ use crate::dm::{Change, Class, Dm, Id, Inst, Prop, Value};
 use crate::math::CF;
 use crate::terrain::{self, Key, Terrain};
 use crate::water::{self, Sea};
+use crate::weather::{self, Weather};
 use glam::Vec3;
 use rapier3d::parry;
 use rapier3d::parry::query::ShapeCastOptions;
@@ -59,6 +60,13 @@ pub struct Physics {
     pub sea: Option<Sea>,
     /// Díly z vody, do kterých se dá ponořit.
     waters: HashSet<Id>,
+    /// Díly, ve kterých platí jiná gravitace.
+    zones: HashSet<Id>,
+    /// Tělesa, na která teď působí síla zóny.
+    pulled: Vec<RigidBodyHandle>,
+    /// Kolikrát jsou vlny vyšší kvůli počasí, a kam se výška právě blíží.
+    pub rough: f32,
+    rough_to: f32,
     /// Tělesa, která jsou právě ve vodě.
     wet: HashSet<Id>,
     /// Čas serveru pro vlny.
@@ -102,6 +110,10 @@ impl Physics {
             terrain: 0,
             sea: None,
             waters: HashSet::new(),
+            zones: HashSet::new(),
+            pulled: vec![],
+            rough: 1.0,
+            rough_to: 1.0,
             wet: HashSet::new(),
             time: 0.0,
             last_g: 0.0,
@@ -147,8 +159,15 @@ impl Physics {
         if changes.iter().any(|c| matches!(c, Change::Terrain) || *c == Change::Parent(ws)) {
             self.sync_land(dm);
         }
+        let sky = dm.service(Class::Lighting);
+        if changes.iter().any(|c| matches!(c, Change::Parent(i) | Change::Prop(i, Prop::Weather | Prop::WeatherPower) if *i == sky || *i == ws)) {
+            self.rough_to = Weather::of(dm).roughness();
+            if changes.contains(&Change::Parent(ws)) {
+                self.rough = self.rough_to;
+            }
+        }
         if changes.iter().any(|c| matches!(c, Change::Parent(i) | Change::Prop(i, _) if *i == self.terrain || *i == ws)) {
-            self.sea = Sea::of(dm);
+            self.sea = Sea::of(dm, self.rough);
         }
         let mut dirty: HashSet<Id> = HashSet::new();
         let mut placed: Vec<Id> = vec![];
@@ -166,15 +185,27 @@ impl Physics {
                     for d in dm.subtree(id) {
                         mark(self, d, &mut dirty);
                         self.check_water(dm, d);
+                        if dm.class(d) == Some(Class::GravityZone) {
+                            if dm.is_descendant(d, ws) { self.zones.insert(d) } else { self.zones.remove(&d) };
+                            self.last_g = f32::NAN;
+                        }
                     }
                 }
                 Change::Removed(id) => {
                     self.waters.remove(&id);
+                    if self.zones.remove(&id) {
+                        self.last_g = f32::NAN;
+                    }
                     if let Some(k) = self.part_asm.get(&id) {
                         dirty.insert(*k);
                     }
                 }
-                Change::Prop(id, p) => match p {
+                Change::Prop(id, p) => {
+                    if self.zones.contains(&id) {
+                        // Bez probuzení by ležící věci změnu zóny nepoznaly.
+                        self.last_g = f32::NAN;
+                    }
+                    match p {
                     Prop::Size | Prop::Shape | Prop::Anchored | Prop::Friction | Prop::Elasticity | Prop::Loose => mark(self, id, &mut dirty),
                     Prop::CanCollide | Prop::Material | Prop::Density => {
                         self.check_water(dm, id);
@@ -188,7 +219,8 @@ impl Physics {
                     Prop::CFrame => placed.push(id),
                     Prop::Velocity => self.apply_velocity(dm, id),
                     _ => {}
-                },
+                    }
+                }
                 Change::Name(_) | Change::Terrain => {}
             }
         }
@@ -281,6 +313,54 @@ impl Physics {
         }
         best
     }
+    /// Gravitace v místě: nejmenší zóna, ve které bod leží, jinak gravitace světa.
+    pub fn gravity_at(&self, dm: &Dm, p: Vec3) -> f32 {
+        let mut best = (f32::INFINITY, dm.get(dm.workspace()).map_or(196.2, |w| w.num(Prop::Gravity)));
+        for i in self.zones.iter().filter_map(|z| dm.get(*z)) {
+            let (l, h) = (i.cf().inverse().point(p).abs(), i.size() * 0.5);
+            let inside = match i.enumv(Prop::Shape) {
+                1 => l.length() <= h.min_element(),
+                2 => l.y <= h.y && l.x.hypot(l.z) <= h.x.min(h.z),
+                _ => l.cmple(h).all(),
+            };
+            let vol = h.x * h.y * h.z;
+            if inside && vol < best.0 {
+                best = (vol, i.num(Prop::Gravity));
+            }
+        }
+        best.1.clamp(-1000.0, 1000.0)
+    }
+
+    /// Výška vln se po změně počasí mění pomalu. Klient to volá každý snímek, server v kroku fyziky.
+    pub fn ease_sea(&mut self, dm: &Dm, dt: f32) {
+        if self.rough != self.rough_to {
+            self.rough = weather::ease(self.rough, self.rough_to, dt);
+            self.sea = Sea::of(dm, self.rough);
+        }
+    }
+
+    /// Tahá tělesa v zónách jinou silou než zbytek světa.
+    fn pull_in_zones(&mut self, dm: &Dm, world: f32) {
+        for h in self.pulled.drain(..) {
+            if let Some(b) = self.w.bodies.get_mut(h) {
+                b.reset_forces(false);
+            }
+        }
+        if self.zones.is_empty() {
+            return;
+        }
+        // Síla, ne impulz: ta se uvnitř kroku sčítá stejně jako gravitace, takže se obě přesně vyruší.
+        for h in self.asms.values().filter(|a| a.dynamic).filter_map(|a| a.body) {
+            let Some(b) = self.w.bodies.get(h).filter(|b| !b.is_sleeping()) else { continue };
+            let g = self.gravity_at(dm, b.center_of_mass());
+            if g != world {
+                self.pulled.push(h);
+                let up = (world - g) * b.mass();
+                self.w.bodies[h].add_force(Vec3::Y * up, false);
+            }
+        }
+    }
+
     pub fn has_water(&self) -> bool {
         self.sea.is_some() || !self.waters.is_empty()
     }
@@ -289,20 +369,20 @@ impl Physics {
     }
 
     /// Vztlak a odpor vody. Každý díl se zkouší v osmi bodech, takže se plovoucí věci samy srovnají.
-    fn float(&mut self, dm: &Dm, gravity: f32, dt: f32) {
+    fn float(&mut self, dm: &Dm, dt: f32) {
         self.splashes.clear();
         if !self.has_water() {
             self.wet.clear();
             return;
         }
-        let mut push: Vec<(Id, RigidBodyHandle, Vec<(Vec3, f32)>, f32)> = vec![];
+        let mut push: Vec<(Id, RigidBodyHandle, Vec<(Vec3, f32)>, f32, f32)> = vec![];
         for (k, asm) in &self.asms {
             let Some(h) = asm.body.filter(|_| asm.dynamic) else { continue };
             let Some(b) = self.w.bodies.get(h) else { continue };
             // V klidné vodě smí těleso usnout, na vlnách ne.
             if b.is_sleeping() && !(self.wet.contains(k) && self.sea.is_some_and(|s| s.size > 0.05)) {
                 if self.wet.contains(k) {
-                    push.push((*k, h, vec![], 1.0));
+                    push.push((*k, h, vec![], 1.0, 0.0));
                 }
                 continue;
             }
@@ -329,11 +409,11 @@ impl Physics {
                 }
             }
             if under > 0.0 {
-                push.push((*k, h, up, under / total.max(1e-4)));
+                push.push((*k, h, up, under / total.max(1e-4), self.gravity_at(dm, base.p)));
             }
         }
         let mut wet = HashSet::new();
-        for (k, h, up, part) in push {
+        for (k, h, up, part, gravity) in push {
             wet.insert(k);
             if up.is_empty() {
                 continue;
@@ -526,13 +606,15 @@ impl Physics {
         self.run_conveyors(dm);
         let g = dm.get(dm.workspace()).map(|w| w.num(Prop::Gravity)).unwrap_or(196.2);
         self.w.gravity = Vec3::new(0.0, -g, 0.0);
+        // NAN = změnila se některá zóna. Bez probuzení by ležící díly změnu gravitace nepoznaly.
         if self.last_g != g {
-            // Bez probuzení by ležící díly změnu gravitace nepoznaly.
             self.last_g = g;
             self.wake_all();
         }
         self.w.integration_parameters.dt = dt;
-        self.float(dm, g, dt);
+        self.ease_sea(dm, dt);
+        self.float(dm, dt);
+        self.pull_in_zones(dm, g);
         let ev = Collector::default();
         self.w.step_with_events(&(), &ev);
         self.dirty_queries = false;
@@ -938,6 +1020,40 @@ mod tests {
             (lo, hi) = (lo.min(y(&dm, outside)), hi.max(y(&dm, outside)));
         }
         assert!(hi - lo > 1.5 && lo > 24.0 && hi < 36.0, "{lo} až {hi}");
+    }
+
+    #[test]
+    fn zones_have_their_own_gravity() {
+        let (mut dm, mut ph) = (Dm::new(), Physics::new(false));
+        part(&mut dm, Vec3::ZERO, Vec3::new(200.0, 2.0, 50.0), true);
+        let ws = dm.workspace();
+        let zone = |dm: &mut Dm, x: f32, size: f32, g: f64| {
+            let z = dm.create_in(Class::GravityZone, "Z", ws);
+            dm.put(z, Prop::CFrame, Value::CF(CF::xyz(x, 1.0 + size * 0.5, 0.0)));
+            dm.put(z, Prop::Size, Value::V3(Vec3::splat(size)));
+            dm.put(z, Prop::Gravity, Value::Num(g));
+            z
+        };
+        let still = zone(&mut dm, 40.0, 30.0, 0.0);
+        zone(&mut dm, -40.0, 30.0, -60.0);
+        let out = part(&mut dm, Vec3::new(0.0, 12.0, 0.0), Vec3::splat(2.0), false);
+        let float = part(&mut dm, Vec3::new(40.0, 12.0, 0.0), Vec3::splat(2.0), false);
+        let up = part(&mut dm, Vec3::new(-40.0, 2.0, 0.0), Vec3::splat(2.0), false);
+        run(&mut dm, &mut ph, 60);
+        let y = |dm: &Dm, i| dm.get(i).unwrap().cf().p.y;
+        assert!((y(&dm, out) - 2.0).abs() < 0.2, "mimo zónu platí běžná gravitace: {}", y(&dm, out));
+        assert!((y(&dm, float) - 12.0).abs() < 0.2, "v nulové gravitaci se vznáší: {}", y(&dm, float));
+        assert!(y(&dm, up) > 20.0, "záporná gravitace zvedá: {}", y(&dm, up));
+        // Menší zóna uvnitř větší má přednost.
+        zone(&mut dm, 40.0, 10.0, 100.0);
+        run(&mut dm, &mut ph, 1);
+        assert_eq!(ph.gravity_at(&dm, Vec3::new(40.0, 5.0, 0.0)), 100.0);
+        assert_eq!(ph.gravity_at(&dm, Vec3::new(40.0, 20.0, 0.0)), 0.0);
+        assert!((ph.gravity_at(&dm, Vec3::ZERO) - 196.2).abs() < 0.01);
+        // Zrušená zóna věc pustí na zem.
+        dm.destroy(still);
+        run(&mut dm, &mut ph, 90);
+        assert!((y(&dm, float) - 2.0).abs() < 0.2, "po zrušení zóny spadne: {}", y(&dm, float));
     }
 
     #[test]

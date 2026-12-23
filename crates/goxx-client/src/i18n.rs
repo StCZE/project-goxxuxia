@@ -373,7 +373,7 @@ mod tests {
         crate::site::TEMPLATES.iter().for_each(|x| [x.0, x.1].into_iter().for_each(&mut add));
         crate::store::WARE_TABS.iter().for_each(|x| add(x));
         crate::figure::ITEMS.iter().for_each(|x| add(x.name));
-        crate::figure::FACES.iter().chain(crate::figure::SHIRTS).for_each(|x| add(x.0));
+        crate::figure::FACES.iter().chain(crate::figure::SHIRTS).chain(crate::figure::PANTS).for_each(|x| add(x.0));
         goxx_core::net::REASONS.iter().for_each(|x| add(x));
         goxx_core::emote::EMOTES.iter().for_each(|x| add(x.name));
         add(crate::gfx::LIST[0].1);
@@ -381,6 +381,12 @@ mod tests {
         crate::studio::KITS.iter().for_each(|x| add(x.0));
         crate::studio::ribbon::SURFACES.iter().chain(&crate::studio::ribbon::TABS).chain(&crate::studio::ribbon::KINDS).for_each(|x| add(x));
         crate::studio::WORLDS.iter().for_each(|x| add(x.0));
+        crate::studio::prop_helps().into_iter().for_each(&mut add);
+        crate::studio::world_tab::WEATHER.iter().chain(&crate::studio::world_tab::RIGHTS).for_each(|x| add(x));
+        crate::studio::world_tab::LOOKS.iter().for_each(|x| add(x.name));
+        crate::site::SORTS.iter().chain(&crate::game::DROPS).for_each(|x| add(x));
+        goxx_update::Error::ALL.iter().for_each(|x| add(x.text()));
+        crate::update::TITLES.iter().for_each(|x| add(x));
         for b in goxx_core::places::builtin() {
             let dm = b.dm();
             [&dm.meta.title, &dm.meta.genre, &dm.meta.description].into_iter().for_each(|x| add(x));
@@ -393,7 +399,7 @@ mod tests {
             }
         }
         let _g = test_lock("en");
-        let missing: Vec<&String> = keys.iter().filter(|k| k.chars().any(char::is_alphabetic) && *k != "Goxx" && !en.contains_key(*k) && game_raw(k, 0) == **k).collect();
+        let missing: Vec<&String> = keys.iter().filter(|k| k.chars().any(char::is_alphabetic) && *k != "Goxx" && !k.starts_with("CC BY") && !en.contains_key(*k) && game_raw(k, 0) == **k).collect();
         assert!(missing.is_empty(), "{missing:?}");
     }
 
@@ -473,7 +479,9 @@ mod tests {
         let files = [src.clone(), src.join("game"), src.join("studio")].into_iter().flat_map(|d| std::fs::read_dir(d).unwrap().flatten());
         for f in files.filter(|f| f.path().is_file() && f.file_name() != "i18n.rs") {
             let s = std::fs::read_to_string(f.path()).unwrap();
-            let s = s.split("#[cfg(test)]").next().unwrap();
+            // Testovací část začíná modulem; samotné `#[cfg(test)]` bývá i nahoře u jednotlivých položek.
+            let s = s.replace("\r\n", "\n");
+            let s = s.split("#[cfg(test)]\nmod ").next().unwrap();
             for start in ["t(\"", "tr!(\"", "raw(\""] {
                 for (i, _) in s.match_indices(start) {
                     let before = s[..i].chars().last().unwrap_or(' ');

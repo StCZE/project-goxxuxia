@@ -3,7 +3,8 @@
 use crate::figure::{Anim, Pose, dressed};
 use crate::land::{LandChunk, Pool, SeaView};
 use crate::mesh::Mesh;
-use crate::render::{Env, Frame, Inst, Particle, PointLight, TextVertex, lin};
+use crate::sky::Sky;
+use crate::render::{Frame, Inst, Particle, PointLight, TextVertex, lin};
 use eframe::egui;
 use goxx_core::avatar::Avatar;
 use goxx_core::client::GameClient;
@@ -12,6 +13,7 @@ use goxx_core::math::Rng;
 use goxx_core::{CF, Change, Class, Dm, Id, Prop, Vec3, vec3};
 use goxx_core::terrain::{Key, Terrain, parallel};
 use goxx_core::water::{Sea, phase};
+use goxx_core::weather::Weather;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -58,6 +60,9 @@ pub struct Scene {
     pools: HashSet<Id>,
     /// Čas vln; ve hře ho nastavuje server, jinak běží sám.
     pub time: f32,
+    /// Kolikrát jsou vlny vyšší kvůli počasí; ve hře podle fyziky.
+    pub rough: Option<f32>,
+    pub sky: Sky,
 }
 
 /// Je díl vodní hladina (bazén, jezero, moře), a ne třeba vodopád?
@@ -114,21 +119,6 @@ fn push_truss(f: &mut Frame, d: &Inst) {
     }
 }
 
-pub fn env_of(dm: &Dm) -> Env {
-    let Some(l) = dm.get(dm.service(Class::Lighting)) else { return Env::default() };
-    Env {
-        clock: l.num(Prop::ClockTime),
-        brightness: l.num(Prop::Brightness).clamp(0.0, 4.0),
-        ambient: l.color(Prop::Ambient),
-        fog: l.color(Prop::FogColor),
-        fog_end: l.num(Prop::FogEnd),
-        sky_top: l.color(Prop::SkyTop),
-        sky_hor: l.color(Prop::SkyHorizon),
-        clouds: l.num(Prop::Clouds).clamp(0.0, 1.0),
-        background: None,
-    }
-}
-
 /// Díly nástroje v prostoru úchopu.
 pub fn tool_parts(dm: &Dm, tool: Id) -> Vec<(Mesh, CF, Inst)> {
     dm.descendants(tool)
@@ -161,6 +151,8 @@ impl Default for Scene {
             land_of: Terrain::default(),
             pools: HashSet::new(),
             time: 0.0,
+            rough: None,
+            sky: Sky::default(),
         }
     }
 }
@@ -183,7 +175,7 @@ impl Scene {
     /// Nový svět, ale terén se nepočítá znovu, pokud se nezměnil (krok zpět ve Studiu).
     pub fn reload(&mut self, dm: &Dm) {
         let old = std::mem::take(self);
-        (self.land, self.land_of, self.time) = (old.land, old.land_of, old.time);
+        (self.land, self.land_of, self.time, self.sky) = (old.land, old.land_of, old.time, old.sky);
         self.sync(dm, &[Change::Parent(dm.workspace())], &[]);
     }
 
@@ -206,7 +198,7 @@ impl Scene {
         let Some(t) = dm.get(dm.service(Class::Terrain)) else { return };
         f.grass = t.bool(Prop::GrassBlades);
         let tint = |c: [f32; 3], clear: f32| [c[0], c[1], c[2], 0.008 + 0.07 * (1.0 - clear).powi(2)];
-        if let Some(s) = Sea::of(dm) {
+        if let Some(s) = Sea::of(dm, self.rough.unwrap_or_else(|| Weather::of(dm).roughness())) {
             let (c, clear) = (lin(t.color(Prop::WaterColor)), t.num(Prop::WaterTransparency).clamp(0.0, 1.0));
             f.sea = Some(SeaView { level: s.level, waves: s.size, phase: phase(self.time, s.speed), color: [c[0], c[1], c[2], clear] });
             if eye.y < s.height(eye.x, eye.z, self.time) {
@@ -383,6 +375,7 @@ impl Scene {
 
     pub fn draw_world(&mut self, dm: &Dm, eye: Vec3, dt: f32, f: &mut Frame) {
         self.time += dt;
+        self.sky.update(dm, eye, self.time, dt, f);
         self.draw_land(dm, eye, f);
         for d in self.parts.values() {
             if d.truss {
@@ -501,8 +494,13 @@ impl Scene {
     }
 
     fn run_puffs(&mut self, dt: f32, f: &mut Frame) {
+        // Kouř odnáší vítr.
+        let wind = self.sky.mood().wind * 0.35;
         self.puffs.retain_mut(|p| {
             p.age += dt;
+            if !p.add && p.gravity <= 0.0 {
+                p.pos += wind * (p.age / p.life).min(1.0) * dt;
+            }
             p.vel *= (-p.drag * dt).exp();
             p.vel.y -= p.gravity * dt;
             p.pos += p.vel * dt;

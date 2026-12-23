@@ -107,13 +107,15 @@ fn ripple(p: vec2f, dx: vec2f, dy: vec2f, k: f32, move_by: vec2f) -> vec2f {
         + ripple(w.xz, dx, dy, 1.0 / 7.3, vec2f(0.041, -0.033)) * 0.20
         + ripple(w.zx, dy.yx, dx.yx, 1.0 / 2.6, vec2f(0.09, 0.07)) * 0.22 * smoothstep(90.0, 10.0, dist);
     bend *= select(0.45, clamp(0.35 + g.sea.y * 0.65, 0.35, 1.4), i.kind.x > 0.5);
+    if (g.drops[0].w > 0.0 && dist < 60.0) { bend += rings(w.xz) * 0.5 * smoothstep(60.0, 15.0, dist) * open_sky(w + vec3f(0.0, 0.3, 0.0)); }
     let slope = select(vec2f(0.0), waves(w.xz).yz * (1.0 - smoothstep(120.0, 420.0, dist)), i.kind.x > 0.5);
     var n = normalize(vec3f(-slope.x + bend.x * 0.55, 1.0, -slope.y + bend.y * 0.55));
 
     let sun = g.sun_color.rgb * g.sun_dir.w;
     let bright = g.ambient.rgb * 0.55 + sun * 0.42 * max(g.sun_dir.y, 0.15);
 
-    if (v.y < 0.0) {
+    // Hřeben vlny může být výš než kamera, i když je kamera nad hladinou.
+    if (v.y < 0.0 && g.under.w > 0.0) {
         // Pohled zespodu: kolmo je vidět obloha, šikmo jen odraz hlubiny.
         let r = refract(-v, -n, 1.33);
         let open = select(0.0, smoothstep(0.0, 0.35, r.y), dot(r, r) > 0.0);
@@ -148,7 +150,7 @@ fn ripple(p: vec2f, dx: vec2f, dy: vec2f, k: f32, move_by: vec2f) -> vec2f {
     c = mix(c, refl, fres);
     let sh = shadow_at(w, vec3f(0.0, 1.0, 0.0), dist);
     let glint = pow(max(dot(n, normalize(g.sun_dir.xyz + v)), 0.0), mix(1400.0, 420.0, smoothstep(10.0, 220.0, dist)));
-    c += sun * min(glint * 4.0, 2.2) * sh * smoothstep(0.0, 1.0, deepness + 0.2);
+    c += sun * min(glint * 4.0, 2.2) * sh * (1.0 - g.weather.x) * smoothstep(0.0, 1.0, deepness + 0.2);
 
     // Pěna u břehu, kolem kůlů a na hřebenech větších vln.
     let t = g.sea.z;

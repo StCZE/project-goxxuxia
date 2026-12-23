@@ -520,6 +520,19 @@ impl Session {
                 label(ui, q, half * 0.4 + 22.0, q.width() - half * 0.4 - 32.0, what);
             }
         }
+        // Autor obrázku oblohy musí být ve hře vidět, licence CC BY to vyžaduje.
+        let dm = &self.client.dm;
+        if let Some(l) = dm.get(dm.service(Class::Lighting)).filter(|l| !l.text(Prop::SkyImage).is_empty()) {
+            let who: String = l.text(Prop::SkyAuthor).chars().take(60).collect();
+            let who = if who.trim().is_empty() { "?".to_string() } else { who };
+            let right = l.enumv(Prop::SkyLicense) as usize;
+            let text = match goxx_core::weather::LICENSES.get(right) {
+                Some(n) if right > 0 => tr!("Obrázek oblohy: {} · {}", who, n),
+                _ => tr!("Obrázek oblohy: {}", who),
+            };
+            ui.add_space(4.0);
+            ui.label(RichText::new(text).font(font(14.0)).color(SOFT));
+        }
     }
 
     fn record_tab(&mut self, ui: &mut Ui, store: &mut Store) {

@@ -188,6 +188,7 @@ while true do
 	local vlna = 0
 	while true do
 		vlna = vlna + 1
+		game:GetService("Lighting").Weather = vlna >= 5 and "Storm" or vlna >= 3 and "Rain" or "Clear"
 		for i = 5, 1, -1 do
 			napis.Text = "Vlna " .. vlna .. " začíná za " .. i
 			wait(1)

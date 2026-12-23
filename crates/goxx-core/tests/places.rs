@@ -698,3 +698,54 @@ fn standing_up_stays_next_to_the_chair() {
         assert!(feet.distance(at) < 5.0 && feet.x > -29.5, "{chair}: hráč vstal na {feet}");
     }
 }
+
+/// Hodiny a počasí běží na serveru, takže všichni hráči vidí totéž, i ten, kdo přijde později.
+#[test]
+fn everyone_sees_the_same_sky() {
+    let mut place = places::builtin().iter().find(|p| p.id == "namesti").unwrap().dm();
+    let l = place.service(Class::Lighting);
+    place.put(l, Prop::ClockTime, Value::Num(17.0));
+    place.put(l, Prop::DayLength, Value::Num(0.5));
+    place.put(l, Prop::WeatherMinutes, Value::Num(0.05));
+    // Z jasna může vyjít znovu jasno, po bouřce ale vždycky přijde něco jiného.
+    place.put(l, Prop::Weather, Value::Enum(goxx_core::weather::STORM));
+    let h = server::start(ServerConfig { place, place_id: "namesti".into(), port: 0, lan: false, max_players: 4, save_dir: None, host_name: "t".into() }).unwrap();
+    let sky = |c: &GameClient| {
+        let l = c.dm.get(c.dm.service(Class::Lighting)).unwrap();
+        (l.num(Prop::ClockTime) as f64, l.enumv(Prop::Weather))
+    };
+    let lit = |c: &GameClient| c.dm.iter().filter(|i| i.name == "Světlo" && c.dm.children(i.id).iter().any(|k| c.dm.get(*k).is_some_and(|k| k.class == Class::PointLight && k.num(Prop::Brightness) > 1.0))).count();
+    let mut a = join(&h, "Ranní");
+    spawned(&mut a);
+    let mut kinds = std::collections::HashSet::new();
+    let night = play(&mut a, 12.0, |c| {
+        kinds.insert(sky(c).1);
+        (lit(c) < 8 || kinds.len() < 2).then(Input::default)
+    });
+    assert!(night, "lampy svítí jen {} z 8, počasí {kinds:?}, hodina {}", lit(&a), sky(&a).0);
+    let mut b = join(&h, "Pozdní");
+    let (mut same, mut all, mut last) = (0, 0, sky(&a).0);
+    let (mut now, start) = (Instant::now(), Instant::now());
+    while now - start < Duration::from_secs(7) {
+        std::thread::sleep(Duration::from_millis(10));
+        let dt = now.elapsed().as_secs_f32();
+        now = Instant::now();
+        for c in [&mut a, &mut b] {
+            c.update(dt, Input::default());
+        }
+        let (x, w) = sky(&a);
+        let step = (x - last).rem_euclid(24.0);
+        assert!(step < 0.6 + 1.6 * dt as f64 || step > 23.9, "hodiny skočily z {last} na {x}");
+        last = x;
+        // Nový hráč nejdřív dostane svět a srovná si hodiny, potom už musí vidět totéž.
+        if now - start < Duration::from_secs(4) {
+            continue;
+        }
+        let (y, v) = sky(&b);
+        let off = (x - y).rem_euclid(24.0);
+        all += 1;
+        same += (off.min(24.0 - off) < 0.35 && w == v) as u32;
+    }
+    assert!(all > 20 && same * 10 >= all * 9, "obloha se shoduje jen {same}krát z {all}: {:?} a {:?}", sky(&a), sky(&b));
+    no_errors(&h);
+}

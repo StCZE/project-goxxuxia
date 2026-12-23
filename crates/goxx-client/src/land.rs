@@ -157,7 +157,7 @@ const POOL_LAYOUT: wgpu::VertexBufferLayout = wgpu::VertexBufferLayout {
 
 pub struct LandPipes {
     land: wgpu::RenderPipeline,
-    shadow: [wgpu::RenderPipeline; 2],
+    shadow: [wgpu::RenderPipeline; 3],
     /// Jen hloubka z pohledu kamery (pro hladinu v OpenGL).
     flat: wgpu::RenderPipeline,
     grass: wgpu::RenderPipeline,
@@ -217,10 +217,11 @@ impl LandPipes {
             water("bazen", "vs_pool", &[Some(POOL_LAYOUT)]),
             dark("vs_land_shadow0"),
             dark("vs_land_shadow1"),
+            dark("vs_land_shadow2"),
             Pipe { depth: Some((true, less, none)), ..dark("vs_land") },
         ];
         let paint = || bake(d, q);
-        let ((color, detail), [land, grass, sea, pool, s0, s1, flat]) = std::thread::scope(|t| {
+        let ((color, detail), [land, grass, sea, pool, s0, s1, s2, flat]) = std::thread::scope(|t| {
             let tex = at_once.then(|| t.spawn(paint));
             let pipes = pipelines(d, at_once, list);
             (tex.map_or_else(paint, |x| x.join().unwrap()), pipes)
@@ -234,7 +235,7 @@ impl LandPipes {
                 wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(&tiled) },
             ],
         });
-        LandPipes { land, grass, sea, pool, shadow: [s0, s1], flat, bg, water_layout, detail, tiled, by_hand }
+        LandPipes { land, grass, sea, pool, shadow: [s0, s1, s2], flat, bg, water_layout, detail, tiled, by_hand }
     }
 
     /// Vazba hladiny na hloubku a barvu scény pod ní.
@@ -254,7 +255,7 @@ impl LandPipes {
 
     pub fn draw_shadow(&self, d: &wgpu::Device, p: &mut wgpu::RenderPass, cascade: usize, land: &[std::sync::Arc<LandChunk>], eye: Vec3) {
         p.set_pipeline(&self.shadow[cascade]);
-        for c in land.iter().filter(|c| c.dist(eye) < [130.0, 330.0][cascade]) {
+        for c in land.iter().filter(|c| c.dist(eye) < [130.0, 330.0, 190.0][cascade]) {
             let g = c.gpu(d);
             p.set_vertex_buffer(0, g.verts.slice(..));
             p.set_index_buffer(g.idx.slice(..), wgpu::IndexFormat::Uint32);

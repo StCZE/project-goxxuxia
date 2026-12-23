@@ -22,6 +22,7 @@ struct LOut {
 }
 @vertex fn vs_land_shadow0(i: LIn) -> @builtin(position) vec4f { return g.light_vp[0] * vec4f(i.pos, 1.0); }
 @vertex fn vs_land_shadow1(i: LIn) -> @builtin(position) vec4f { return g.light_vp[1] * vec4f(i.pos, 1.0); }
+@vertex fn vs_land_shadow2(i: LIn) -> @builtin(position) vec4f { return g.light_vp[2] * vec4f(i.pos, 1.0); }
 
 struct Tex { color: vec4f, bend: vec3f, rough: f32, ao: f32 };
 // Textura promítnutá ze tří stran, takže se na útesech netahá.
@@ -101,7 +102,10 @@ fn patchy(w: vec3f) -> f32 { return 0.74 + 0.52 * noise(w * 0.021 + 3.0) + 0.16 
         col *= mix(1.0, 0.52, damp);
         rough = mix(rough, 0.30, damp);
     }
-    return vec4f(fogged(lit(w, n, n0, col, rough, ao) + glow * inv, w), 1.0);
+    // Na horké lávě se sníh neudrží.
+    var k = Skin(col, n, rough);
+    if (m[7] < 0.3) { k = weathered(w, n, base, col, rough); }
+    return vec4f(fogged(lit(w, k.n, n0, k.albedo, k.rough, ao) + glow * inv, w), 1.0);
 }
 
 // ── Tráva ──
@@ -133,7 +137,10 @@ const GRASS_FAR: f32 = 112.0;
     let dir = vec3f(cos(yaw), 0.0, sin(yaw));
     let tall = (0.55 + 0.9 * r.y) * (0.65 + 0.7 * i.rnd.z) * size;
     let gust = sin(g.cam.w * 1.7 + i.at.x * 0.11 + i.at.z * 0.07) * 0.5 + sin(g.cam.w * 3.9 + i.at.x * 0.31 - i.at.z * 0.23 + r.z * 4.0) * 0.22;
-    let lean = (vec3f(-dir.z, 0.0, dir.x) * (0.25 + 0.55 * r.w) + vec3f(0.8, 0.0, 0.5) * gust * 0.42) * h * h * tall;
+    // Vítr stébla ohne po směru a víc jimi cuchá.
+    let blow = length(g.wind.xy);
+    let along = mix(vec3f(0.8, 0.0, 0.5), vec3f(g.wind.x, 0.0, g.wind.y) / max(blow, 1e-3), clamp(blow / 6.0, 0.0, 1.0));
+    let lean = (vec3f(-dir.z, 0.0, dir.x) * (0.25 + 0.55 * r.w) + along * (gust * (0.42 + min(blow, 45.0) * 0.012) + min(blow, 45.0) * 0.022)) * h * h * tall;
     var p = i.at + vec3f(r.z - 0.5, 0.0, r.w - 0.5) * 1.5;
     p -= vec3f(0.0, dot(vec3f(r.z - 0.5, 0.0, r.w - 0.5) * 1.5, i.normal.xyz) / max(i.normal.y, 0.4) + 0.08, 0.0);
     p += vec3f(0.0, h * tall, 0.0) + lean + dir * side * mix(0.085, 0.055, h) * (1.0 + dist * 0.018);
@@ -148,6 +155,7 @@ const GRASS_FAR: f32 = 112.0;
 @fragment fn fs_grass(i: GOut) -> @location(0) vec4f {
     let root = vec3f(0.038, 0.090, 0.015);
     let tip = mix(vec3f(0.190, 0.375, 0.050), vec3f(0.315, 0.395, 0.085), i.tone.y * i.tone.y);
-    let c = mix(root, tip, i.tone.x * 0.85 + 0.15) * patchy(i.world);
+    var c = mix(root, tip, i.tone.x * 0.85 + 0.15) * patchy(i.world);
+    if (g.weather.z > 0.01) { c = mix(c, vec3f(0.95, 0.93, 0.90), smoothstep(0.15, 0.95, g.weather.z * 1.2 - 0.35 * noise(i.world * 0.75)) * (0.35 + 0.65 * i.tone.x) * open_sky(i.world + vec3f(0.0, 0.3, 0.0))); }
     return vec4f(fogged(lit(i.world, normalize(i.normal), normalize(i.normal), c, 0.78, 0.55 + 0.45 * i.tone.x), i.world), 1.0);
 }

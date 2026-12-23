@@ -11,7 +11,7 @@ use std::net::{SocketAddr, TcpStream, UdpSocket};
 use std::sync::mpsc::{Receiver, Sender, SyncSender, sync_channel};
 use std::time::{Duration, Instant};
 
-pub const PROTOCOL: u32 = 5;
+pub const PROTOCOL: u32 = 6;
 pub const DEFAULT_PORT: u16 = 53640;
 const DISCOVERY_PORTS: std::ops::Range<u16> = 53650..53658;
 const QUERY: &[u8] = b"GOXX-HLEDAM-1";

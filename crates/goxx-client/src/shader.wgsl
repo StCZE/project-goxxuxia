@@ -57,6 +57,10 @@ fn local_pos(i: VIn) -> vec3f {
     return g.light_vp[1] * vec4f(i.at.xyz + qrot(i.quat, local_pos(i)), 1.0);
 }
 
+@vertex fn vs_shadow2(i: VIn) -> @builtin(position) vec4f {
+    return g.light_vp[2] * vec4f(i.at.xyz + qrot(i.quat, local_pos(i)), 1.0);
+}
+
 struct SkyOut { @builtin(position) clip: vec4f, @location(0) ndc: vec2f };
 @vertex fn vs_sky(@builtin(vertex_index) i: u32) -> SkyOut {
     var o: SkyOut;
@@ -73,7 +77,9 @@ struct SkyOut { @builtin(position) clip: vec4f, @location(0) ndc: vec2f };
     let d = normalize(a.xyz / a.w - g.cam.xyz);
     if (g.under.w > 0.0) { return vec4f(deep(d), 1.0); }
     var c = sky(d, true);
-    c = mix(c, dusk(g.fog.rgb, d), smoothstep(0.02, -0.12, d.y));
+    // Vlastní obrázek je vidět i pod obzorem, třeba ve vesmíru.
+    let hide = select(1.0, max(g.weather.x * 0.9, g.pano.y), g.pano.x > 0.0);
+    c = mix(c, dusk(g.fog.rgb, d), smoothstep(0.02, -0.12, d.y) * hide);
     return vec4f(c, 1.0);
 }
 
@@ -92,6 +98,11 @@ fn seg(p: vec2f, a: vec2f, b: vec2f) -> f32 {
     return length(p - a - (b - a) * h);
 }
 fn ell(p: vec2f, r: vec2f) -> f32 { return (length(p / r) - 1.0) * min(r.x, r.y); }
+
+fn heart(p: vec2f, s: f32) -> f32 {
+    let q = p / s;
+    return (length(vec2f(q.x * 0.95, q.y * 1.05 - sqrt(abs(q.x)) * 0.62 + 0.12)) - 0.92) * s * 0.6;
+}
 
 fn face(kind: i32, p0: vec2f, skin: vec3f) -> vec3f {
     // p: x vpravo, y nahoru, zhruba -0.6..0.6
@@ -137,12 +148,57 @@ fn face(kind: i32, p0: vec2f, skin: vec3f) -> vec3f {
         d = abs(d) - 0.014;
         let mm = max(abs(p.x) - 0.24, abs(p.y + 0.22) - 0.05);
         d = min(d, max(mm, 0.018 - abs(fract(p.x * 8.0) - 0.5) * 0.12));
-    } else { // hvězdné oči
+    } else if (kind == 7) { // hvězdné oči
         let q = m - vec2f(0.21, 0.12);
         let a = atan2(q.x, q.y);
         let r = 0.085 + 0.045 * cos(5.0 * a);
         c = mix(c, vec3f(1.0, 0.76, 0.1), smoothstep(aa, -aa, length(q) - r));
         d = seg(m, vec2f(0.0, -0.22), vec2f(0.2, -0.14)) - 0.026;
+    } else if (kind == 8) { // vzteklík
+        d = min(ell(m - vec2f(0.21, 0.08), vec2f(0.055, 0.075)), seg(m, vec2f(0.07, 0.15), vec2f(0.33, 0.27)) - 0.034);
+        d = min(d, seg(m, vec2f(0.0, -0.19), vec2f(0.12, -0.19)) - 0.024);
+        d = min(d, seg(m, vec2f(0.12, -0.19), vec2f(0.21, -0.26)) - 0.024);
+    } else if (kind == 9) { // uplakánek
+        d = min(ell(m - vec2f(0.2, 0.09), vec2f(0.06, 0.09)), seg(m, vec2f(0.12, 0.28), vec2f(0.31, 0.20)) - 0.024);
+        d = min(d, seg(m, vec2f(0.0, -0.18), vec2f(0.11, -0.205)) - 0.024);
+        d = min(d, seg(m, vec2f(0.11, -0.205), vec2f(0.19, -0.27)) - 0.024);
+        let q = p - vec2f(0.29, -0.07);
+        c = mix(c, vec3f(0.35, 0.72, 0.98), smoothstep(aa, -aa, ell(q, vec2f(0.05 * clamp(1.0 - q.y * 7.0, 0.3, 1.0), 0.09))));
+    } else if (kind == 10) { // ospalec
+        d = min(seg(m, vec2f(0.12, 0.09), vec2f(0.21, 0.055)) - 0.024, seg(m, vec2f(0.21, 0.055), vec2f(0.30, 0.09)) - 0.024);
+        d = min(d, ell(p - vec2f(0.03, -0.21), vec2f(0.055, 0.045)));
+        let z = p - vec2f(0.41, 0.36);
+        d = min(d, min(min(seg(z, vec2f(-0.06, 0.06), vec2f(0.06, 0.06)), seg(z, vec2f(0.06, 0.06), vec2f(-0.06, -0.06))), seg(z, vec2f(-0.06, -0.06), vec2f(0.06, -0.06))) - 0.013);
+    } else if (kind == 11) { // upír
+        c = mix(c, vec3f(0.78, 0.06, 0.08), smoothstep(aa, -aa, ell(m - vec2f(0.2, 0.09), vec2f(0.075, 0.085))));
+        d = min(ell(m - vec2f(0.2, 0.09), vec2f(0.03, 0.05)), seg(m, vec2f(0.08, 0.2), vec2f(0.32, 0.29)) - 0.03);
+        d = min(d, seg(m, vec2f(0.0, -0.17), vec2f(0.23, -0.14)) - 0.022);
+        let fang = max(abs(m.x - 0.12) - 0.045 * clamp((p.y + 0.31) * 7.5, 0.0, 1.0), abs(p.y + 0.24) - 0.07);
+        c = mix(c, vec3f(1.0), smoothstep(aa, -aa, fang));
+        d = min(d, abs(fang) - 0.004);
+    } else if (kind == 12) { // kočka
+        let e = ell(m - vec2f(0.21, 0.1), vec2f(0.10, 0.10));
+        c = mix(c, vec3f(0.55, 0.85, 0.25), smoothstep(aa, -aa, e));
+        d = min(ell(m - vec2f(0.21, 0.1), vec2f(0.026, 0.085)), abs(e) - 0.012);
+        c = mix(c, vec3f(0.95, 0.5, 0.6), smoothstep(aa, -aa, max(abs(p.x) - 0.055 - (p.y + 0.09) * 0.9, abs(p.y + 0.10) - 0.03)));
+        d = min(d, seg(m, vec2f(0.0, -0.13), vec2f(0.0, -0.19)) - 0.016);
+        d = min(d, seg(m, vec2f(0.0, -0.19), vec2f(0.08, -0.23)) - 0.02);
+        d = min(d, seg(m, vec2f(0.08, -0.23), vec2f(0.16, -0.18)) - 0.02);
+    } else if (kind == 13) { // zamilovaný
+        c = mix(c, vec3f(0.90, 0.10, 0.22), smoothstep(aa, -aa, heart(m - vec2f(0.21, 0.1), 0.125)));
+        let mouth = max(ell(p - vec2f(0.0, -0.14), vec2f(0.19, 0.17)), p.y + 0.14);
+        c = mix(c, vec3f(0.45, 0.08, 0.10), smoothstep(aa, -aa, mouth));
+        c = mix(c, vec3f(0.95, 0.45, 0.45), smoothstep(aa, -aa, max(mouth, ell(p - vec2f(0.0, -0.31), vec2f(0.12, 0.08)))));
+    } else { // kyborg: půl člověk, půl stroj
+        d = ell(p - vec2f(-0.21, 0.11), vec2f(0.06, 0.10));
+        let plate = p.x - 0.03 + 0.03 * sign(sin(p.y * 16.0));
+        c = mix(c, vec3f(0.42, 0.47, 0.54), smoothstep(-aa, aa, plate));
+        d = min(d, max(abs(plate) - 0.010, -0.2 + abs(p.x) * 0.1));
+        let e = length(p - vec2f(0.23, 0.11)) - 0.10;
+        c = mix(c, vec3f(0.10, 0.11, 0.14), smoothstep(aa, -aa, e));
+        c = mix(c, vec3f(1.0, 0.22, 0.20), smoothstep(aa, -aa, length(p - vec2f(0.23, 0.11)) - 0.055));
+        d = min(d, seg(p, vec2f(-0.2, -0.19), vec2f(0.2, -0.19)) - 0.022);
+        d = min(d, max(abs(fract(p.x * 14.0) - 0.5) * 0.071 - 0.010, max(abs(p.y + 0.19) - 0.05, 0.04 - p.x) + max(p.x - 0.2, 0.0)));
     }
     return mix(c, ink, smoothstep(aa, -aa, d));
 }
@@ -189,6 +245,91 @@ fn shirt(kind: i32, p: vec3f, n: vec3f, base: vec3f, c2: vec3f) -> vec3f {
         if (p.y < -0.86) { return base * 0.7; }
     } else if (kind == 7) { // kostky
         return mix(base, c2, step(0.5, fract((floor(p.x * 2.0) + floor(p.y * 2.0) + floor(p.z * 2.0)) * 0.5)));
+    } else if (kind == 8) {
+        return camo(p, base, c2);
+    } else if (kind == 9) { // duha přes prsa
+        let k = (p.y + 0.42) * 6.0;
+        if (k > 0.0 && k < 5.0) {
+            let i = i32(k);
+            if (i == 0) { return vec3f(0.30, 0.16, 0.62); }
+            if (i == 1) { return vec3f(0.08, 0.36, 0.78); }
+            if (i == 2) { return vec3f(0.10, 0.55, 0.20); }
+            if (i == 3) { return vec3f(0.95, 0.62, 0.05); }
+            return vec3f(0.82, 0.08, 0.08);
+        }
+    } else if (kind == 10) { // srdce
+        if (front) { return mix(base, c2, smoothstep(0.015, -0.015, heart(p.xy - vec2f(0.0, 0.02), 0.56))); }
+    } else if (kind == 11) { // blesk
+        if (front) {
+            let q = vec2f(-p.x, p.y);
+            let s = vec2f(q.x - q.y * 0.36, q.y);
+            let up = max(max(abs(s.x + 0.10) - 0.17 - s.y * 0.05, -s.y - 0.06), s.y - 0.66);
+            let lo = max(max(s.x - 0.05 - (s.y + 0.66) * 0.36, -0.06 - s.x), s.y - 0.10);
+            return mix(base, c2, smoothstep(0.015, -0.015, min(up, max(lo, -s.y - 0.70))));
+        }
+    } else if (kind == 12) { // námořnické: límec a proužky dole
+        if (p.y < -0.12 && p.y > -0.86) { return mix(base, c2, step(0.62, fract(p.y * 4.4))); }
+        if (front) {
+            let v = abs(p.x) - (p.y - 0.12) * 0.72;
+            if (v > 0.0 && p.y > 0.12) { return mix(c2, base, step(abs(v - 0.10), 0.025)); }
+        } else if (p.y > 0.42) {
+            return mix(c2, base, step(abs(p.y - 0.52), 0.025));
+        }
+    } else if (kind == 13) { // dres s číslem
+        if (abs(n.x) > 0.6) { return c2; }
+        let q = vec2f(p.x * select(1.0, -1.0, front), p.y - 0.05);
+        if (abs(n.z) > 0.5) {
+            let d = min(seg(q, vec2f(-0.24, 0.40), vec2f(0.24, 0.40)), seg(q, vec2f(0.24, 0.40), vec2f(-0.08, -0.42))) - 0.085;
+            return mix(base, c2, smoothstep(0.015, -0.015, d));
+        }
+    }
+    return base;
+}
+
+/// Maskáč: tři odstíny ve velkých skvrnách.
+fn camo(p: vec3f, base: vec3f, c2: vec3f) -> vec3f {
+    let a = noise(p * vec3f(2.1, 3.0, 2.1) + 3.7);
+    let b = noise(p * vec3f(2.6, 3.4, 2.6) + 17.0);
+    var c = mix(base, base * 0.42, step(0.56, a));
+    return mix(c, c2, step(0.66, b));
+}
+
+/// Vzor kalhot. p je střed nohavice, výška -0.97 až 0.97.
+fn pants(kind: i32, p: vec3f, n: vec3f, base: vec3f, c2: vec3f) -> vec3f {
+    let front = n.z < -0.5;
+    if (kind == 1) { // lampasy
+        if (abs(n.x) > 0.5 && abs(p.z) < 0.13) { return c2; }
+    } else if (kind == 2) { // džíny: sepraná látka, švy a kapsa
+        var c = base * (0.86 + 0.22 * noise(p * vec3f(26.0, 7.0, 26.0)));
+        if (front) {
+            c = mix(c, c * 1.55 + 0.03, 0.55 * smoothstep(0.42, 0.0, abs(p.x)) * smoothstep(0.75, 0.2, abs(p.y - 0.1)));
+            if (abs(length(p.xy - vec2f(0.0, 1.02)) - 0.34) < 0.016) { return c2; }
+        }
+        if (abs(n.x) > 0.5 && abs(p.z) < 0.018) { return c2; }
+        if (abs(p.y - 0.80) < 0.014 || abs(p.y + 0.52) < 0.014) { return c2; }
+        return c;
+    } else if (kind == 3) {
+        return camo(p, base, c2);
+    } else if (kind == 4) { // díra na koleni
+        if (front) {
+            let e = ell(p.xy - vec2f(0.0, 0.05), vec2f(0.27, 0.19)) + (noise(vec3f(p.x * 14.0, p.y * 14.0, 2.0)) - 0.5) * 0.10;
+            let thread = step(0.36, abs(fract(p.y * 13.0) - 0.5));
+            return mix(base, mix(c2, base * 1.4 + 0.05, thread * 0.8), smoothstep(0.012, -0.012, e));
+        }
+    } else if (kind == 5) { // káro
+        let u = select(p.x, p.z, abs(n.x) > 0.5);
+        let k = 0.5 * step(fract(u * 2.1), 0.32) + 0.5 * step(fract(p.y * 2.1), 0.32);
+        let thin = max(step(abs(fract(u * 2.1) - 0.66), 0.03), step(abs(fract(p.y * 2.1) - 0.66), 0.03));
+        return mix(mix(base, c2, k), base * 0.45, thin * 0.8);
+    } else if (kind == 6) { // kraťasy
+        if (p.y < -0.12) { return c2; }
+        if (p.y < -0.04) { return base * 0.7; }
+    } else if (kind == 7) { // hvězdičky
+        let u = select(p.x, p.z, abs(n.x) > 0.5);
+        let row = floor(p.y * 2.6);
+        let q = (fract(vec2f(u * 2.6 + 0.5 * (row - 2.0 * floor(row * 0.5)), p.y * 2.6)) - 0.5) / 2.6;
+        let r = 0.062 + 0.026 * cos(5.0 * atan2(q.x, q.y));
+        return mix(base, c2, smoothstep(0.012, -0.012, length(q) - r));
     }
     return base;
 }
@@ -292,6 +433,7 @@ fn surface(i: VOut) -> Surf {
             s.rough = 0.5;
         }
         case 21: { s.albedo = shirt(i32(i.extra.y), p, i.lnormal, s.albedo, unpack(i.extra.z)); s.rough = 0.75; }
+        case 22: { s.albedo = pants(i32(i.extra.y), p, i.lnormal, s.albedo, unpack(i.extra.z)); s.rough = 0.8; }
         default: {}
     }
     // Čepy na horní ploše.
@@ -313,7 +455,13 @@ fn surface(i: VOut) -> Surf {
 }
 
 @fragment fn fs_part(i: VOut) -> @location(0) vec4f {
-    let s = surface(i);
+    var s = surface(i);
+    let mat_id = i32(i.color.w + 0.5);
+    // Kůže, svítící věci, sklo a voda zůstanou, jak jsou.
+    if (i.extra.x == 0.0 && mat_id < 18 && mat_id != 7 && mat_id != 9 && mat_id != 12 && mat_id != 13) {
+        let k = weathered(i.world, s.n, normalize(i.normal), s.albedo, s.rough);
+        s.albedo = k.albedo; s.n = k.n; s.rough = k.rough;
+    }
     let v = normalize(g.cam.xyz - i.world);
     let dist = distance(i.world, g.cam.xyz);
     let n = s.n;
@@ -344,7 +492,7 @@ fn surface(i: VOut) -> Surf {
     c = mix(c, sky(normalize(vec3f(rd.x, abs(rd.y) * 0.9 + 0.05, rd.z)), false) * mix(vec3f(1.0), s.albedo * 1.4 + 0.2, 0.55), rf);
     c += s.emit;
     var alpha = s.alpha;
-    if (i32(i.color.w + 0.5) == 9 || i32(i.color.w + 0.5) == 13) { alpha = clamp(alpha + fres * 0.45 + spec * sh, 0.0, 1.0); }
+    if (mat_id == 9 || mat_id == 13) { alpha = clamp(alpha + fres * 0.45 + spec * sh, 0.0, 1.0); }
     return vec4f(fogged(c, i.world), alpha);
 }
 
@@ -367,4 +515,51 @@ struct POut { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location(
     let a = smoothstep(1.0, 0.15, d) * i.color.a;
     // Předem násobená alfa: add = 1 jen přisvětluje, 0 kryje.
     return vec4f(i.color.rgb * a, a * (1.0 - i.add));
+}
+
+// ── Déšť, sníh a písek ve vzduchu ──
+// Kapky se počítají rovnou tady: kvádr kolem kamery, ve kterém padají dokola.
+struct DOut { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location(1) color: vec4f };
+@vertex fn vs_drop(@builtin(vertex_index) v: u32, @builtin(instance_index) n: u32) -> DOut {
+    var q = array<vec2f, 6>(vec2f(-1, -1), vec2f(1, -1), vec2f(1, 1), vec2f(-1, -1), vec2f(1, 1), vec2f(-1, 1));
+    let kind = n / 20000u;
+    let i = f32(n % 20000u);
+    let c = q[v];
+    let r = fract(vec3f(0.8191725, 0.6710436, 0.5497005) * (i + 1.0) + vec3f(0.13, 0.41, 0.77) * f32(kind));
+    let r2 = hash3(vec3f(i, 3.0, 7.0));
+    let vel = g.drops[kind].xyz;
+    let box = select(vec3f(70.0, 44.0, 70.0), vec3f(84.0, 50.0, 84.0), kind == 0u);
+    var p = r * box + vel * g.cam.w * (0.85 + 0.3 * r2);
+    if (kind == 1u) { p += vec3f(sin(g.cam.w * 1.3 + r2 * 40.0), 0.0, cos(g.cam.w * 1.1 + r2 * 60.0)) * 0.9; }
+    if (kind == 2u) { p.y += sin(g.cam.w * 2.0 + r2 * 50.0) * 0.8; }
+    let rel = (fract((p - g.cam.xyz) / box) - 0.5) * box;
+    p = g.cam.xyz + rel;
+    let dist = length(rel);
+    var o: DOut;
+    o.uv = c;
+    o.clip = vec4f(0.0, 0.0, -1.0, 1.0);
+    o.color = vec4f(0.0);
+    let sunk = g.sea.w > 0.5 && p.y < g.sea.x + 0.1;
+    if (sunk || g.under.w > 0.0 || (kind != 2u && open_sky(p) < 0.5)) { return o; }
+    let edge = smoothstep(0.5, 0.36, max(abs(rel.x) / box.x, max(abs(rel.y) / box.y, abs(rel.z) / box.z))) * smoothstep(1.2, 5.0, dist);
+    let light = g.ambient.rgb * 0.5 + g.sun_color.rgb * g.sun_dir.w * 0.35;
+    if (kind == 1u) {
+        let s = 0.055 + 0.05 * r2 + dist * 0.0009;
+        p += (g.right.xyz * c.x + g.up.xyz * c.y) * s;
+        o.color = vec4f(light * vec3f(2.3, 2.25, 2.15) + 0.04, 0.9 * edge);
+    } else {
+        // Čmouha ve směru letu, otočená ke kameře.
+        let dir = normalize(vel);
+        let side = normalize(cross(dir, rel) + vec3f(1e-5));
+        let len = select(0.9 + 1.4 * r2, 0.75 + 0.5 * r2, kind == 0u);
+        let wide = select(0.03, 0.013, kind == 0u) + dist * select(0.0012, 0.0007, kind == 0u);
+        p += dir * c.y * len + side * c.x * wide;
+        o.color = select(vec4f(vec3f(1.5, 0.95, 0.45) * light, 0.55 * edge), vec4f(light * vec3f(1.15, 1.25, 1.4) + 0.02, 0.42 * edge), kind == 0u);
+    }
+    o.clip = g.vp * vec4f(p, 1.0);
+    return o;
+}
+@fragment fn fs_drop(i: DOut) -> @location(0) vec4f {
+    let a = smoothstep(1.0, 0.2, abs(i.uv.x)) * smoothstep(1.0, 0.3, abs(i.uv.y)) * i.color.a;
+    return vec4f(i.color.rgb * a, a);
 }

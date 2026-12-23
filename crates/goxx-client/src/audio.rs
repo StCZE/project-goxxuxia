@@ -92,6 +92,13 @@ fn make(name: &str) -> Vec<f32> {
             (body + sine(glide(260.0 + 240.0 * sine(t * 11.0))) * 0.18 * (-(t - 0.18).abs() * 9.0).exp()) * 0.75
         }),
         "dig" => synth(0.28, |t| (noise(0.35) * (1.0 + 0.8 * sine(t * 46.0)) + noise(0.08)) * (-t * 13.0).exp() * 0.9),
+        // Zrnka deště a větru s plynulým náběhem i doběhem; hrají se přes sebe, takže není slyšet začátek.
+        "rain" => synth(2.4, |t| noise(0.42) * (0.5 - 0.5 * (t / 2.4 * TAU).cos()) * (0.86 + 0.14 * sine(t * 2.3))),
+        "wind" => synth(4.0, |t| (noise(0.013 + 0.007 * sine(t * 0.5)) * 6.5).tanh() * (0.5 - 0.5 * (t / 4.0 * TAU).cos()) * (0.8 + 0.2 * sine(t * 0.75))),
+        "thunder" => synth(4.2, |t| {
+            let crack = noise(0.015 + 0.42 * (-t * 7.0).exp()) * (7.0 - 4.5 * (-t * 7.0).exp());
+            (crack * (0.72 + 0.28 * sine(t * 1.9 + 0.2 * sine(t * 3.1)))).tanh() * (t * 30.0).min(1.0) * (-t * 0.95).exp() * 0.95
+        }),
         "bell" => synth(0.9, |t| (sine(1568.0 * t) + sine(3136.0 * t) * 0.4 + sine(4390.0 * t) * 0.2) * (-t * 5.5).exp() * 0.4),
         "death" => synth(0.5, |t| (square(glide(330.0 * (-t * 3.4).exp())) * 0.4 + noise(0.12) * 0.7 * (-t * 14.0).exp()) * (-t * 4.0).exp()),
         _ => synth(0.3, |t| (sine(880.0 * t) + sine(1320.0 * t) * 0.5) * (-t * 11.0).exp() * 0.35),

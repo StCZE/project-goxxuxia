@@ -1,10 +1,9 @@
 //! Pás karet, panel objektů a příkazový řádek Studia.
 
-use super::land::WORLDS;
 use super::*;
 use goxx_core::math::rgb;
 
-pub const TABS: [&str; 4] = ["Domů", "Model", "Krajina", "Zobrazení"];
+pub const TABS: [&str; 5] = ["Domů", "Model", "Krajina", "Svět", "Zobrazení"];
 /// Názvy materiálů ve stejném pořadí jako `dm::MATERIALS`.
 pub const SURFACES: [&str; 18] = ["Plast", "Hladký plast", "Dřevo", "Tráva", "Cihly", "Beton", "Kov", "Neon", "Led", "Sklo", "Písek", "Břidlice", "Láva", "Voda", "Skála", "Hlína", "Sníh", "Listí"];
 /// Druhy krajiny ve stejném pořadí jako `terrain::LANDS`.
@@ -13,7 +12,7 @@ const INK: Color32 = Color32::from_rgb(0x3B, 0x42, 0x4C);
 const EDGE: Color32 = Color32::from_rgb(0xCF, 0xD4, 0xDA);
 const HOT: Color32 = Color32::from_rgb(0xDC, 0xEB, 0xF9);
 const ON: Color32 = Color32::from_rgb(0xBC, 0xDC, 0xF7);
-const BLUE: Color32 = Color32::from_rgb(0x3A, 0x86, 0xD0);
+pub(super) const BLUE: Color32 = Color32::from_rgb(0x3A, 0x86, 0xD0);
 /// Barvy rychlého výběru, stejné sytosti po sloupcích.
 const SWATCHES: [u32; 32] = [
     0xFFFFFF, 0xC9CED4, 0x8A929B, 0x565D66, 0x2E333A, 0x14161A, 0x6B4429, 0xA9703C, 0xE0533D, 0xF07A22, 0xF9B233, 0xFFE05C, 0xA8D94A, 0x5BAA46, 0x1E7A46, 0x3CC6B0,
@@ -161,7 +160,7 @@ pub fn draw(p: &Painter, r: Rect, ico: Ico) {
 }
 
 /// Velké tlačítko: obrázek nahoře, popisek dole.
-fn big(ui: &mut Ui, ico: Ico, text: &str, on: bool) -> Response {
+pub(super) fn big(ui: &mut Ui, ico: Ico, text: &str, on: bool) -> Response {
     let c = if ui.is_enabled() { INK } else { Color32::from_gray(170) };
     let g = ui.painter().layout_no_wrap(text.into(), font(12.5), c);
     let (r, resp) = ui.allocate_exact_size(vec2((g.size().x + 10.0).max(48.0), 62.0), Sense::click());
@@ -200,7 +199,7 @@ fn back(ui: &Ui, r: Rect, resp: &Response, on: bool) {
     }
 }
 
-fn group<R>(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
+pub(super) fn group<R>(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
     let top = ui.cursor().min;
     let out = ui
         .vertical(|ui| {
@@ -309,6 +308,7 @@ impl Studio {
                     0 => self.home_tab(ui),
                     1 => self.model_tab(ui),
                     2 => self.land_tab(ui),
+                    3 => self.world_tab(ui),
                     _ => self.view_tab(ui),
                 });
                 self.test_group(ui, store);
@@ -588,20 +588,6 @@ impl Studio {
                 Popup::menu(&b).show(|ui| self.land_materials(ui));
             });
             group(ui, t("Moře"), |ui| self.sea_group(ui));
-            group(ui, t("Gravitace"), |ui| {
-                let now = self.dm.get(self.dm.workspace()).map_or(196.2, |w| w.num(Prop::Gravity) as f64);
-                let name = WORLDS.iter().find(|w| (w.1 - now).abs() < 0.2).map_or(t("Vlastní"), |w| t(w.0));
-                let b = big(ui, Ico::Glyph("⬇", BLUE), name, false);
-                Popup::menu(&b).show(|ui| {
-                    for (n, g) in WORLDS {
-                        if ui.selectable_label((g - now).abs() < 0.2, t(n)).clicked() {
-                            self.mark();
-                            self.dm.put(self.dm.workspace(), Prop::Gravity, Value::Num(g));
-                            ui.close();
-                        }
-                    }
-                });
-            });
         });
     }
 

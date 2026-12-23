@@ -7,6 +7,7 @@ mod figure;
 mod game;
 mod gfx;
 mod i18n;
+mod items;
 mod land;
 mod mesh;
 mod moves;
@@ -15,9 +16,11 @@ mod record;
 mod render;
 mod scene;
 mod site;
+mod sky;
 mod store;
 mod studio;
 mod ui;
+mod update;
 
 use eframe::egui::{self, *};
 use game::{Loading, Out, Session};
@@ -94,6 +97,9 @@ struct App {
     /// Kolikátý snímek; po pár snímcích je jasné, že grafika funguje.
     frames: u32,
     running: Arc<AtomicBool>,
+    /// Verze, na kterou se hra právě aktualizovala.
+    fresh: Option<String>,
+    restart: Arc<AtomicBool>,
 }
 
 impl App {
@@ -166,7 +172,14 @@ impl App {
                 ui.label(RichText::new(i18n::t("Odpojeno")).font(ui::font(24.0)));
                 ui::para(ui, &i18n::game_raw(&e, 0), ui::font(15.0), ui::TEXT);
                 ui.add_space(12.0);
-                ui::button_sized(ui, i18n::t("Rozumím"), ui::Kind::Blue, vec2(130.0, 38.0), 16.0).clicked()
+                ui.horizontal(|ui| {
+                    if update::other_version(&e) && update::available() && ui::button_sized(ui, i18n::t("Hledat aktualizaci"), ui::Kind::Green, vec2(180.0, 38.0), 16.0).clicked() {
+                        self.store.updater.check(&mut self.store.profile, true);
+                        return true;
+                    }
+                    ui::button_sized(ui, i18n::t("Rozumím"), ui::Kind::Blue, vec2(130.0, 38.0), 16.0).clicked()
+                })
+                .inner
             });
             if m.inner || m.should_close() {
                 self.error = None;
@@ -260,6 +273,12 @@ impl eframe::App for App {
         }
         if self.frames == 20 {
             self.running.store(true, Ordering::Relaxed);
+            update::works();
+            if let Some(v) = self.fresh.take() {
+                self.store.toast(i18n::t("Hra je aktualizovaná"), tr!("Verze {}", v));
+            } else if let Some(v) = update::returned() {
+                self.store.toast(i18n::t("Aktualizace se nepovedla"), tr!("Verze {} se nerozběhla, běží dál ta předchozí.", v));
+            }
             if self.pick.works(&mut self.store.profile) {
                 self.store.toast(i18n::t("Vybraná grafika se nespustila"), i18n::shown(format!("{}: {}", i18n::raw("Místo ní běží"), gfx::running(&self.store.r.rs.adapter))));
             }
@@ -270,6 +289,10 @@ impl eframe::App for App {
                 if let Some(g) = self.site.show(ui, &mut self.store) {
                     self.go(g);
                 }
+                let s = &mut self.store;
+                s.updater.tick(&ctx, &mut s.profile);
+                s.updater.window(&ctx);
+                self.restart.store(s.updater.restart, Ordering::Relaxed);
             }
             View::Loading(l) => match l.show(ui, &mut self.store) {
                 Some(Ok(mut s)) => {
@@ -343,6 +366,11 @@ fn window_icon() -> IconData {
 }
 
 fn main() -> eframe::Result {
+    let fresh = match update::boot() {
+        update::Boot::Leave => return Ok(()),
+        update::Boot::Fresh(v) => Some(v),
+        update::Boot::Go => None,
+    };
     let args = parse();
     let mut profile = Profile::load();
     let code = args.lang.clone().unwrap_or_else(|| profile.settings.lang.clone());
@@ -350,6 +378,8 @@ fn main() -> eframe::Result {
     let pick = gfx::Pick::new(&mut profile);
     let size = args.size.unwrap_or((1280.0, 760.0));
     let running = Arc::new(AtomicBool::new(false));
+    let restart = Arc::new(AtomicBool::new(false));
+    let restarts = restart.clone();
     let test = args.shot.is_some();
     let mut opt = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_title("Project Goxxuxia").with_icon(window_icon()).with_inner_size([size.0, size.1]).with_min_inner_size([900.0, 560.0]),
@@ -381,6 +411,8 @@ fn main() -> eframe::Result {
                 pick,
                 frames: 0,
                 running,
+                fresh,
+                restart,
                 args,
             };
             if let Some((id, what)) = app.args.studio.clone().map(|s| s.split_once(':').map(|(a, b)| (a.to_string(), b.to_string())).unwrap_or((s, String::new()))) {
@@ -405,7 +437,12 @@ fn main() -> eframe::Result {
     // Když grafika selže hned při startu, program to zkusí znovu s jinou.
     let end = std::panic::catch_unwind(std::panic::AssertUnwindSafe(start));
     let why = match &end {
-        Ok(Ok(())) => return Ok(()),
+        Ok(Ok(())) => {
+            if restarts.load(Ordering::Relaxed) {
+                update::relaunch();
+            }
+            return Ok(());
+        }
         Ok(Err(e)) => e.to_string(),
         Err(p) => p.downcast_ref::<String>().cloned().or(p.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default(),
     };

@@ -4,6 +4,10 @@ game:Describe{
 	camFrom = V(66, 34, 74), camTo = V(-6, 6, -8),
 }
 Light.ClockTime = 14.5
+Light.DayLength = 20
+Light.WeatherMinutes = 4
+Light.WeatherPower = 0.6
+Light.Wind = V(6, 0, 3)
 
 P("Tráva", V(0, -2, 0), V(260, 4, 260), "#6DB554", "Grass")
 P("Dlažba", V(0, 0.05, 0), V(76, 0.3, 76), "#D9CDB8", "Concrete", { Shape = "Cylinder" })
@@ -41,8 +45,28 @@ Label(uvitani, "Vítej na náměstí!", 26, V(0, 4, 0), 70)
 
 for i = 0, 7 do
 	local a = i * math.pi / 4 + math.pi / 8
-	Lamp(math.cos(a) * 36, math.sin(a) * 36)
+	local l = Lamp(math.cos(a) * 36, math.sin(a) * 36)["Světlo"]
+	l.Material, l.Color, l.PointLight.Brightness = "Glass", C("#E9E4D6"), 0
 end
+Scr("Lampy", SSS, [[
+-- Večer se lampy jedna po druhé rozsvítí, ráno zase zhasnou.
+local L = game:GetService("Lighting")
+local function lampy(sviti)
+	for _, m in ipairs(workspace:GetChildren()) do
+		if m.Name == "Lampa" then
+			local s = m["Světlo"]
+			s.Material = sviti and "Neon" or "Glass"
+			s.Color = Color3.fromHex(sviti and "#FFE9B0" or "#E9E4D6")
+			s.PointLight.Range = 34
+			s.PointLight.Brightness = sviti and 1.7 or 0
+			wait(0.15)
+		end
+	end
+end
+L.Sunset:Connect(function() lampy(true) end)
+L.Sunrise:Connect(function() lampy(false) end)
+if L.ClockTime < 6 or L.ClockTime >= 18 then lampy(true) end
+]])
 Bench(-16, 17, 40) Bench(16, 17, -40) Bench(-16, -17, 140) Bench(16, -17, 220)
 for _, t in ipairs({ { -60, 58, 1.2 }, { -88, 40, 1 }, { -44, 92, 1.3 }, { -108, 98, 1.1 }, { 60, 100, 1.2 }, { 108, 60, 1 }, { 112, 112, 1.3 },
 	{ -112, -30, 1.1 }, { -60, -112, 1.2 }, { -110, -108, 1.3 }, { 18, -112, 1 }, { 116, -20, 1.1 }, { 24, 70, 1 }, { -24, 116, 1.1 }, { -28, 62, 0.9 } }) do

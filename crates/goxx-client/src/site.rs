@@ -4,11 +4,11 @@ use crate::figure::{Anim, Pose};
 use crate::i18n::{self, t};
 use crate::tr;
 use crate::game::{medal, settings_ui};
-use crate::render::{Frame as Scene3, Target};
+use crate::render::{Camera, Frame as Scene3, Target};
 use crate::store::{Store, WARE_TABS, Ware, body_cam, studio_env};
 use crate::ui::{self, *};
 use eframe::egui::{self, *};
-use goxx_core::avatar::clean_name;
+use goxx_core::avatar::{Avatar, clean_name};
 use goxx_core::controller::CharState;
 use goxx_core::math::rgb;
 use goxx_core::{CF, Vec3};
@@ -41,6 +41,9 @@ pub struct Site {
     name: String,
     tab: usize,
     owned_only: bool,
+    /// Hledání a řazení v katalogu.
+    find: String,
+    sort: usize,
     part: usize,
     lan_play: bool,
     ask: Option<Ask>,
@@ -71,6 +74,16 @@ pub const TEMPLATES: [(&str, &str); 3] = [
     ("Prázdný svět", "Jen start ve vzduchu a nic víc."),
 ];
 
+pub const SORTS: [&str; 4] = ["Podle katalogu", "Od nejlevnějších", "Od nejdražších", "Podle názvu"];
+fn sort_wares(w: &mut [Ware], by: usize) {
+    match by {
+        1 => w.sort_by_key(|w| (w.reward().is_some(), w.price())),
+        2 => w.sort_by_key(|w| (w.reward().is_some(), std::cmp::Reverse(w.price()))),
+        3 => w.sort_by_cached_key(|w| w.name().to_lowercase()),
+        _ => {}
+    }
+}
+
 impl Site {
     pub fn new() -> Self {
         Site {
@@ -79,6 +92,8 @@ impl Site {
             name: String::new(),
             tab: 0,
             owned_only: false,
+            find: String::new(),
+            sort: 0,
             part: 0,
             lan_play: false,
             ask: None,
@@ -530,29 +545,42 @@ impl Site {
 
     fn catalog(&mut self, ui: &mut Ui, s: &mut Store) -> Option<Go> {
         section(ui, t("Katalog"), false);
+        ui.horizontal_wrapped(|ui| self.tabs(ui));
+        ui.add_space(4.0);
         ui.horizontal(|ui| {
-            self.tabs(ui);
-            ui.add_space(12.0);
+            ui.add(TextEdit::singleline(&mut self.find).desired_width(220.0).margin(Margin::symmetric(10, 6)).hint_text(t("Hledat v katalogu")));
+            ComboBox::from_id_salt("razeni").width(150.0).selected_text(t(SORTS[self.sort])).show_ui(ui, |ui| {
+                for (i, n) in SORTS.iter().enumerate() {
+                    ui.selectable_value(&mut self.sort, i, t(n));
+                }
+            });
+            ui.add_space(6.0);
             ui.checkbox(&mut self.owned_only, t("Jen to, co ještě nemám"));
         });
         ui.add_space(10.0);
-        let wares: Vec<Ware> = Ware::of_tab(self.tab).into_iter().filter(|w| !self.owned_only || !s.owns(*w)).collect();
+        // Hledá se ve všech kartách najednou.
+        let q = self.find.trim().to_lowercase();
+        let all: Vec<Ware> = if q.is_empty() { Ware::of_tab(self.tab) } else { (0..WARE_TABS.len()).flat_map(Ware::of_tab).collect() };
+        let mut wares: Vec<Ware> = all.into_iter().filter(|w| (!self.owned_only || !s.owns(*w)) && (q.is_empty() || w.name().to_lowercase().contains(&q))).collect();
+        sort_wares(&mut wares, self.sort);
         if wares.is_empty() {
-            ui.label(RichText::new(t("Tady už máš všechno.")).color(DIM));
+            ui.label(RichText::new(if q.is_empty() { t("Tady už máš všechno.").to_string() } else { tr!("Nic neodpovídá hledání „{}“.", self.find) }).color(DIM));
         }
         ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
         ui.horizontal_wrapped(|ui| {
             for w in wares {
                 let tex = s.ware_thumb(w);
                 let own = s.owns(w);
-                let line = if own { t("V inventáři").into() } else if w.price() == 0 { t("Zdarma").into() } else { tr!("{} goxů", w.price()) };
-                let c = if own { DIM } else if w.price() == 0 { GREEN } else { Color32::from_rgb(0xB3, 0x7A, 0x0C) };
+                let line = if own { t("V inventáři").into() } else if w.reward().is_some() { t("Za odznak").into() } else if w.price() == 0 { t("Zdarma").into() } else { tr!("{} goxů", w.price()) };
+                let c = if own { DIM } else if w.reward().is_some() { Color32::from_rgb(0x7A, 0x4F, 0xC0) } else if w.price() == 0 { GREEN } else { Color32::from_rgb(0xB3, 0x7A, 0x0C) };
                 let tag = s.wearing(w).then(|| (t("Máš na sobě").into(), Color32::from_rgb(0x2E, 0x6F, 0xB5)));
                 if ui::tile(ui, Tile { tex, title: w.name(), line, line_color: c, tag, size: Vec2::splat(150.0) }).clicked() {
                     if own {
                         s.wear(w);
                         s.audio.play("click");
                     } else {
+                        // Věci na záda ukáže zkoušení zezadu.
+                        self.spin = if self.tab == 2 { 2.7 } else { 0.35 };
                         self.ask = Some(Ask::Buy(w));
                     }
                 }
@@ -576,7 +604,8 @@ impl Site {
                 card(ui, |ui| {
                     let size = vec2(300.0, 380.0);
                     let (r, resp) = ui.allocate_exact_size(size, Sense::drag());
-                    self.preview3d(ui, r, s);
+                    let av = s.profile.avatar.clone();
+                    self.preview3d(ui, r, s, &av, &body_cam());
                     if resp.dragged() {
                         self.spin += resp.drag_delta().x * 0.012;
                     }
@@ -593,7 +622,7 @@ impl Site {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new(t("Barvy těla")).font(bold(16.0)));
                     ui.horizontal_wrapped(|ui| {
-                        for (i, name) in [t("Hlava"), t("Tričko"), t("Ruce"), t("Nohy"), t("Vzor trička")].iter().enumerate() {
+                        for (i, name) in [t("Hlava"), t("Tričko"), t("Ruce"), t("Nohy"), t("Vzor trička"), t("Vzor kalhot")].iter().enumerate() {
                             if button_sized(ui, name, if self.part == i { Kind::Blue } else { Kind::Plain }, vec2(0.0, 28.0), 13.5).clicked() {
                                 self.part = i;
                             }
@@ -603,7 +632,7 @@ impl Site {
                     ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
                     ui.horizontal_wrapped(|ui| {
                         let a = &mut s.profile.avatar;
-                        let slot = [&mut a.head, &mut a.torso, &mut a.arms, &mut a.legs, &mut a.shirt_color].into_iter().nth(self.part).unwrap();
+                        let slot = [&mut a.head, &mut a.torso, &mut a.arms, &mut a.legs, &mut a.shirt_color, &mut a.pants_color].into_iter().nth(self.part).unwrap();
                         let mut hit = false;
                         for c in PALETTE {
                             let (r, resp) = ui.allocate_exact_size(Vec2::splat(30.0), Sense::click());
@@ -654,7 +683,7 @@ impl Site {
         None
     }
 
-    fn preview3d(&mut self, ui: &mut Ui, r: Rect, s: &mut Store) {
+    fn preview3d(&mut self, ui: &mut Ui, r: Rect, s: &mut Store, av: &Avatar, cam: &Camera) {
         ui.ctx().request_repaint();
         let dt = ui.input(|i| i.stable_dt).min(0.1);
         let k = ui.ctx().pixels_per_point();
@@ -666,17 +695,16 @@ impl Site {
             self.preview = Some(t);
         }
         let mut f = Scene3::default();
-        let av = s.profile.avatar.clone();
         let root = CF::yaw(Vec3::ZERO, self.spin);
         let (vel, state) = if self.walk { (root.look() * 16.0, CharState::Run) } else { (Vec3::ZERO, CharState::Idle) };
-        let pose = Pose { root, vel, state, avatar: &av, tool: &[], alpha: 1.0, emote: "" };
+        let pose = Pose { root, vel, state, avatar: av, tool: &[], alpha: 1.0, emote: "" };
         self.anim.update(&pose, dt);
         self.anim.draw(&pose, &mut f);
         let mut disc = crate::render::Inst::new(&CF::xyz(0.0, -2.72, 0.0), goxx_core::vec3(4.6, 0.2, 4.6), rgb(0xB9C4CF), 1.0);
         disc.size[3] = 0.05;
         f.push(crate::mesh::Mesh::Cylinder, disc);
         let t = self.preview.as_ref().unwrap();
-        s.r.draw(t, &body_cam(), &studio_env([0.84, 0.88, 0.93]), &mut f);
+        s.r.draw(t, cam, &studio_env([0.84, 0.88, 0.93]), &mut f);
         ui::picture(ui.painter(), r, t.egui_id, 3.0);
     }
 
@@ -788,7 +816,7 @@ impl Site {
                             ui.label(RichText::new(name).color(DIM).font(font(13.5)));
                         }
                         ui.end_row();
-                        let n = s.profile.items.len() + s.profile.faces.len() + s.profile.shirts.len();
+                        let n = s.profile.items.len() + s.profile.faces.len() + s.profile.shirts.len() + s.profile.pants.len() + crate::figure::REWARDS.iter().filter(|r| s.owns(Ware::Item(r.0))).count();
                         for t in [visits.to_string(), if secs == 0 { "–".into() } else { ui::duration(secs) }, s.profile.badges.len().to_string(), n.to_string()] {
                             ui.label(RichText::new(t).font(bold(19.0)));
                         }
@@ -868,6 +896,8 @@ impl Site {
                 });
                 ui.label(RichText::new(crate::gfx::running(&s.r.rs.adapter)).font(font(13.0)).color(DIM));
                 ui.add_space(14.0);
+                s.updater.settings(ui, &mut s.profile);
+                ui.add_space(14.0);
                 ui.label(RichText::new(t("Data hráče a vlastní hry")).font(bold(16.0)));
                 ui.add(Label::new(RichText::new(crate::profile::root().display().to_string()).font(font(13.0)).color(DIM)).wrap().selectable(true));
             });
@@ -925,9 +955,20 @@ impl Site {
                 ui.set_width(340.0);
                 ui.vertical_centered(|ui| {
                     ui.label(RichText::new(w.name()).font(font(24.0)));
-                    let (r, _) = ui.allocate_exact_size(Vec2::splat(180.0), Sense::hover());
-                    ui::picture(ui.painter(), r, s.ware_thumb(*w), 4.0);
+                    let (r, resp) = ui.allocate_exact_size(vec2(260.0, 300.0), Sense::drag());
+                    let av = w.on(&s.profile.avatar);
+                    self.preview3d(ui, r, s, &av, &w.fitting_cam());
+                    if resp.dragged() {
+                        self.spin += resp.drag_delta().x * 0.012;
+                    }
+                    resp.on_hover_cursor(CursorIcon::Grab);
+                    ui.label(RichText::new(t("Takhle ti to bude slušet. Táhnutím otočíš.")).font(font(13.0)).color(DIM));
                     ui.add_space(6.0);
+                    if let Some((_, place, _, title)) = w.reward() {
+                        let game = s.place(place).map(|p| i18n::game(&p.meta.title)).unwrap_or_default();
+                        ui::para(ui, &tr!("Nedá se koupit. Dostaneš ji za odznak „{}“ ve hře {}.", i18n::game(title), game), font(15.0), TEXT);
+                        return;
+                    }
                     let short = w.price().saturating_sub(s.profile.goxy);
                     ui.label(if w.price() == 0 {
                         t("Je zdarma.").to_string()
@@ -939,20 +980,27 @@ impl Site {
                 });
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
-                    ui.add_enabled_ui(s.profile.goxy >= w.price(), |ui| {
-                        if button_sized(ui, t("Vzít a obléct"), Kind::Green, vec2(180.0, 38.0), 16.0).clicked() {
-                            match s.buy(*w) {
-                                Ok(()) => {
-                                    if !s.wearing(*w) {
-                                        s.wear(*w);
-                                    }
-                                    s.audio.play("buy");
-                                }
-                                Err(e) => s.toast(t("Nejde to"), e),
-                            }
+                    if let Some(r) = w.reward() {
+                        if button_sized(ui, t("Hrát"), Kind::Green, vec2(180.0, 38.0), 16.0).clicked() {
+                            go = Some(Go::Play { id: r.1.into(), lan: false });
                             keep = false;
                         }
-                    });
+                    } else {
+                        ui.add_enabled_ui(s.profile.goxy >= w.price(), |ui| {
+                            if button_sized(ui, t("Vzít a obléct"), Kind::Green, vec2(180.0, 38.0), 16.0).clicked() {
+                                match s.buy(*w) {
+                                    Ok(()) => {
+                                        if !s.wearing(*w) {
+                                            s.wear(*w);
+                                        }
+                                        s.audio.play("buy");
+                                    }
+                                    Err(e) => s.toast(t("Nejde to"), e),
+                                }
+                                keep = false;
+                            }
+                        });
+                    }
                     if button_sized(ui, t("Zavřít"), Kind::Plain, vec2(130.0, 38.0), 16.0).clicked() {
                         keep = false;
                     }

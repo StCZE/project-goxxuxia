@@ -7,6 +7,7 @@ use crate::drive::{self, Drive};
 use crate::math::CF;
 use crate::net::{C2S, ClientConn, S2C, unpack_quat};
 use crate::physics::Physics;
+use crate::weather;
 use glam::Vec3;
 use std::collections::{HashMap, VecDeque};
 
@@ -74,6 +75,8 @@ pub struct GameClient {
     send_acc: f32,
     ping_acc: f32,
     ping_sent: Option<(u32, std::time::Instant)>,
+    /// O kolik hodin se hodiny ve hře rozešly se serverem; dorovnává se po troškách.
+    clock_off: f64,
 }
 
 impl GameClient {
@@ -103,6 +106,7 @@ impl GameClient {
             send_acc: 0.0,
             ping_acc: 0.0,
             ping_sent: None,
+            clock_off: 0.0,
         })
     }
     pub fn send(&self, m: &C2S) {
@@ -182,6 +186,16 @@ impl GameClient {
                         if let Some(w) = who {
                             self.seats.insert(*w, id);
                         }
+                    }
+                    if let (Prop::ClockTime, Value::Num(to)) = (p, &v) {
+                        // Běžící hodiny posouvá klient sám, server ho jen občas srovná.
+                        let l = self.dm.get(id).map_or((0.0, 0.0), |l| (l.num(Prop::DayLength), l.num(Prop::ClockTime) as f64));
+                        let off = weather::between(l.1, *to);
+                        if l.0 > 0.0 && off.abs() < 0.5 {
+                            self.clock_off = off;
+                            continue;
+                        }
+                        self.clock_off = 0.0;
                     }
                     let _ = self.dm.set(id, p, v);
                 }
@@ -335,7 +349,7 @@ impl GameClient {
             if self.changes.iter().any(|c| matches!(c, Change::Parent(_) | Change::Removed(_) | Change::Prop(_, Prop::MaxSpeed | Prop::Torque | Prop::TurnSpeed))) {
                 d.refresh(&self.dm);
             }
-            let gravity = self.dm.get(self.dm.workspace()).map_or(196.2, |w| w.num(Prop::Gravity));
+            let gravity = self.phys.gravity_at(&self.dm, d.cf.p);
             let steps = (dt / (1.0 / 90.0)).ceil().clamp(1.0, 12.0);
             for _ in 0..steps as u32 {
                 d.step(&self.dm, &self.phys, input.throttle, input.steer, gravity, dt.min(0.12) / steps);
@@ -369,7 +383,11 @@ impl GameClient {
         self.receive();
         self.interpolate(dt);
         self.changes = std::mem::take(&mut self.dm.changes);
+        let fix = self.clock_off * (dt as f64 * 1.5).min(1.0);
+        self.clock_off -= fix;
+        weather::turn_clock(&mut self.dm, dt as f64, fix);
         self.phys.time = self.clock;
+        self.phys.ease_sea(&self.dm, dt);
         self.phys.sync(&self.dm, &self.changes);
         self.phys.refresh_queries();
 
@@ -377,7 +395,7 @@ impl GameClient {
         let me = self.me.unwrap_or(0);
         let seated = self.ride(me, dt, input);
         let hum = self.humanoid(me).map(|h| (h.num(Prop::Health), h.num(Prop::WalkSpeed), h.num(Prop::JumpPower)));
-        let gravity = self.dm.get(self.dm.workspace()).map(|w| w.num(Prop::Gravity)).unwrap_or(196.2);
+        let gravity = self.ctl.as_ref().map_or(196.2, |c| self.phys.gravity_at(&self.dm, c.root().p));
         if let (Some(c), Some((hp, speed, jump))) = (&mut self.ctl, hum) {
             (c.walk_speed, c.jump_power, c.gravity) = (speed, jump, gravity);
             if hp <= 0.0 {

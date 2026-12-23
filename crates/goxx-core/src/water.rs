@@ -15,9 +15,10 @@ pub struct Sea {
 }
 
 impl Sea {
-    pub fn of(dm: &Dm) -> Option<Sea> {
+    /// `rough` = kolikrát jsou vlny kvůli počasí vyšší (viz [`crate::weather::Weather::roughness`]).
+    pub fn of(dm: &Dm, rough: f32) -> Option<Sea> {
         let t = dm.get(dm.service(Class::Terrain)).filter(|t| t.bool(Prop::WaterEnabled))?;
-        Some(Sea { level: t.num(Prop::WaterLevel), size: t.num(Prop::WaveSize).clamp(0.0, 10.0), speed: t.num(Prop::WaveSpeed).clamp(0.0, 5.0) })
+        Some(Sea { level: t.num(Prop::WaterLevel), size: (t.num(Prop::WaveSize) * rough).clamp(0.0, 10.0), speed: t.num(Prop::WaveSpeed).clamp(0.0, 5.0) })
     }
     /// Výška hladiny v místě a čase (sekundy serveru).
     pub fn height(&self, x: f32, z: f32, time: f32) -> f32 {

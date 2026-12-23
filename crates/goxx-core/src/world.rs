@@ -8,6 +8,7 @@ use crate::math::{CF, Rng};
 use crate::net::{CharMsg, InstMsg, S2C, pack_quat};
 use crate::physics::{Physics, ROOT_HEIGHT};
 use crate::terrain::Terrain;
+use crate::weather;
 use glam::Vec3;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 
@@ -82,6 +83,10 @@ pub struct World {
     pub first_land: Terrain,
     /// Díly, kterými pohnul skript; pošlou se s časem kvůli interpolaci.
     pub script_moved: Vec<Id>,
+    /// Hodiny ve hře při minulém kroku, kdy se naposledy poslaly a kdy se samo změní počasí.
+    last_clock: f64,
+    clock_sent: f64,
+    weather_at: Option<f64>,
 }
 
 const RESPAWN_DELAY: f64 = 3.0;
@@ -108,6 +113,9 @@ impl World {
             friend_asks: HashSet::new(),
             known: HashSet::new(),
             script_moved: vec![],
+            last_clock: clock_of(&dm),
+            clock_sent: 0.0,
+            weather_at: None,
             sent: dm.terrain.clone(),
             first_land: dm.terrain.clone(),
             dm: {
@@ -132,6 +140,39 @@ impl World {
     pub fn info(&mut self, l: Level, s: impl Into<String>) {
         if self.log.len() < 2000 {
             self.log.push((l, s.into()));
+        }
+    }
+
+    /// Hodiny, východ a západ slunce a střídání počasí.
+    fn run_sky(&mut self, dt: f64) {
+        let id = self.dm.service(Class::Lighting);
+        weather::turn_clock(&mut self.dm, dt, 0.0);
+        let now = clock_of(&self.dm);
+        let old = std::mem::replace(&mut self.last_clock, now);
+        for (mark, ev) in [(6.0, "Sunrise"), (18.0, "Sunset")] {
+            if weather::passed(old, now, mark) {
+                self.emit(id, ev, vec![]);
+            }
+        }
+        let Some(l) = self.dm.get(id) else { return };
+        let (day, every, kind) = (l.num(Prop::DayLength), l.num(Prop::WeatherMinutes) as f64, l.enumv(Prop::Weather));
+        if day > 0.0 && self.time - self.clock_sent > 5.0 {
+            self.clock_sent = self.time;
+            self.dm.changes.push(Change::Prop(id, Prop::ClockTime));
+        }
+        if every <= 0.0 {
+            self.weather_at = None;
+            return;
+        }
+        let wait = every.max(0.1) * 60.0 * self.rng.range(0.7, 1.3) as f64;
+        // Když autor čekání zkrátí, neplatí už to staré.
+        let due = *self.weather_at.get_or_insert(self.time + wait);
+        if due > self.time + every.max(0.1) * 60.0 * 1.3 {
+            self.weather_at = Some(self.time + wait);
+        } else if self.time >= due {
+            self.weather_at = Some(self.time + wait);
+            let next = weather::next_weather(kind, &mut self.rng);
+            let _ = self.dm.set(id, Prop::Weather, Value::Enum(next));
         }
     }
 
@@ -522,6 +563,10 @@ impl World {
                     if self.wanted.contains(&(id, "Changed")) {
                         self.emit(id, "Changed", vec![Arg::Str(p.name().into())]);
                     }
+                    if p == Prop::Weather {
+                        let name = self.dm.get(id).map_or("", |i| i.enum_name(p));
+                        self.emit(id, "WeatherChanged", vec![Arg::Str(name.into())]);
+                    }
                     if p == Prop::Health {
                         let Some(i) = self.dm.get(id) else { continue };
                         let hp = i.num(Prop::Health);
@@ -576,6 +621,7 @@ impl World {
     pub fn tick(&mut self, dt: f32) {
         self.time += dt as f64;
         let time = self.time;
+        self.run_sky(dt as f64);
         for i in (0..self.tweens.len()).rev() {
             let t = &self.tweens[i];
             let k = ((time - t.start) / t.dur).clamp(0.0, 1.0) as f32;
@@ -803,6 +849,13 @@ impl World {
             })
             .collect();
         S2C::Motion { time: self.time as f32, parts, chars }
+    }
+}
+
+fn clock_of(dm: &Dm) -> f64 {
+    match dm.get(dm.service(Class::Lighting)).and_then(|l| l.get(Prop::ClockTime)) {
+        Some(Value::Num(n)) => *n,
+        _ => 12.0,
     }
 }
 

@@ -12,6 +12,12 @@ The program isn't digitally signed, so Windows may show a blue "Windows protecte
 
 Your profile, your own games and your progress are stored in the `userdata` folder next to the program.
 
+### Updates
+
+From version 0.3.0 on, the game can update itself. At most once a day it asks GitHub whether there is a newer version. If there is one, a window shows what's new, and nothing is downloaded until you press **Update**. The check sends nothing about you beyond what any web request does, such as your IP address, and you can turn it off in Settings.
+
+Every update carries the author's signature. The game refuses a file that is unsigned, altered or incomplete, and an older version too. Your `userdata` folder stays untouched. If the new version doesn't start, the previous one comes back by itself.
+
 The program picks up the language of Windows on first start. To switch it, use the welcome window, the Settings page or Esc → Settings in a game.
 
 ### Building from source
@@ -28,11 +34,12 @@ The finished program is `target\release\goxxuxia.exe`. You can copy it anywhere.
 
 | Part | Contents |
 | --- | --- |
-| Home pages | Games, catalog, avatar, profile with badges, friends, create, network play, settings |
+| Home pages | Games, catalog with 59 items to wear, avatar, profile with badges, friends, create, network play, settings |
 | Games | Seven built-in games, listed below |
 | In-game menu (Esc) | Players, settings, report, help, recording |
 | Terrain and water | Smooth terrain you can dig and build, a sea with waves, swimming, boats, and objects that float or sink depending on their material |
-| Studio | Home, Model, Terrain and View tabs, object list, explorer, properties, rotation rings, terrain brushes, command bar, script editor, play testing, undo |
+| Sky and weather | Day and night, rain, storm, snow, fog and sandstorm, the same for all players; it doesn't rain under a roof |
+| Studio | Home, Model, Terrain, World and View tabs, object list, explorer, properties, rotation rings, terrain brushes, command bar, script editor, play testing, undo |
 | Chat filter | Masks swear words in 16 languages, repeated swearing turns chat off, see below |
 | Languages | Czech and 15 others, see below |
 | Currency | Gox, earned from badges and the daily reward. Nothing can be bought with real money. |
@@ -182,6 +189,24 @@ end)
 | `player:PointAt(position, text)` | an arrow to a target with the distance; call it without a position to hide it |
 | `game:FilterText(text)` | returns the text with swear words masked |
 
+### Sky, weather and gravity
+
+In the Studio, all of this is on the **World** tab. These are properties and events of `game.Lighting` unless stated otherwise.
+
+| Lua | What it does |
+| --- | --- |
+| `ClockTime`, `DayLength` | time of day from 0 to 24, and how many minutes a full day takes; 0 = time stands still |
+| `Sunrise`, `Sunset` | events at 6:00 and 18:00, handy for lamps |
+| `Weather` | `Clear`, `Cloudy`, `Rain`, `Storm`, `Snow`, `Fog` or `Sandstorm`; the change is gradual |
+| `WeatherPower`, `Wind` | strength from 0 to 1, direction and speed of the wind as a `Vector3` |
+| `WeatherMinutes` | after how many minutes the weather changes by itself, 0 = never |
+| `WeatherChanged(name)` | event fired when the weather changes |
+| `SunSize`, `SunColor`, `MoonSize`, `Stars` | look of the sun, moon and stars |
+| `workspace.Gravity` | gravity of the whole world, 196.2 on Earth; a negative value pulls upward |
+| `GravityZone` | a part with its own `Gravity` for everything inside it |
+
+You can add your own sky picture on the World tab: a PNG or JPG that is twice as wide as it is tall. The Studio asks for its author and license, and players see both in the in-game help. The program can't check the license, so only use pictures you have the right to use.
+
 ### Terrain and water
 
 | Lua | What it does |
@@ -194,7 +219,6 @@ end)
 | `Terrain.WaterEnabled`, `WaterLevel`, `WaterColor`, `WaterTransparency`, `WaveSize`, `WaveSpeed` | the sea |
 | `workspace:GetWaterHeight(point)` | water level above the point, or `nil` |
 | `workspace:Explode(point, radius, force, true)` | an explosion that leaves a crater in the terrain |
-| `workspace.Gravity` | gravity, 196.2 on Earth |
 | `part.Density` | density compared to water, below 1 it floats; 0 = by material |
 | `seat.Floats = true` on a `VehicleSeat` | turns the model into a boat |
 
@@ -211,6 +235,7 @@ crates/goxx-core     data model, physics, scripting, networking, server
 crates/goxx-client   window: rendering, pages, game, Studio
 crates/goxx-client/lang   translations, one JSON file per language
 crates/goxx-server   standalone server and game builder
+crates/goxx-update   updates: signature, download, swapping files; tool for signing releases
 places/src           sources of the built-in games in Lua
 places               built games
 ```
@@ -238,6 +263,26 @@ After changing the source of a game, build the games again:
 ```powershell
 cargo run -p goxx-server -- build places/src/namesti.lua places/src/ostrovy.lua places/src/veze.lua places/src/tovarna.lua places/src/katastrofy.lua places/src/pizzerie.lua places/src/zombici.lua --out places
 ```
+
+### Signing a release
+
+The game only installs updates signed with a private key that never leaves its owner's computer. The key is created once. It is saved to `goxxuxia-klic` in the user's home folder, and its public part goes to `crates/goxx-client/update-key.pub`:
+
+```powershell
+cargo run -p goxx-update -- novy-klic
+```
+
+Back the key up. Without it, versions that are already out can never be updated again. If `update-key.pub` is empty, updates are switched off. When the ZIP is ready, sign it:
+
+```powershell
+cargo run -p goxx-update -- podepsat goxxuxia-0.3.0-windows-x64.zip 0.3.0 news.json
+```
+
+If the key is only on a USB drive, set the `GOXX_KLIC` environment variable to the path of the key file first.
+
+The file `news.json` holds the release notes by language code, for example `{"en": "…", "cs": "…"}`. Upload the resulting `update.txt` to the release next to the ZIP. The tag of the release has to be the bare version number, such as `0.3.0`.
+
+### Screenshots
 
 The client can take a screenshot without any clicking, for example `goxxuxia.exe --play veze --lang en --wait 3 --shot screenshot.png`.
 

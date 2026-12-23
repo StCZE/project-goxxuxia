@@ -28,7 +28,7 @@ macro_rules! named_enum {
 named_enum!(Class {
     DataModel, Workspace, Players, Lighting, ReplicatedStorage, ServerStorage,
     ServerScriptService, StarterPack, RunService, Teams, Terrain, Debris,
-    Part, SpawnLocation, TrussPart, Seat, VehicleSeat, Model, Folder, Script, Tool,
+    Part, SpawnLocation, TrussPart, Seat, VehicleSeat, GravityZone, Model, Folder, Script, Tool,
     PointLight, ParticleEmitter, BillboardGui, SurfaceGui, Hint, Sound, ClickDetector,
     Humanoid, Player, Team,
     BoolValue, IntValue, NumberValue, StringValue,
@@ -45,6 +45,8 @@ named_enum!(Prop {
     Team, Occupant, MaxSpeed, Torque, TurnSpeed, Face,
     Density, Floats, WaterEnabled, WaterLevel, WaterColor, WaterTransparency, WaveSize, WaveSpeed, GrassBlades,
     Emote, Outfit,
+    DayLength, SunSize, SunColor, MoonSize, Stars, SkyImage, SkyAuthor, SkyLicense,
+    Weather, WeatherPower, WeatherMinutes, Wind,
 });
 
 pub const MATERIALS: &[&str] = &[
@@ -57,7 +59,7 @@ pub const PARTICLE_STYLES: &[&str] = &["Fire", "Smoke", "Sparkles"];
 pub const SOUNDS: &[&str] = &[
     "click", "coin", "jump", "land", "hit", "boom", "win", "lose", "swing", "pop", "buy",
     "checkpoint", "spring", "alarm", "death", "notify", "engine", "horn", "sizzle", "bell",
-    "splash", "dig",
+    "splash", "dig", "rain", "wind", "thunder",
 ];
 
 impl Prop {
@@ -69,6 +71,8 @@ impl Prop {
             Prop::Style => PARTICLE_STYLES,
             Prop::Face => FACES,
             Prop::SoundId => SOUNDS,
+            Prop::Weather => crate::weather::WEATHERS,
+            Prop::SkyLicense => crate::weather::LICENSES,
             _ => &[],
         }
     }
@@ -107,7 +111,7 @@ fn enum_of(p: Prop, name: &str) -> Value {
 
 impl Class {
     pub fn is_part(self) -> bool {
-        matches!(self, Class::Part | Class::SpawnLocation | Class::TrussPart | Class::Seat | Class::VehicleSeat)
+        matches!(self, Class::Part | Class::SpawnLocation | Class::TrussPart | Class::Seat | Class::VehicleSeat | Class::GravityZone)
     }
     pub fn is_seat(self) -> bool {
         matches!(self, Class::Seat | Class::VehicleSeat)
@@ -170,6 +174,21 @@ fn build_defaults(c: Class) -> Vec<(Prop, Value)> {
             (P::SkyTop, Color(rgb(0x3A78C8))),
             (P::SkyHorizon, Color(rgb(0xBFDDF2))),
             (P::Clouds, Num(0.5)),
+            // Kolik minut trvá celý den; 0 = čas stojí.
+            (P::DayLength, Num(0.0)),
+            (P::SunSize, Num(1.0)),
+            (P::SunColor, Color([1.0; 3])),
+            (P::MoonSize, Num(1.0)),
+            (P::Stars, Num(1.0)),
+            // Panorama jako text (JPEG nebo PNG v base64); prázdné = vypočítaná obloha.
+            (P::SkyImage, Str(String::new())),
+            (P::SkyAuthor, Str(String::new())),
+            (P::SkyLicense, Enum(0)),
+            (P::Weather, Enum(0)),
+            (P::WeatherPower, Num(0.7)),
+            // Po kolika minutách se počasí samo změní; 0 = nemění se.
+            (P::WeatherMinutes, Num(0.0)),
+            (P::Wind, V3(Vec3::ZERO)),
         ],
         Class::Part => part(Vec3::new(4.0, 1.0, 2.0), 0xA3A2A5, "Plastic"),
         Class::SpawnLocation => {
@@ -180,6 +199,20 @@ fn build_defaults(c: Class) -> Vec<(Prop, Value)> {
                     *x = Bool(true);
                 }
             }
+            v
+        }
+        // Uvnitř platí vlastní gravitace. Ve hře se dá schovat průhledností 1.
+        Class::GravityZone => {
+            let mut v = part(Vec3::new(20.0, 20.0, 20.0), 0x8E7BE0, "SmoothPlastic");
+            for (p, x) in v.iter_mut() {
+                match p {
+                    P::Anchored => *x = Bool(true),
+                    P::CanCollide | P::CastShadow => *x = Bool(false),
+                    P::Transparency => *x = Num(0.8),
+                    _ => {}
+                }
+            }
+            v.push((P::Gravity, Num(40.0)));
             v
         }
         Class::TrussPart => {

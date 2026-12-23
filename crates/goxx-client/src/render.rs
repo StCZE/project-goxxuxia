@@ -2,10 +2,11 @@
 
 use crate::land::{LandChunk, LandPipes, Pool, SeaView};
 use crate::mesh::{MESHES, Mesh, Vertex, build};
+use crate::sky::{Mood, Pano};
 use bytemuck::{Pod, Zeroable};
 use eframe::egui_wgpu::RenderState;
 use eframe::wgpu::{self, util::DeviceExt};
-use goxx_core::{CF, Mat4, Vec3, vec3};
+use goxx_core::{CF, Mat4, Vec2, Vec3, vec3};
 use std::sync::Arc;
 
 pub const HDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
@@ -100,9 +101,11 @@ impl Camera {
 }
 
 /// Osvětlení a obloha.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct Env {
     pub clock: f32,
+    /// Běží ve hře den? Podle toho se v noci stmívá i obrázek oblohy.
+    pub runs: bool,
     pub brightness: f32,
     pub ambient: [f32; 3],
     pub fog: [f32; 3],
@@ -110,6 +113,17 @@ pub struct Env {
     pub sky_top: [f32; 3],
     pub sky_hor: [f32; 3],
     pub clouds: f32,
+    /// Velikost kotouče slunce a měsíce (1 = běžná) a barva slunce.
+    pub sun: f32,
+    pub sun_color: [f32; 3],
+    pub moon: f32,
+    pub stars: f32,
+    pub mood: Mood,
+    /// Kam vítr odnesl mraky.
+    pub drift: Vec2,
+    /// Záblesk blesku 0..1.
+    pub flash: f32,
+    pub pano: Option<Arc<Pano>>,
     /// Jednobarevné pozadí (portréty postav).
     pub background: Option<[f32; 3]>,
 }
@@ -117,6 +131,7 @@ impl Default for Env {
     fn default() -> Self {
         Env {
             clock: 14.0,
+            runs: false,
             brightness: 1.0,
             ambient: [0.5, 0.53, 0.56],
             fog: [0.77, 0.86, 0.94],
@@ -124,6 +139,14 @@ impl Default for Env {
             sky_top: [0.23, 0.47, 0.78],
             sky_hor: [0.75, 0.87, 0.95],
             clouds: 0.5,
+            sun: 1.0,
+            sun_color: [1.0; 3],
+            moon: 1.0,
+            stars: 1.0,
+            mood: Mood::default(),
+            drift: Vec2::ZERO,
+            flash: 0.0,
+            pano: None,
             background: None,
         }
     }
@@ -171,7 +194,7 @@ impl Frame {
 struct Globals {
     vp: [[f32; 4]; 4],
     inv_vp: [[f32; 4]; 4],
-    light_vp: [[[f32; 4]; 4]; 2],
+    light_vp: [[[f32; 4]; 4]; 3],
     cam: [f32; 4],
     right: [f32; 4],
     up: [f32; 4],
@@ -187,6 +210,13 @@ struct Globals {
     sea_color: [f32; 4],
     under: [f32; 4],
     view: [f32; 4],
+    sun_at: [f32; 4],
+    moon_at: [f32; 4],
+    sun_tint: [f32; 4],
+    weather: [f32; 4],
+    wind: [f32; 4],
+    pano: [f32; 4],
+    drops: [[f32; 4]; 3],
     lights: [[[f32; 4]; 2]; MAX_LIGHTS],
 }
 
@@ -214,10 +244,16 @@ pub struct Renderer {
     globals: wgpu::Buffer,
     bg_globals: wgpu::BindGroup,
     bg_shadow: wgpu::BindGroup,
-    shadow_views: [wgpu::TextureView; 2],
+    shadow_views: [wgpu::TextureView; 3],
+    l_shadow: wgpu::BindGroupLayout,
+    shadow_all: wgpu::TextureView,
+    smp_shadow: wgpu::Sampler,
+    smp_pano: wgpu::Sampler,
+    pano: Option<Arc<Pano>>,
+    drop: wgpu::RenderPipeline,
     part: wgpu::RenderPipeline,
     part_clear: wgpu::RenderPipeline,
-    shadow: [wgpu::RenderPipeline; 2],
+    shadow: [wgpu::RenderPipeline; 3],
     flat: wgpu::RenderPipeline,
     sky: wgpu::RenderPipeline,
     particle: wgpu::RenderPipeline,
@@ -240,6 +276,8 @@ pub struct Renderer {
     glyphs_cap: u64,
     pub shadows: bool,
     pub grass: bool,
+    /// Kolik kapek a vloček kreslit: 0 žádné, 1 méně, 2 všechny.
+    pub effects: u8,
     start: std::time::Instant,
 }
 
@@ -354,8 +392,10 @@ impl Renderer {
         let l_shadow = d.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: None,
             entries: &[
-                tex(0, wgpu::TextureSampleType::Depth, wgpu::TextureViewDimension::D2Array),
-                smp_entry(1, wgpu::SamplerBindingType::Comparison),
+                wgpu::BindGroupLayoutEntry { visibility: VISIBLE, ..tex(0, wgpu::TextureSampleType::Depth, wgpu::TextureViewDimension::D2Array) },
+                wgpu::BindGroupLayoutEntry { visibility: VISIBLE, ..smp_entry(1, wgpu::SamplerBindingType::Comparison) },
+                tex(2, wgpu::TextureSampleType::Float { filterable: true }, wgpu::TextureViewDimension::D2),
+                smp_entry(3, wgpu::SamplerBindingType::Filtering),
             ],
         });
         let float = wgpu::TextureSampleType::Float { filterable: true };
@@ -369,7 +409,7 @@ impl Renderer {
         });
         let shadow_tex = d.create_texture(&wgpu::TextureDescriptor {
             label: Some("stiny"),
-            size: wgpu::Extent3d { width: SHADOW_SIZE, height: SHADOW_SIZE, depth_or_array_layers: 2 },
+            size: wgpu::Extent3d { width: SHADOW_SIZE, height: SHADOW_SIZE, depth_or_array_layers: 3 },
             mip_level_count: 1,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
@@ -377,7 +417,7 @@ impl Renderer {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         });
-        let shadow_views = [0, 1].map(|l| {
+        let shadow_views = [0, 1, 2].map(|l| {
             shadow_tex.create_view(&wgpu::TextureViewDescriptor {
                 dimension: Some(wgpu::TextureViewDimension::D2),
                 base_array_layer: l,
@@ -404,14 +444,14 @@ impl Renderer {
             layout: &l_globals,
             entries: &[wgpu::BindGroupEntry { binding: 0, resource: globals.as_entire_binding() }],
         });
-        let bg_shadow = d.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: None,
-            layout: &l_shadow,
-            entries: &[
-                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&shadow_all) },
-                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&smp_shadow) },
-            ],
+        let smp_pano = d.create_sampler(&wgpu::SamplerDescriptor {
+            address_mode_u: wgpu::AddressMode::Repeat,
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            ..Default::default()
         });
+        let none_pano = texture(d, 1, 1, wgpu::TextureFormat::Rgba8UnormSrgb, 1, wgpu::TextureUsages::TEXTURE_BINDING).1;
+        let bg_shadow = shadow_group(d, &l_shadow, &shadow_all, &smp_shadow, &none_pano, &smp_pano);
         let layout = |l: &[Option<&wgpu::BindGroupLayout>]| {
             d.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: None, bind_group_layouts: l, immediate_size: 0 })
         };
@@ -449,19 +489,20 @@ impl Renderer {
             base("pruhledne", "vs_part", Some("fs_part"), &geo, alpha, Some((false, less, none)), true),
             base("obloha", "vs_sky", Some("fs_sky"), &[], None, Some((false, wgpu::CompareFunction::LessEqual, none)), false),
             base("castice", "vs_particle", Some("fs_particle"), &[Some(PARTICLE_LAYOUT)], Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING), Some((false, less, none)), false),
+            base("dest", "vs_drop", Some("fs_drop"), &[], Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING), Some((false, less, none)), false),
             Pipe { layout: &pl_text, module: &glyph, ..base("napisy", "vs_text", Some("fs_text"), &[Some(TEXT_LAYOUT)], alpha, Some((false, less, none)), false) },
         ];
         let at_once = rs.adapter.get_info().backend != wgpu::Backend::Gl;
         let by_hand = !rs.adapter.get_downlevel_capabilities().flags.contains(wgpu::DownlevelFlags::READ_ONLY_DEPTH_STENCIL);
         let make_land = || LandPipes::new(d, &rs.queue, &l_globals, &l_shadow, at_once, by_hand);
-        let (land, [part, part_clear, sky, particle, text]) = std::thread::scope(|t| {
+        let (land, [part, part_clear, sky, particle, drop, text]) = std::thread::scope(|t| {
             let land = at_once.then(|| t.spawn(make_land));
             let pipes = pipelines(d, at_once, list);
             (land.map_or_else(make_land, |l| l.join().unwrap()), pipes)
         });
         let bias = wgpu::DepthBiasState { constant: 1, slope_scale: 1.5, clamp: 0.0 };
         let dark = |vs, bias| Pipe { layout: &pl_shadow, samples: 1, ..base("stin", vs, None, &geo, None, Some((true, less, bias)), false) };
-        let [s0, s1, flat] = pipelines(d, at_once, [dark("vs_shadow0", bias), dark("vs_shadow1", bias), dark("vs_part", none)]);
+        let [s0, s1, s2, flat] = pipelines(d, at_once, [dark("vs_shadow0", bias), dark("vs_shadow1", bias), dark("vs_shadow2", bias), dark("vs_part", none)]);
         let pp = |label, fs, format, blend| {
             pipeline(
                 d,
@@ -514,9 +555,15 @@ impl Renderer {
             bg_globals,
             bg_shadow,
             shadow_views,
+            l_shadow,
+            shadow_all,
+            smp_shadow,
+            smp_pano,
+            pano: None,
+            drop,
             part,
             part_clear,
-            shadow: [s0, s1],
+            shadow: [s0, s1, s2],
             flat,
             sky,
             particle,
@@ -539,6 +586,7 @@ impl Renderer {
             glyphs_cap: parts_cap,
             shadows: true,
             grass: true,
+            effects: 2,
             start: std::time::Instant::now(),
             rs,
         }
@@ -591,23 +639,28 @@ impl Renderer {
         t.egui_id = Some(id);
     }
 
+    fn upload(&self, p: &Pano) -> wgpu::TextureView {
+        use wgpu::TextureUsages as U;
+        let (w, h) = p.size;
+        let (t, v) = texture(&self.rs.device, w, h, wgpu::TextureFormat::Rgba8UnormSrgb, 1, U::TEXTURE_BINDING | U::COPY_DST);
+        self.rs.queue.write_texture(
+            t.as_image_copy(),
+            &p.rgba,
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(w * 4), rows_per_image: Some(h) },
+            wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
+        );
+        v
+    }
+
     pub fn draw(&mut self, t: &Target, cam: &Camera, env: &Env, f: &mut Frame) {
         let (d, q) = (self.rs.device.clone(), self.rs.queue.clone());
         let aspect = t.size.0 as f32 / t.size.1 as f32;
         let vp = cam.view_proj(aspect);
         let eye = cam.cf.p;
 
-        // Slunce obíhá podle hodin; v noci svítí slabě měsíc z opačné strany.
-        let a = (env.clock.rem_euclid(24.0) - 6.0) / 12.0 * std::f32::consts::PI;
-        let sun = vec3(a.cos() * 0.8, a.sin(), -0.45).normalize();
-        let night = 1.0 - ((sun.y + 0.12) / 0.2).clamp(0.0, 1.0);
-        let dir = if night > 0.5 { vec3(-sun.x, sun.y.abs().max(0.45), 0.5).normalize() } else { sun.with_y(sun.y.max(0.14)).normalize() };
-        // Nízké slunce obarví obzor doteplova.
-        let glow = ((0.34 - sun.y.abs()) / 0.30).clamp(0.0, 1.0) * (1.0 - night);
-        let warm = (1.0 - sun.y / 0.5).clamp(0.0, 1.0);
-        let day = [1.0, 0.95 - 0.22 * warm, 0.86 - 0.42 * warm];
-        let sc: [f32; 3] = if night > 0.5 { [0.42, 0.52, 0.78] } else { day };
-        let power = env.brightness * if night > 0.5 { 0.42 } else { 1.0 - 0.25 * glow };
+        let l = env.light();
+        let mood = &env.mood;
+        let (dir, power, sc, night) = (l.dir, l.power, l.color, l.night);
 
         f.lights.sort_by(|a, b| (a.pos.distance_squared(eye) - a.range * a.range).total_cmp(&(b.pos.distance_squared(eye) - b.range * b.range)));
         f.lights.truncate(MAX_LIGHTS);
@@ -616,14 +669,32 @@ impl Renderer {
             *s = [[l.pos.x, l.pos.y, l.pos.z, l.range], [l.color[0], l.color[1], l.color[2], 0.0]];
         }
         let v4 = |c: [f32; 3], w: f32| [c[0], c[1], c[2], w];
-        let light_vp = [(eye + cam.cf.look() * 22.0, 42.0), (eye + cam.cf.look() * 90.0, 190.0)].map(|(c, r): (Vec3, f32)| {
+        // Přichycení na mřížku texelů, aby se stíny při pohybu kamery netřepaly.
+        let from = |dir: Vec3, c: Vec3, r: f32| {
             let view = CF::look_at(dir * 400.0, Vec3::ZERO).inverse();
-            // Přichycení na mřížku texelů, aby se stíny při pohybu kamery netřepaly.
             let texel = 2.0 * r / SHADOW_SIZE as f32;
             let p = view.point(c);
             let (x, y) = ((p.x / texel).round() * texel, (p.y / texel).round() * texel);
             goxx_core::glam::camera::rh::proj::directx::orthographic(x - r, x + r, y - r, y + r, -p.z - 500.0, -p.z + 500.0) * view.mat4(Vec3::ONE)
-        });
+        };
+        // Déšť padá šikmo podle větru. Mapa se dívá stejným směrem, aby pod střechou nepršelo ani nebylo mokro.
+        let wind = mood.wind.with_y(0.0);
+        let blown = |fall: f32, push: f32| (wind * push).clamp_length_max(fall * 0.9) - Vec3::Y * fall;
+        let (rain, snow) = (blown(64.0, 1.0), blown(9.5, 0.6));
+        let effects = [0.0, 0.4, 1.0][self.effects.min(2) as usize];
+        let drops = [(rain, mood.rain), (snow, mood.snow), (vec3(wind.x, -2.5, wind.z) * 1.4, mood.sand)];
+        let covered = env.background.is_none() && (mood.rain.max(mood.snow) > 0.0 || mood.wet.max(mood.white) > 0.01);
+        let light_vp = [
+            from(dir, eye + cam.cf.look() * 22.0, 42.0),
+            from(dir, eye + cam.cf.look() * 90.0, 190.0),
+            from(-if mood.snow > mood.rain || mood.white > mood.wet { snow } else { rain }.normalize(), eye + cam.cf.look().with_y(0.0) * 55.0, 115.0),
+        ];
+        // Obrázek oblohy se nahraje, jen když se změnil.
+        if let Some(p) = env.pano.as_ref().filter(|p| self.pano.as_ref().is_none_or(|o| !Arc::ptr_eq(o, p))) {
+            self.pano = Some(p.clone());
+            let v = self.upload(p);
+            self.bg_shadow = shadow_group(&d, &self.l_shadow, &self.shadow_all, &self.smp_shadow, &v, &self.smp_pano);
+        }
         let g = Globals {
             vp: vp.to_cols_array_2d(),
             inv_vp: vp.inverse().to_cols_array_2d(),
@@ -633,12 +704,13 @@ impl Renderer {
             up: v4(cam.cf.up().to_array(), 0.0),
             sun_dir: v4(dir.to_array(), power),
             sun_color: v4(sc, night),
-            ambient: v4(lin(env.ambient).map(|c| c * 2.1 * (1.0 - 0.35 * night)), 0.0),
-            sky_top: v4(lin(env.sky_top), 0.0),
-            sky_hor: v4(lin(env.sky_hor), env.clouds),
-            fog: v4(lin(env.fog), env.fog_end.max(10.0)),
+            ambient: v4(l.ambient, 0.0),
+            sky_top: v4(l.top, 0.0),
+            // Na obrázku oblohy už mraky jsou, další přidá jen počasí.
+            sky_hor: v4(l.hor, if env.pano.is_some() { -0.6 } else { env.clouds }),
+            fog: v4(l.fog, l.fog_end),
             bg: env.background.map(|b| v4(lin(b), 1.0)).unwrap_or([0.0; 4]),
-            params: [f.lights.len() as f32, self.shadows as u8 as f32, glow, 0.0],
+            params: [f.lights.len() as f32, self.shadows as u8 as f32, l.glow, covered as u8 as f32],
             sea: f.sea.map_or([-1e9, 0.0, 0.0, 0.0], |s| [s.level, s.waves, s.phase, 1.0]),
             sea_color: f.sea.map_or([0.0; 4], |s| s.color),
             under: f.under.map_or([0.0; 4], |u| {
@@ -647,6 +719,13 @@ impl Renderer {
                 [u[0] * k * sc[0], u[1] * k * sc[1], u[2] * k * sc[2], u[3]]
             }),
             view: [t.size.0 as f32, t.size.1 as f32, NEAR, FAR],
+            sun_at: v4(l.sun.to_array(), env.sun),
+            moon_at: v4(l.moon.to_array(), env.moon),
+            sun_tint: v4(env.sun_color, l.stars),
+            weather: [mood.cover, mood.wet, mood.white, env.flash],
+            wind: [wind.x, wind.z, env.drift.x, env.drift.y],
+            pano: [l.pano, mood.sand, 0.0, 0.0],
+            drops: drops.map(|(v, n)| v4(v.to_array(), n)),
             lights,
         };
         q.write_buffer(&self.globals, 0, bytemuck::bytes_of(&g));
@@ -672,6 +751,21 @@ impl Renderer {
             }
             all.push(*i);
         }
+        // Mokro a sníh drží i na průhledné střeše a na hladině bazénu, pod nimi už ne.
+        let roofs = all.len() as u32;
+        let mut lids = vec![];
+        if covered {
+            for (m, i) in f.clear.iter().filter(|c| c.1.at[3] > 0.25) {
+                lids.push((*m as usize, all.len() as u32));
+                all.push(*i);
+            }
+            for p in &f.pools {
+                let cf = CF::yaw(Vec3::new(p.at[0], p.at[1], p.at[2]), (-p.side[1]).atan2(p.side[0]));
+                lids.push((if p.at[3] > 0.5 { Mesh::Cylinder } else { Mesh::Cube } as usize, all.len() as u32));
+                all.push(Inst::new(&cf, vec3(p.side[2] * 2.0, 0.1, p.side[3] * 2.0), [0.0; 3], 0.0));
+            }
+        }
+        debug_assert!(lids.len() as u32 == all.len() as u32 - roofs);
         let bytes: &[u8] = bytemuck::cast_slice(&all);
         if bytes.len() as u64 > self.inst_cap {
             self.inst_cap = (bytes.len() as u64).next_power_of_two();
@@ -718,8 +812,8 @@ impl Renderer {
             p.set_index_buffer(ib.slice(..), wgpu::IndexFormat::Uint32);
             p.draw_indexed(0..*n, 0, r);
         };
-        if self.shadows {
-            for l in 0..2 {
+        {
+            for l in (0..3).filter(|l| if *l == 2 { covered } else { self.shadows }) {
                 let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
                     label: Some("stiny"),
                     color_attachments: &[],
@@ -734,8 +828,13 @@ impl Renderer {
                 p.set_bind_group(0, &self.bg_globals, &[]);
                 p.set_vertex_buffer(1, self.inst.slice(..));
                 for (m, r, s) in &ranges {
-                    if *s {
+                    if *s || l == 2 {
                         draw(&mut p, *m, r.clone());
+                    }
+                }
+                if l == 2 {
+                    for (m, i) in &lids {
+                        draw(&mut p, *m, *i..*i + 1);
                     }
                 }
                 self.land.draw_shadow(&d, &mut p, l, &f.land, eye);
@@ -753,6 +852,13 @@ impl Renderer {
                 p.set_pipeline(&self.particle);
                 p.set_vertex_buffer(0, self.parts.slice(..));
                 p.draw(0..6, 0..f.particles.len() as u32);
+            }
+            if env.background.is_none() && effects > 0.0 && f.under.is_none() {
+                for (k, (_, amount)) in drops.iter().enumerate().filter(|(_, d)| d.1 > 0.01) {
+                    let n = (amount * effects * [16000.0, 8000.0, 5000.0][k]) as u32;
+                    p.set_pipeline(&self.drop);
+                    p.draw(0..6, k as u32 * 20000..k as u32 * 20000 + n);
+                }
             }
         };
         let keep = if water { wgpu::StoreOp::Store } else { wgpu::StoreOp::Discard };
@@ -875,6 +981,19 @@ impl Renderer {
         q.submit([enc.finish()]);
     }
 
+}
+
+fn shadow_group(d: &wgpu::Device, layout: &wgpu::BindGroupLayout, map: &wgpu::TextureView, smp: &wgpu::Sampler, pano: &wgpu::TextureView, tiled: &wgpu::Sampler) -> wgpu::BindGroup {
+    d.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("stiny a obloha"),
+        layout,
+        entries: &[
+            wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(map) },
+            wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(smp) },
+            wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(pano) },
+            wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::Sampler(tiled) },
+        ],
+    })
 }
 
 fn vbuf(d: &wgpu::Device, size: u64) -> wgpu::Buffer {

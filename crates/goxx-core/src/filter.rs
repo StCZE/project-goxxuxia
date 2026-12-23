@@ -404,7 +404,7 @@ mod tests {
             "sukně a kalhoty", "Mandarinka a kurkuma", "pedal to the metal", "He is a fickle cook", "la vuelta en la curva, el pico de la montaña", "je suis en retard avec la bite d'amarrage",
             "Con las papas y la computadora", "Il negozio è qui, la reputazione conta", "Tenho uma computadora e a reputação", "Ég er með sex bækur", "Pikachu píka", "проверка корабля и сабля", "Небо голубое, хлеб свежий",
             "требую учебник", "妈妈的披萨很好吃", "我在体育馆", "パチンコとロマンコメディ", "死ねない戦い", "보지 마세요", "새끼 고양이", "출시 발표", "قطار نيكول", "1455 7001", "A55 a 4.5", "Analýza peněz",
-            "Zmrzlina a smrdí to", "Jebel Ali", "10:15 v 7", "Kokos a kakao", "Mistr Hitchcock", "titanic, sussex, essex", "Kundenservice", "grape drapes", "Pusselbit", "therapist", "skunk", "Můj děda pracuje",
+            "Zmrzlina a smrdí to", "Jebel Ali", "10:15 v 7", "Kokos a kakao", "Mistr Hitchcock", "titanic, sussex, essex", "Kundenservice", "grape drapes", "Pusselbit", "therapist", "skunk", "Můj děda pracuje", "La spada nel fodero",
         ] {
             assert_eq!(f.clean(s), (s.to_string(), 0));
         }

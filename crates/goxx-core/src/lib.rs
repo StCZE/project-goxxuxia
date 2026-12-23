@@ -16,6 +16,7 @@ pub mod script;
 pub mod server;
 pub mod terrain;
 pub mod water;
+pub mod weather;
 pub mod world;
 
 pub use dm::{Change, Class, Dm, Id, Inst, Prop, Value};

@@ -12,6 +12,12 @@ Program není digitálně podepsaný, takže Windows může ukázat modré okno 
 
 Profil, vlastní hry a postup se ukládají do složky `userdata` vedle programu.
 
+### Aktualizace
+
+Od verze 0.3.0 se hra umí aktualizovat sama. Nejvýš jednou denně se zeptá GitHubu, jestli je novější verze. Když je, ukáže okno s novinkami, a dokud nedáš **Aktualizovat**, nic nestahuje. Kontrola o tobě neposílá nic navíc proti běžnému otevření webu (GitHub uvidí třeba IP adresu) a v Nastavení se dá vypnout.
+
+Každá aktualizace má podpis autora. Nepodepsaný, změněný nebo nedostažený soubor i starší verzi hra odmítne. Složka `userdata` zůstane beze změny. Když se nová verze nerozběhne, sama se vrátí ta předchozí.
+
 ### Sestavení ze zdrojů
 
 Potřebuješ Windows, aktuální [Rust](https://rustup.rs) a nástroje Visual Studio C++ Build Tools. První sestavení trvá několik minut.
@@ -26,11 +32,12 @@ Hotový program je potom `target\release\goxxuxia.exe`. Můžeš ho zkopírovat 
 
 | Část | Obsah |
 | --- | --- |
-| Domovské stránky | Hry, katalog, postava, profil s odznaky, přátelé, tvorba, hra v síti, nastavení |
+| Domovské stránky | Hry, katalog s 59 předměty na oblečení, postava, profil s odznaky, přátelé, tvorba, hra v síti, nastavení |
 | Hry | Náměstí Goxxuxia, Perlové ostrovy, Lávová dráha, Továrna na kostky, Přežij katastrofu, Pizzerie U Goxe, Noc zombíků |
 | Nabídka ve hře (Esc) | Hráči, nastavení, hlášení, nápověda, nahrávání |
 | Terén a voda | Hladký terén, který jde kopat a stavět, moře s vlnami, plavání, lodě a věci, které plavou nebo se potopí podle materiálu |
-| Studio | Karty Domů, Model, Krajina a Zobrazení, seznam objektů, průzkumník, vlastnosti, otáčecí kruhy, štětce na krajinu, příkazový řádek, editor skriptů, zkouška hry, krok zpět |
+| Obloha a počasí | Den a noc, déšť, bouřka, sníh, mlha a písečná bouře, všem hráčům stejně; pod střechou neprší |
+| Studio | Karty Domů, Model, Krajina, Svět a Zobrazení, seznam objektů, průzkumník, vlastnosti, otáčecí kruhy, štětce na krajinu, příkazový řádek, editor skriptů, zkouška hry, krok zpět |
 | Filtr chatu | Začerní sprostá slova v 16 jazycích, opakované nadávání vypne chat, viz níže |
 | Jazyky | Čeština a 15 dalších, viz níže |
 | Měna | Goxy za odznaky a denní odměnu. Nic se nedá koupit za skutečné peníze. |
@@ -155,6 +162,22 @@ Pro týmy, auta a nápisy slouží tohle:
 | `hrac:PointAt(poloha, text)` | šipka k cíli se vzdáleností, bez polohy zmizí |
 | `game:FilterText(text)` | vrátí text se začerněnými sprostými slovy |
 
+Obloha, počasí a gravitace. Ve Studiu je to všechno na kartě **Svět**. Kde není napsáno jinak, jde o vlastnosti a události `game.Lighting`:
+
+| Lua | Co udělá |
+| --- | --- |
+| `ClockTime`, `DayLength` | hodina od 0 do 24 a kolik minut trvá celý den; 0 = čas stojí |
+| `Sunrise`, `Sunset` | události v 6:00 a 18:00, hodí se třeba na lampy |
+| `Weather` | `Clear`, `Cloudy`, `Rain`, `Storm`, `Snow`, `Fog` nebo `Sandstorm`; mění se plynule |
+| `WeatherPower`, `Wind` | síla od 0 do 1, směr a rychlost větru jako `Vector3` |
+| `WeatherMinutes` | po kolika minutách se počasí samo změní, 0 = nikdy |
+| `WeatherChanged(nazev)` | událost při změně počasí |
+| `SunSize`, `SunColor`, `MoonSize`, `Stars` | vzhled slunce, měsíce a hvězd |
+| `workspace.Gravity` | gravitace celého světa, Země má 196,2; záporná táhne vzhůru |
+| `GravityZone` | díl s vlastní `Gravity` pro všechno, co je uvnitř |
+
+Vlastní obrázek oblohy vložíš na kartě Svět: PNG nebo JPG, dvakrát širší než vyšší. Studio se zeptá na autora a licenci a hráči obojí uvidí v nápovědě hry. Program licenci neověří, proto používej jen obrázky, na které máš právo.
+
 Terén a voda:
 
 | Lua | Co udělá |
@@ -167,7 +190,6 @@ Terén a voda:
 | `Terrain.WaterEnabled`, `WaterLevel`, `WaterColor`, `WaterTransparency`, `WaveSize`, `WaveSpeed` | moře |
 | `workspace:GetWaterHeight(bod)` | hladina nad bodem, nebo `nil` |
 | `workspace:Explode(bod, polomer, sila, true)` | výbuch, který v terénu nechá kráter |
-| `workspace.Gravity` | gravitace, Země má 196,2 |
 | `dil.Density` | hustota proti vodě, pod 1 plave; 0 = podle materiálu |
 | `sedacka.Floats = true` u `VehicleSeat` | z modelu bude loď |
 
@@ -182,6 +204,7 @@ crates/goxx-core     datový model, fyzika, skripty, síť, server
 crates/goxx-client   okno: vykreslování, stránky, hra, Studio
 crates/goxx-client/lang   překlady, jeden soubor JSON na jazyk
 crates/goxx-server   samostatný server a sestavování her
+crates/goxx-update   aktualizace: podpis, stažení, výměna souborů; nástroj na podepsání vydání
 places/src           zdroje vestavěných her v Lua
 places               sestavené hry
 ```
@@ -209,6 +232,24 @@ cargo run -p goxx-server -- build places/src/namesti.lua places/src/ostrovy.lua 
 ```
 
 Klient umí pořídit kontrolní snímek bez klikání, například `goxxuxia.exe --play veze --lang de --wait 3 --shot snimek.png`.
+
+### Podepsání vydání
+
+Hra nainstaluje jen aktualizaci podepsanou soukromým klíčem, který nikdy neopustí počítač svého majitele. Klíč se vytváří jen jednou. Uloží se do složky `goxxuxia-klic` ve složce uživatele a jeho veřejná část do `crates/goxx-client/update-key.pub`:
+
+```powershell
+cargo run -p goxx-update -- novy-klic
+```
+
+Klíč zálohuj. Bez něj už vydané verze nikdy nepůjde aktualizovat. Když je `update-key.pub` prázdný, jsou aktualizace vypnuté. Hotový ZIP podepíšeš takhle:
+
+```powershell
+cargo run -p goxx-update -- podepsat goxxuxia-0.3.0-windows-x64.zip 0.3.0 novinky.json
+```
+
+Když máš klíč jen na flashce, nastav předtím proměnnou prostředí `GOXX_KLIC` na cestu k jeho souboru.
+
+V `novinky.json` je popis změn podle kódu jazyka, například `{"cs": "…", "en": "…"}`. Vzniklý `update.txt` nahraj k vydání vedle ZIPu. Značka vydání musí být samotné číslo verze, třeba `0.3.0`.
 
 ## Licence
 

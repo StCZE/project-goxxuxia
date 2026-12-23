@@ -14,6 +14,12 @@ pub struct Settings {
     pub fov: f32,
     pub shadows: bool,
     pub grass: bool,
+    /// Kapky a vločky: 0 žádné, 1 méně, 2 všechny.
+    pub drops: u8,
+    /// Záblesky při bouřce.
+    pub flashes: bool,
+    /// Jednou denně se zeptat na novou verzi.
+    pub updates: bool,
     pub theme: usize,
     /// Grafické rozhraní: dx12, vulkan, gl; prázdné = vybere program.
     pub gfx: String,
@@ -22,7 +28,7 @@ pub struct Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { volume: 0.6, sensitivity: 1.0, fov: 70.0, shadows: true, grass: true, theme: 0, gfx: String::new(), lang: String::new() }
+        Settings { volume: 0.6, sensitivity: 1.0, fov: 70.0, shadows: true, grass: true, drops: 2, flashes: true, updates: true, theme: 0, gfx: String::new(), lang: String::new() }
     }
 }
 
@@ -61,11 +67,14 @@ pub struct Profile {
     pub items: BTreeSet<u16>,
     pub faces: BTreeSet<u8>,
     pub shirts: BTreeSet<u8>,
+    pub pants: BTreeSet<u8>,
     pub played: BTreeMap<String, Played>,
     pub badges: Vec<Badge>,
     pub friends: Vec<Friend>,
     pub settings: Settings,
     pub last_daily: u64,
+    /// Kdy se naposledy hledala nová verze.
+    pub last_update: u64,
     pub last_address: String,
     pub created: u64,
 }
@@ -78,11 +87,13 @@ impl Default for Profile {
             items: [1].into(),
             faces: [0, 1].into(),
             shirts: [0, 1, 2].into(),
+            pants: [0, 1].into(),
             played: BTreeMap::new(),
             badges: vec![],
             friends: vec![],
             settings: Settings::default(),
             last_daily: 0,
+            last_update: 0,
             last_address: String::new(),
             created: now(),
         }
@@ -170,9 +181,12 @@ impl Profile {
         self.goxy = self.goxy.saturating_add(25);
         true
     }
+    pub fn has_badge(&self, place: &str, id: &str) -> bool {
+        self.badges.iter().any(|b| b.place == place && b.id == id)
+    }
     /// Zapíše odznak. Odměna se vyplatí jen jednou a je zastropovaná, protože ji navrhuje server.
     pub fn award(&mut self, place: &str, id: &str, title: &str, reward: u32) -> Option<u32> {
-        if self.badges.iter().any(|b| b.place == place && b.id == id) || self.badges.len() > 5000 {
+        if self.has_badge(place, id) || self.badges.len() > 5000 {
             return None;
         }
         let r = reward.min(100);

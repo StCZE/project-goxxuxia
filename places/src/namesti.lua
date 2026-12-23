@@ -52,6 +52,8 @@ Scr("Lampy", SSS, [[
 -- Večer se lampy jedna po druhé rozsvítí, ráno zase zhasnou.
 local L = game:GetService("Lighting")
 local function lampy(sviti)
+	workspace["Ptáci"].Playing = not sviti
+	workspace["Cvrčci"].Playing = sviti
 	for _, m in ipairs(workspace:GetChildren()) do
 		if m.Name == "Lampa" then
 			local s = m["Světlo"]
@@ -72,6 +74,12 @@ for _, t in ipairs({ { -60, 58, 1.2 }, { -88, 40, 1 }, { -44, 92, 1.3 }, { -108,
 	{ -112, -30, 1.1 }, { -60, -112, 1.2 }, { -110, -108, 1.3 }, { 18, -112, 1 }, { 116, -20, 1.1 }, { 24, 70, 1 }, { -24, 116, 1.1 }, { -28, 62, 0.9 } }) do
 	Tree(t[1], t[2], t[3])
 end
+
+-- zvuky: voda je slyšet u fontány, ptáci ve dne, cvrčci po setmění
+Loop("Hudba", "music_town", 0.3)
+Loop("Voda", "fountain", 0.7, 110, f["Bazén"])
+Loop("Ptáci", "birds", 0.22)
+Loop("Cvrčci", "crickets", 0.22).Playing = false
 
 -- domky
 local function House(x, z, r, wall, roof, name)

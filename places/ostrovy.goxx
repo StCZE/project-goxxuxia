@@ -1224,6 +1224,14 @@
 {"class":"Part","name":"Balvan","props":{"Anchored":true,"CFrame":[262.0,17.5102,-190.0,0.0,0.0,0.0,1.0],"Color":"#7E8086","Material":"Rock","Shape":"Ball","Size":[9.0,9.0,9.0]}},
 {"class":"Part","name":"Balvan","props":{"Anchored":true,"CFrame":[330.0,4.92971,70.0,0.0,0.0,0.0,1.0],"Color":"#7E8086","Material":"Rock","Shape":"Ball","Size":[8.0,8.0,8.0]}},
 {"class":"Part","name":"Balvan","props":{"Anchored":true,"CFrame":[-170.0,27.67358,-320.0,0.0,0.0,0.0,1.0],"Color":"#7E8086","Material":"Rock","Shape":"Ball","Size":[10.0,10.0,10.0]}},
+{"children":[
+{"class":"Sound","name":"Příboj","props":{"Looped":true,"MaxDistance":260.0,"Playing":true,"SoundId":"waves"}}],"class":"Part","name":"Příboj","props":{"Anchored":true,"CFrame":[-190.0,0.0,100.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#4DB6E8","Material":"Water","Size":[2.0,2.0,2.0],"Transparency":1.0}},
+{"children":[
+{"class":"Sound","name":"Příboj","props":{"Looped":true,"MaxDistance":260.0,"Playing":true,"SoundId":"waves"}}],"class":"Part","name":"Příboj","props":{"Anchored":true,"CFrame":[200.0,0.0,66.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#4DB6E8","Material":"Water","Size":[2.0,2.0,2.0],"Transparency":1.0}},
+{"children":[
+{"class":"Sound","name":"Příboj","props":{"Looped":true,"MaxDistance":260.0,"Playing":true,"SoundId":"waves"}}],"class":"Part","name":"Příboj","props":{"Anchored":true,"CFrame":[-20.0,0.0,-205.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#4DB6E8","Material":"Water","Size":[2.0,2.0,2.0],"Transparency":1.0}},
+{"children":[
+{"class":"Sound","name":"Příboj","props":{"Looped":true,"MaxDistance":260.0,"Playing":true,"SoundId":"waves"}}],"class":"Part","name":"Příboj","props":{"Anchored":true,"CFrame":[134.0,0.0,216.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#4DB6E8","Material":"Water","Size":[2.0,2.0,2.0],"Transparency":1.0}},
 {"class":"Part","name":"Korál","props":{"Anchored":true,"CFrame":[-68.73967,-22.8624,255.80925,0.19579,0.46734,-0.10696,0.85546],"Color":"#FF6F91","Material":"SmoothPlastic","Shape":"Cylinder","Size":[0.8,8.03464,0.8]}},
 {"class":"Part","name":"Korál","props":{"Anchored":true,"CFrame":[-69.93772,-22.8624,253.50352,0.00464,0.97458,-0.22306,0.02027],"Color":"#FF6F91","Material":"SmoothPlastic","Shape":"Cylinder","Size":[0.8,8.03464,0.8]}},
 {"class":"Part","name":"Korál","props":{"Anchored":true,"CFrame":[-71.32321,-22.8624,255.70174,-0.19118,0.50251,-0.11501,-0.83529],"Color":"#FF6F91","Material":"SmoothPlastic","Shape":"Cylinder","Size":[0.8,8.03464,0.8]}},
@@ -1296,7 +1304,8 @@
 {"class":"Part","name":"Korál","props":{"Anchored":true,"CFrame":[34.23579,-38.74703,269.97836,0.15551,-0.69897,0.15998,0.67946],"Color":"#43C6AC","Material":"SmoothPlastic","Shape":"Cylinder","Size":[0.8,4.1012,0.8]}},
 {"class":"Part","name":"Korál","props":{"Anchored":true,"CFrame":[35.36713,-38.74703,270.67059,0.21615,0.24159,-0.05529,0.94438],"Color":"#43C6AC","Material":"SmoothPlastic","Shape":"Cylinder","Size":[0.8,4.1012,0.8]}}],"class":"Folder","name":"Příroda"},
 {"children":[
-{"class":"Part","name":"Molo","props":{"Anchored":true,"CFrame":[0.0,5.6,256.0,0.0,0.0,0.0,1.0],"Color":"#A9774A","Material":"Wood","Size":[12.0,0.8,92.0]}},
+{"children":[
+{"class":"Sound","name":"Příboj","props":{"Looped":true,"MaxDistance":380.0,"Playing":true,"SoundId":"waves","Volume":0.7}}],"class":"Part","name":"Molo","props":{"Anchored":true,"CFrame":[0.0,5.6,256.0,0.0,0.0,0.0,1.0],"Color":"#A9774A","Material":"Wood","Size":[12.0,0.8,92.0]}},
 {"class":"Part","name":"Prkno","props":{"Anchored":true,"CFrame":[0.0,6.04,214.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#7B5432","Material":"Wood","Size":[12.2,0.12,0.5]}},
 {"class":"Part","name":"Prkno","props":{"Anchored":true,"CFrame":[0.0,6.04,220.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#7B5432","Material":"Wood","Size":[12.2,0.12,0.5]}},
 {"class":"Part","name":"Prkno","props":{"Anchored":true,"CFrame":[0.0,6.04,226.0,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#7B5432","Material":"Wood","Size":[12.2,0.12,0.5]}},
@@ -1362,6 +1371,7 @@
 {"class":"Part","name":"Opěrka","props":{"Anchored":true,"CFrame":[14.0,3.0,205.10001,0.0,1.0,0.0,-0.0],"Color":"#A9703C","Material":"Wood","Size":[7.0,1.8,0.4]}},
 {"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[16.8,0.7,206.0,0.0,1.0,0.0,-0.0],"Color":"#3A3F47","Material":"Metal","Size":[0.5,1.4,1.8]}},
 {"class":"Part","name":"Noha","props":{"Anchored":true,"CFrame":[11.2,0.7,206.0,0.0,1.0,0.0,-0.0],"Color":"#3A3F47","Material":"Metal","Size":[0.5,1.4,1.8]}}],"class":"Model","name":"Lavička"},
+{"class":"Sound","name":"Ptáci","props":{"Looped":true,"Playing":true,"SoundId":"birds","Volume":0.16}},
 {"children":[
 {"class":"Part","name":"Podlaha","props":{"Anchored":true,"CFrame":[36.0,6.2,178.0,0.0,0.0,0.0,1.0],"Color":"#7B5432","Material":"Wood","Size":[20.0,0.6,26.0]}},
 {"class":"Part","name":"Zeď","props":{"Anchored":true,"CFrame":[45.5,11.0,178.0,0.0,0.0,0.0,1.0],"Color":"#E7D3AC","Material":"Wood","Size":[1.0,10.0,26.0]}},

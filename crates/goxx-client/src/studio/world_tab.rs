@@ -54,22 +54,32 @@ fn load(path: PathBuf) -> Picked {
     crate::sky::make_pano(&std::fs::read(&path).map_err(|e| e.to_string())?)
 }
 
-/// Systémové okno pro výběr obrázku.
 fn choose() -> Receiver<Picked> {
     let (tx, rx) = channel();
     std::thread::spawn(move || {
-        if let Some(p) = ask_file() {
+        if let Some(p) = ask_file(Files::Pictures) {
             let _ = tx.send(load(p));
         }
     });
     rx
 }
+/// Které soubory okno pro výběr nabídne.
+pub(super) enum Files {
+    Pictures,
+    Sounds,
+}
+
+/// Systémové okno pro výběr souboru.
 #[cfg(windows)]
-fn ask_file() -> Option<PathBuf> {
+pub(super) fn ask_file(kind: Files) -> Option<PathBuf> {
     use std::os::windows::ffi::OsStringExt;
     use windows::Win32::UI::Controls::Dialogs::{GetOpenFileNameW, OFN_EXPLORER, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_PATHMUSTEXIST, OPENFILENAMEW};
     use windows::core::{PCWSTR, PWSTR};
-    let filter: Vec<u16> = "PNG, JPG\0*.png;*.jpg;*.jpeg\0\0".encode_utf16().collect();
+    let filter = match kind {
+        Files::Pictures => "PNG, JPG\0*.png;*.jpg;*.jpeg\0\0",
+        Files::Sounds => "WAV, OGG, MP3\0*.wav;*.ogg;*.mp3\0\0",
+    };
+    let filter: Vec<u16> = filter.encode_utf16().collect();
     let mut name = [0u16; 2048];
     let mut o = OPENFILENAMEW {
         lStructSize: size_of::<OPENFILENAMEW>() as u32,
@@ -85,7 +95,7 @@ fn ask_file() -> Option<PathBuf> {
     (ok && n > 0).then(|| std::ffi::OsString::from_wide(&name[..n]).into())
 }
 #[cfg(not(windows))]
-fn ask_file() -> Option<PathBuf> {
+pub(super) fn ask_file(_: Files) -> Option<PathBuf> {
     None
 }
 

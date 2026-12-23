@@ -4,14 +4,17 @@ use crate::avatar::Avatar;
 use crate::controller::CharState;
 use crate::dm::{Class, Id, Prop, Value};
 use crate::math::CF;
+use crate::sound::{ClipInfo, Tone};
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream, UdpSocket};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, SyncSender, sync_channel};
 use std::time::{Duration, Instant};
 
-pub const PROTOCOL: u32 = 6;
+pub const PROTOCOL: u32 = 7;
 pub const DEFAULT_PORT: u16 = 53640;
 const DISCOVERY_PORTS: std::ops::Range<u16> = 53650..53658;
 const QUERY: &[u8] = b"GOXX-HLEDAM-1";
@@ -43,6 +46,8 @@ pub enum C2S {
     Panel { id: String, ok: bool },
     /// Pustit emote podle příkazu z [`crate::emote::EMOTES`].
     Emote(String),
+    /// Hráč chce slyšet zvuky vložené do hry; server mu je pošle jen jednou.
+    WantSounds,
 }
 
 /// Důvody hlášení; po síti se posílá pořadí.
@@ -80,7 +85,8 @@ pub enum S2C {
     Teleport { seq: u32, cf: CF, car: Option<Id> },
     Launch(Vec3),
     Chat { from: String, text: String },
-    Sound { id: u8, pos: Option<Vec3>, volume: f32, pitch: f32 },
+    /// Zvuk, který jednou zazní. `of` je objekt Sound, který ho pustil a smí ho zastavit.
+    Sound { tone: Tone, pos: Option<Vec3>, volume: f32, pitch: f32, range: f32, of: Option<Id> },
     Boom { pos: Vec3, radius: f32 },
     ToolUsed(Id),
     Badge { id: String, title: String, reward: u32 },
@@ -99,6 +105,12 @@ pub enum S2C {
     Terrain(Vec<(crate::terrain::Key, Vec<u8>)>),
     /// Něco spadlo do vody.
     Splash { pos: Vec3, speed: f32 },
+    /// Údaje o zvucích vložených do hry, bez souborů.
+    Sounds(Vec<ClipInfo>),
+    /// Další kousek souboru zvuku číslo `n`.
+    SoundData { n: u16, part: Vec<u8> },
+    /// Utišit všechno, co pustil objekt Sound.
+    SoundStop(Id),
 }
 
 pub fn pack_quat(q: Quat) -> [i16; 4] {
@@ -130,23 +142,48 @@ pub fn read_msg<T: DeserializeOwned>(s: &mut impl Read, max: usize) -> io::Resul
     postcard::from_bytes(&buf).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.to_string()))
 }
 
+/// Fronta zpráv k odeslání, která ví, kolik bajtů v ní čeká.
+pub struct Outbox {
+    tx: SyncSender<Arc<Vec<u8>>>,
+    waiting: Arc<AtomicUsize>,
+}
+impl Outbox {
+    /// Vrací false, když je fronta plná nebo spojení skončilo.
+    pub fn send(&self, b: Arc<Vec<u8>>) -> bool {
+        let n = b.len();
+        self.waiting.fetch_add(n, Ordering::Relaxed);
+        let ok = self.tx.try_send(b).is_ok();
+        if !ok {
+            self.waiting.fetch_sub(n, Ordering::Relaxed);
+        }
+        ok
+    }
+    pub fn waiting(&self) -> usize {
+        self.waiting.load(Ordering::Relaxed)
+    }
+}
+
 /// Spustí zapisovací vlákno. Fronta je omezená, takže pomalý protějšek nezahltí paměť.
-pub fn spawn_writer(mut s: TcpStream, depth: usize) -> SyncSender<std::sync::Arc<Vec<u8>>> {
-    let (tx, rx) = sync_channel::<std::sync::Arc<Vec<u8>>>(depth);
+pub fn spawn_writer(mut s: TcpStream, depth: usize) -> Outbox {
+    let (tx, rx) = sync_channel::<Arc<Vec<u8>>>(depth);
+    let waiting = Arc::new(AtomicUsize::new(0));
+    let left = waiting.clone();
     std::thread::spawn(move || {
         while let Ok(b) = rx.recv() {
-            if s.write_all(&b).is_err() {
+            let ok = s.write_all(&b).is_ok();
+            left.fetch_sub(b.len(), Ordering::Relaxed);
+            if !ok {
                 break;
             }
         }
         let _ = s.shutdown(std::net::Shutdown::Both);
     });
-    tx
+    Outbox { tx, waiting }
 }
 
 /// Klientská strana spojení.
 pub struct ClientConn {
-    tx: SyncSender<std::sync::Arc<Vec<u8>>>,
+    tx: Outbox,
     pub rx: Receiver<Result<S2C, String>>,
 }
 
@@ -189,7 +226,7 @@ impl ClientConn {
         Ok(c)
     }
     pub fn send(&self, m: &C2S) {
-        let _ = self.tx.try_send(std::sync::Arc::new(encode(m)));
+        let _ = self.tx.send(Arc::new(encode(m)));
     }
 }
 

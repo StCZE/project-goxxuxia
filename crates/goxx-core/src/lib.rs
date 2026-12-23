@@ -14,6 +14,7 @@ pub mod physics;
 pub mod places;
 pub mod script;
 pub mod server;
+pub mod sound;
 pub mod terrain;
 pub mod water;
 pub mod weather;

@@ -7,6 +7,7 @@ use crate::drive;
 use crate::math::{CF, Rng};
 use crate::net::{CharMsg, InstMsg, S2C, pack_quat};
 use crate::physics::{Physics, ROOT_HEIGHT};
+use crate::sound::{RANGE, Tone};
 use crate::terrain::Terrain;
 use crate::weather;
 use glam::Vec3;
@@ -321,7 +322,7 @@ impl World {
         }
         self.respawns.push((self.time + RESPAWN_DELAY, player));
         let Some(root) = self.char_root(player).and_then(|r| self.dm.get(r)).map(|r| r.cf()) else { return };
-        self.out.push((None, S2C::Sound { id: sound_id("death"), pos: Some(root.p), volume: 0.8, pitch: 1.0 }));
+        self.out.push((None, S2C::Sound { tone: Tone::Built(sound_id("death")), pos: Some(root.p), volume: 0.8, pitch: 1.0, range: RANGE, of: None }));
         // Postava se rozpadne na kostky.
         let limbs = [
             (Vec3::new(0.0, 1.95, 0.0), Vec3::new(1.2, 1.2, 1.2), av.head),

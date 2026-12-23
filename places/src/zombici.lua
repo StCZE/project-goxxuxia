@@ -17,6 +17,8 @@ for _, d in ipairs({ { 0, -84, 170, 2 }, { 0, 84, 170, 2 }, { -84, 0, 2, 170 }, 
 	P("Zeď", V(d[1], 6, d[2]), V(d[3], 12, d[4]), "#5B5550", "Brick")
 	P("Římsa", V(d[1], 12.4, d[2]), V(d[3] + 0.8, 0.8, d[4] + 0.8), "#3F3B38", "Slate")
 end
+Loop("Hudba", "music_night", 0.42)
+Loop("Cvrčci", "crickets", 0.12)
 New("SpawnLocation", { Name = "Start", Size = V(12, 0.6, 12), Color = C("#3D7BE0"), CFrame = CFrame.new(0, 0.4, 0) })
 for i = 0, 5 do
 	local a = i * math.pi / 3
@@ -177,6 +179,18 @@ spawn(function()
 				end
 			end
 		end
+	end
+end)
+
+-- občas některý zombík zavrčí; čím víc jich je, tím častěji
+spawn(function()
+	while true do
+		local v = slozka:GetChildren()
+		if #v > 0 then
+			local r = v[math.random(#v)]:FindFirstChild("HumanoidRootPart")
+			if r then workspace:PlaySound("growl", r.Position, 0.75 + math.random() * 0.5) end
+		end
+		wait(1.2 + 5 / (1 + #v) + math.random())
 	end
 end)
 

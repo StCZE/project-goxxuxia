@@ -9,6 +9,8 @@ Light.SkyHorizon = C("#F7C590")
 Light.SkyTop = C("#4A6FB5")
 Light.FogEnd = 700
 workspace.FallHeight = -40
+Loop("Hudba", "music_climb", 0.28)
+Loop("Praskání", "fire", 0.12)
 
 local colors = { "#4FA3E0", "#52B788", "#F2B632", "#EF6F53", "#9B6BD3", "#2FA6A0" }
 local stage = 0

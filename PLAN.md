@@ -1,6 +1,6 @@
 # Plán na příště
 
-Stav k 23. 12. 2026. Body 1 až 6 jsou naprogramované pro verzi 0.3.0, která ještě není vydaná. Zbývá bod 7. Věty „Už je“ popisují stav před začátkem práce na 0.3.0.
+Stav k 23. 12. 2026. Body 1 až 6 vyšly ve verzi 0.3.0. Bod 7 je naprogramovaný pro verzi 0.4.0, která ještě není vydaná. Věty „Už je“ popisují stav před začátkem práce na daném bodu.
 
 ## Pořadí
 
@@ -9,7 +9,7 @@ Stav k 23. 12. 2026. Body 1 až 6 jsou naprogramované pro verzi 0.3.0, která j
 | **0.3.0** | automatické aktualizace, denní cyklus, vlastní obloha, gravitace a počasí ve Studiu, nové předměty v katalogu | Aktualizace jako první, ať další verze hráči dostanou sami. Obloha, den a počasí sahají na stejné místo v kódu, takže se vyplatí udělat je naráz. |
 | **0.4.0** | vlastní zvuky s licencemi | Potřebují ukládání a posílání souborů, což zatím hra neumí. |
 
-Na verzi 0.3.0 budou muset všichni ještě jednou přejít ručně, protože 0.2.0 se sama aktualizovat neumí. Se staršími verzemi se 0.3.0 nejspíš nedomluví, protože přibudou nové vlastnosti světa.
+Na verzi 0.3.0 museli všichni ještě jednou přejít ručně, protože 0.2.0 se sama aktualizovat neumí. Verze 0.4.0 už přijde jako aktualizace. S 0.3.0 se po síti nedomluví, protože se změnil síťový protokol (z 6 na 7).
 
 ## 1. Automatické aktualizace
 
@@ -100,9 +100,9 @@ Na verzi 0.3.0 budou muset všichni ještě jednou přejít ručně, protože 0.
 
 **Už je:** 22 vlastních zvuků, které si program sám počítá. Vlastní soubor zatím nahrát nejde.
 
-- [ ] Vložení zvuku ve Studiu (WAV, OGG, MP3) s ukázkou, ořezem a hlasitostí.
-- [ ] Zvuk a hudba dokola, zastavení a slyšitelnost podle vzdálenosti.
-- [ ] Povinný výběr licence u každého souboru:
+- [x] Vložení zvuku ve Studiu (WAV, OGG, MP3) s ukázkou, ořezem a hlasitostí.
+- [x] Zvuk a hudba dokola, zastavení a slyšitelnost podle vzdálenosti.
+- [x] Povinný výběr licence u každého souboru:
 
   | Licence | Co po autorovi hry chceme |
   |---|---|
@@ -113,11 +113,14 @@ Na verzi 0.3.0 budou muset všichni ještě jednou přejít ručně, protože 0.
   | Jen nekomerční (NC), bez úprav (ND) | upozornit na omezení, u ND nedovolit ořez |
   | Neznámá nebo „stažené z internetu“ | nepovolit zveřejnění hry |
 
-- [ ] Stránka **Autoři a licence** u každé hry, vyplní se sama.
-- [ ] Omezit délku a velikost souborů, posílat je hráčům jen jednou a poškozený soubor bezpečně odmítnout.
-- [ ] Hráč si může cizí zvuky ve hře ztlumit nebo vypnout.
+- [x] Stránka **Autoři a licence** u každé hry, vyplní se sama.
+- [x] Omezit délku a velikost souborů, posílat je hráčům jen jednou a poškozený soubor bezpečně odmítnout.
+- [x] Hráč si může cizí zvuky ve hře ztlumit nebo vypnout.
+- [x] Nové zvuky a hudba přímo v našich hrách: 12 zvuků navíc, z toho 4 skladby, a každá hra má vlastní zvukové pozadí.
 
 **Pozor:** program licenci neověří, jen se na ni zeptá a ukáže ji. Za správnost odpovídá ten, kdo zvuk nahrál. Než se to začne dělat, přečíst si aktuální znění licencí.
+
+**Jinak, než se plánovalo:** soubory čte nová knihovna `symphonia` (licence MPL 2.0, při vydání musí být v `THIRD-PARTY-LICENSES.txt`). „Zveřejnění“ znamená puštění hry do sítě, protože jinudy se hra k cizím hráčům nedostane. Hru se zvukem neznámého původu jde dál uložit a hrát sám. Volné dílo je samostatná volba vedle CC0.
 
 **Hotovo, když:** hra s vlastním zvukem funguje i u připojeného hráče a stránka s autory souhlasí s tím, co autor vyplnil.
 
@@ -128,6 +131,6 @@ Na verzi 0.3.0 budou muset všichni ještě jednou přejít ručně, protože 0.
 - Zkoušet na DirectX 12, Vulkanu i OpenGL.
 - Při vydání nejdřív **Push origin**, teprve potom vytvořit vydání a značku na webu.
 
-## Rozhodnout, než se začne
+## Rozhodnuto
 
-1. **Zvuky:** má jít o vkládání vlastních souborů ve Studiu, jak je to popsané výše, nebo i o nové zvuky přímo ve hrách od nás?
+1. **Zvuky:** obojí, vkládání vlastních souborů ve Studiu i nové zvuky přímo ve hrách od nás. Knihovna na čtení souborů schválená.

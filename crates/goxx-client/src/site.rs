@@ -18,6 +18,8 @@ pub enum Page {
     Home,
     Games,
     Detail(String),
+    /// Autoři a licence souborů v jedné hře.
+    Credits(String),
     Catalog,
     Avatar,
     Create,
@@ -116,6 +118,7 @@ impl Site {
             "pratele" => Page::Friends,
             "nastaveni" => Page::Settings,
             n if n.starts_with("hra:") => Page::Detail(n[4..].into()),
+            n if n.starts_with("autori:") => Page::Credits(n[7..].into()),
             _ => Page::Home,
         }
     }
@@ -146,6 +149,7 @@ impl Site {
                             Page::Home => self.home(ui, s),
                             Page::Games => self.games(ui, s),
                             Page::Detail(id) => self.detail(ui, s, &id),
+                            Page::Credits(id) => self.credits(ui, s, &id),
                             Page::Catalog => self.catalog(ui, s),
                             Page::Avatar => self.avatar(ui, s),
                             Page::Create => self.create(ui, s),
@@ -477,6 +481,7 @@ impl Site {
             return None;
         };
         let (m, mine) = (p.meta.clone(), p.path.is_some());
+        let stop = blocked(&p.dm);
         let played = s.profile.played.get(id).cloned().unwrap_or_default();
         ui.add_space(6.0);
         card(ui, |ui| {
@@ -489,12 +494,19 @@ impl Site {
                 ui.vertical(|ui| {
                     ui.add(Label::new(RichText::new(i18n::game(&m.title)).font(font(30.0))).wrap());
                     ui.label(RichText::new(tr!("Autor: {}", m.creator)).color(DIM));
-                    ui.add_space((w * 9.0 / 16.0 - 215.0).max(8.0));
+                    ui.add_space((w * 9.0 / 16.0 - 253.0).max(8.0));
                     if ui::button_fit(ui, &format!("▶  {}", t("Hrát")), Kind::Green, vec2(ui.available_width(), 56.0), 24.0).clicked() {
-                        go = Some(Go::Play { id: id.into(), lan: self.lan_play });
+                        go = Some(Go::Play { id: id.into(), lan: self.lan_play && stop.is_none() });
                     }
                     ui.add_space(6.0);
-                    ui.checkbox(&mut self.lan_play, t("Pustit hráče ze sítě")).on_hover_text(t("Ostatní počítače v místní síti hru uvidí a mohou se připojit. Windows se může zeptat na povolení ve firewallu."));
+                    match &stop {
+                        Some(why) => {
+                            ui::para(ui, why, font(13.5), RED);
+                        }
+                        None => {
+                            ui.checkbox(&mut self.lan_play, t("Pustit hráče ze sítě")).on_hover_text(t("Ostatní počítače v místní síti hru uvidí a mohou se připojit. Windows se může zeptat na povolení ve firewallu."));
+                        }
+                    }
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
                         if button(ui, &format!("{} {}", if played.favorite { "♥" } else { "♡" }, if played.favorite { t("Oblíbená") } else { t("Oblíbit") }), Kind::Plain).clicked() {
@@ -506,6 +518,10 @@ impl Site {
                             go = Some(Go::Edit(id.into()));
                         }
                     });
+                    ui.add_space(2.0);
+                    if button(ui, t("Autoři a licence"), Kind::Plain).clicked() {
+                        self.open(Page::Credits(id.into()));
+                    }
                 });
             });
         });
@@ -541,6 +557,31 @@ impl Site {
             s.lan = keep;
         }
         go
+    }
+
+    /// Kdo vytvořil soubory, které jsou ve hře, a za jakých podmínek se smí používat.
+    fn credits(&mut self, ui: &mut Ui, s: &mut Store, id: &str) -> Option<Go> {
+        let Some(p) = s.place(id) else {
+            self.open(Page::Games);
+            return None;
+        };
+        let (m, list) = (p.meta.clone(), crate::credits::of(&p.dm));
+        section(ui, t("Autoři a licence"), false);
+        ui.horizontal(|ui| {
+            if button(ui, t("Zpět na hru"), Kind::Plain).clicked() {
+                self.open(Page::Detail(id.into()));
+            }
+            ui.add_space(6.0);
+            ui.add(Label::new(RichText::new(i18n::game(&m.title)).font(bold(18.0))).truncate());
+        });
+        ui.add_space(2.0);
+        ui.label(RichText::new(tr!("Autor hry: {}", m.creator)).color(DIM));
+        ui.add_space(8.0);
+        if let Some(l) = crate::credits::show(ui, &list, false) {
+            ui.ctx().copy_text(l.clone());
+            s.toast(t("Odkaz je ve schránce"), l);
+        }
+        None
     }
 
     fn catalog(&mut self, ui: &mut Ui, s: &mut Store) -> Option<Go> {
@@ -733,7 +774,8 @@ impl Site {
         }
         for id in mine {
             let tex = s.place_thumb(ui.ctx(), &id);
-            let m = s.place(&id).unwrap().meta.clone();
+            let p = s.place(&id).unwrap();
+            let (m, lan) = (p.meta.clone(), self.lan_play && blocked(&p.dm).is_none());
             card(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
@@ -752,7 +794,7 @@ impl Site {
                             go = Some(Go::Edit(id.clone()));
                         }
                         if button(ui, t("Hrát"), Kind::Green).clicked() {
-                            go = Some(Go::Play { id: id.clone(), lan: self.lan_play });
+                            go = Some(Go::Play { id: id.clone(), lan });
                         }
                     });
                 });
@@ -1066,6 +1108,12 @@ impl Site {
         go
     }
 
+}
+
+/// Proč hra nesmí do sítě, i s radou, co s tím.
+fn blocked(dm: &goxx_core::Dm) -> Option<String> {
+    let (name, why) = goxx_core::sound::blocked(&dm.sounds)?;
+    Some(i18n::fill(i18n::raw("Do sítě hra nemůže kvůli zvuku „{}“: {}. Oprav to ve Studiu v okně Zvuky."), &[&name, &i18n::raw(why)]))
 }
 
 fn trash(s: &mut Store, id: &str) -> Result<(), String> {

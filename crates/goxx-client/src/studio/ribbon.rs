@@ -214,10 +214,10 @@ pub(super) fn group<R>(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui) -> R)
     let right = ui.min_rect().right();
     let g = ui.painter().layout_no_wrap(title.into(), font(11.5), DIM);
     ui.painter().galley(pos2(((top.x + right) * 0.5 - g.size().x * 0.5).max(top.x), top.y + 65.0), g, DIM);
-    ui.add_space(5.0);
     let x = right + 5.0;
     ui.painter().line_segment([pos2(x, top.y), pos2(x, top.y + 80.0)], Stroke::new(1.0, EDGE));
-    ui.add_space(6.0);
+    // Mezera mezi prvky k tomu přidá dalších osm bodů; víc místa karta Model v delších jazycích nemá.
+    ui.add_space(3.0);
     out
 }
 
@@ -528,6 +528,11 @@ impl Studio {
                         });
                     }
                 });
+            });
+            group(ui, t("Zvuk"), |ui| {
+                if big(ui, sounds::note(), t("Zvuky"), false).on_hover_text(t("Vložit vlastní zvuk nebo hudbu a zvuky z programu.")).clicked() {
+                    self.snd.open = true;
+                }
             });
             group(ui, t("Natočení"), |ui| {
                 ui.add_enabled_ui(host.is_some(), |ui| {

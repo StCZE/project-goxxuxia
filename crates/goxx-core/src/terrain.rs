@@ -780,11 +780,18 @@ pub fn to_text(b: &[u8]) -> String {
     s
 }
 pub fn from_text(s: &str) -> Option<Vec<u8>> {
+    // Tabulka místo hledání: vložené zvuky mívají miliony znaků.
+    let mut back = [255u8; 256];
+    B64.iter().enumerate().for_each(|(i, b)| back[*b as usize] = i as u8);
     let mut out = Vec::with_capacity(s.len() * 3 / 4);
     for c in s.as_bytes().chunks(4) {
         let mut v = 0u32;
         for i in 0..4 {
-            v = v << 6 | c.get(i).map_or(Some(0), |x| B64.iter().position(|b| b == x)).map(|p| p as u32)?;
+            let x = c.get(i).map_or(0, |x| back[*x as usize]);
+            if x > 63 {
+                return None;
+            }
+            v = v << 6 | x as u32;
         }
         out.extend(&v.to_be_bytes()[1..c.len().max(1)]);
     }

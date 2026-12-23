@@ -1,7 +1,9 @@
 //! Běžící hra: připojení, kamera, ovládání a herní rozhraní.
 
 mod menu;
+mod sounds;
 
+use crate::audio::Ear;
 use crate::i18n::{self, t};
 use crate::render::{Camera, Frame, Target};
 use crate::scene::Scene;
@@ -191,6 +193,7 @@ pub struct Session {
     heard: [f32; 2],
     roof: f32,
     seated: Option<Instant>,
+    sounds: sounds::Sounds,
     /// Kdo z ostatních hráčů je právě ve vodě.
     swimmers: HashSet<Id>,
     /// Úhel kamery proti autu se srovnává, dokud hráč sám neotáčí.
@@ -210,6 +213,7 @@ const GLASS: Color32 = Color32::from_rgba_premultiplied(18, 20, 24, 150);
 impl Session {
     fn new(id: String, server: Option<ServerHandle>, client: GameClient) -> Self {
         let scene = Scene::of(&client.dm);
+        let sounds = sounds::Sounds::of(&client.dm);
         let yaw = client.ctl.as_ref().map_or(0.0, |c| c.yaw);
         Session {
             id,
@@ -254,6 +258,7 @@ impl Session {
             heard: [0.0; 2],
             roof: 0.0,
             seated: None,
+            sounds,
             swimmers: HashSet::new(),
             turned: Instant::now(),
         }
@@ -325,6 +330,7 @@ impl Session {
         self.scene.sync(&self.client.dm, &self.client.changes, &self.client.moved);
         self.events(&ctx, store);
         self.camera(store, dt);
+        self.play_sounds(store);
         self.draw(ui, rect, store, dt);
         self.labels(ui, rect);
         self.pointer(&resp, rect, &ctx, store);
@@ -335,8 +341,25 @@ impl Session {
         out
     }
 
+    fn ear(&self) -> Ear {
+        Ear { at: self.cam.cf.p, right: self.cam.cf.right() }
+    }
+
+    /// Zvuky ze světa hry i soubory, které do ní autor vložil.
+    fn play_sounds(&mut self, store: &Store) {
+        let set = &store.profile.settings;
+        // Kdo má cizí zvuky vypnuté, ten je ani nestahuje.
+        if set.files > 0.0 {
+            self.client.want_sounds();
+        }
+        for name in self.sounds.sync(&self.client.dm, &self.client.changes, self.ear(), &store.audio, set) {
+            self.toasts.push(Toast { title: tr!("Zvuk „{}“ nejde přehrát, soubor je poškozený.", name), text: String::new(), badge: false, ask: None, at: Instant::now() });
+        }
+    }
+
     /// Ostatní hráči při skoku do vody taky cákají.
     fn others_swim(&mut self, store: &Store) {
+        let ear = self.ear();
         let c = &self.client;
         for p in c.dm.children(c.dm.service(Class::Players)).iter().filter(|p| Some(**p) != c.me) {
             let Some(v) = c.view(*p) else { continue };
@@ -344,8 +367,7 @@ impl Session {
                 self.swimmers.remove(p);
             } else if self.swimmers.insert(*p) && v.vel.y < -10.0 {
                 self.scene.splash(v.cf.p, -v.vel.y);
-                let ear = (self.cam.cf.p, self.cam.cf.right());
-                store.audio.play_id(goxx_core::world::sound_id("splash"), 0.6, 1.0, Some((v.cf.p, ear.0, ear.1)));
+                store.audio.play_id(goxx_core::world::sound_id("splash"), 0.6, 1.0, Some((v.cf.p, ear)));
             }
         }
     }
@@ -485,6 +507,11 @@ impl Session {
                     self.m.tab = *t as usize;
                     *t = 0.0;
                 }
+                "autori" => {
+                    self.menu = true;
+                    (self.m.tab, self.m.credits) = (3, true);
+                    *t = 0.0;
+                }
                 "chat" => {
                     self.client.send(&C2S::Chat("Ahoj všichni!".into()));
                     *t = 0.0;
@@ -554,7 +581,7 @@ impl Session {
     }
 
     fn events(&mut self, ctx: &Context, store: &mut Store) {
-        let ear = (self.cam.cf.p, self.cam.cf.right());
+        let ear = self.ear();
         for e in std::mem::take(&mut self.client.events) {
             match e {
                 ClientEvent::Chat { from, text } => {
@@ -573,18 +600,20 @@ impl Session {
                     }
                     self.chat_at = Instant::now();
                 }
-                ClientEvent::Sound { id, pos, volume, pitch } => store.audio.play_id(id, volume, pitch, pos.map(|p| (p, ear.0, ear.1))),
+                ClientEvent::Sound { tone, pos, volume, pitch, range, of } => self.sounds.ring(sounds::Shot { tone, pos, volume, pitch, range, of }),
+                ClientEvent::SoundStop(id) => self.sounds.stop(id),
+                ClientEvent::Clip(n) => self.sounds.arrived(&self.client.dm, n),
                 ClientEvent::Boom { pos, radius } => {
                     self.scene.boom(pos, radius);
-                    store.audio.play_id(goxx_core::world::sound_id("boom"), 1.0, 1.0, Some((pos, ear.0, ear.1)));
+                    store.audio.play_id(goxx_core::world::sound_id("boom"), 1.0, 1.0, Some((pos, ear)));
                 }
                 ClientEvent::Splash { pos, speed } => {
                     self.scene.splash(pos, speed);
-                    store.audio.play_id(goxx_core::world::sound_id("splash"), (speed / 45.0).clamp(0.3, 1.2), 1.0, Some((pos, ear.0, ear.1)));
+                    store.audio.play_id(goxx_core::world::sound_id("splash"), (speed / 45.0).clamp(0.3, 1.2), 1.0, Some((pos, ear)));
                 }
                 ClientEvent::ToolUsed(p) => {
                     self.scene.swing(p);
-                    let at = self.client.view(p).map(|v| (v.cf.p, ear.0, ear.1));
+                    let at = self.client.view(p).map(|v| (v.cf.p, ear));
                     store.audio.play_id(goxx_core::world::sound_id("swing"), 0.5, 1.0, at);
                 }
                 ClientEvent::Badge { id, title, reward } => {
@@ -1367,6 +1396,9 @@ pub fn settings_ui(ui: &mut Ui, store: &mut Store) {
         store.audio.play("coin");
     }
     store.audio.volume = s.volume;
+    slider(ui, "Hudba ve hrách", format!("{:.0} %", s.music * 100.0), &mut s.music, 0.0..=1.0);
+    let off = i18n::raw("vypnuto").to_string();
+    slider(ui, "Zvuky vložené do her", if s.files > 0.0 { format!("{:.0} %", s.files * 100.0) } else { off }, &mut s.files, 0.0..=1.0).on_hover_text(t("Soubory, které do hry přidal její autor. Vypnuté se ani nestahují."));
     slider(ui, "Citlivost myši", ui::number(s.sensitivity as f64), &mut s.sensitivity, 0.2..=4.0);
     slider(ui, "Zorné pole", format!("{:.0}°", s.fov), &mut s.fov, 50.0..=110.0);
     ui.add_space(4.0);

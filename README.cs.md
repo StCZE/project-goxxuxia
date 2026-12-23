@@ -36,8 +36,9 @@ Hotový program je potom `target\release\goxxuxia.exe`. Můžeš ho zkopírovat 
 | Hry | Náměstí Goxxuxia, Perlové ostrovy, Lávová dráha, Továrna na kostky, Přežij katastrofu, Pizzerie U Goxe, Noc zombíků |
 | Nabídka ve hře (Esc) | Hráči, nastavení, hlášení, nápověda, nahrávání |
 | Terén a voda | Hladký terén, který jde kopat a stavět, moře s vlnami, plavání, lodě a věci, které plavou nebo se potopí podle materiálu |
+| Zvuky a hudba | Vlastní zvuky a hudba v každé hře; autor hry může přidat i soubory WAV, OGG a MP3 a každá hra má stránku Autoři a licence |
 | Obloha a počasí | Den a noc, déšť, bouřka, sníh, mlha a písečná bouře, všem hráčům stejně; pod střechou neprší |
-| Studio | Karty Domů, Model, Krajina, Svět a Zobrazení, seznam objektů, průzkumník, vlastnosti, otáčecí kruhy, štětce na krajinu, příkazový řádek, editor skriptů, zkouška hry, krok zpět |
+| Studio | Karty Domů, Model, Krajina, Svět a Zobrazení, seznam objektů, průzkumník, vlastnosti, zvuky, otáčecí kruhy, štětce na krajinu, příkazový řádek, editor skriptů, zkouška hry, krok zpět |
 | Filtr chatu | Začerní sprostá slova v 16 jazycích, opakované nadávání vypne chat, viz níže |
 | Jazyky | Čeština a 15 dalších, viz níže |
 | Měna | Goxy za odznaky a denní odměnu. Nic se nedá koupit za skutečné peníze. |
@@ -102,6 +103,28 @@ Profesi si vybereš na barevném kruhu v zázemí, nebo klikni na věc jiné pro
 Každá profese má pět úrovní a s každou je výplata v ní o peníz vyšší. Na první úrovni tě šipka vede krok za krokem. Všichni mají společný cíl směny: když se doveze dost pizz, každý, kdo pracoval, dostane 25 peněz.
 
 Za výdělek jsou v zázemí tenisky, termotaška a silný motor. Peníze i nákupy se ukládají na serveru, kde hraješ. Autem se dá sjet i do moře.
+
+## Zvuky ve hrách
+
+Hra může mít kromě zvuků z programu i soubory, které do ní vložil její autor. Po připojení k cizí hře se stáhnou jen jednou a program si je nechá v paměti, dokud hru neopustíš.
+
+- **Hlasitost:** v Nastavení a ve hře pod Esc → Nastavení jsou zvlášť posuvníky „Hudba ve hrách“ a „Zvuky vložené do her“. Když ten druhý stáhneš na nulu, soubory se ani nestáhnou.
+- **Autoři a licence:** tlačítko na stránce hry a ve hře pod Esc → Nápověda. Stránka se vyplní sama z toho, co autor hry zadal ve Studiu. Odkazy se jen kopírují do schránky, program je sám neotevírá.
+- **Poškozený soubor:** hra ho přeskočí, ukáže o tom oznámení a běží dál.
+
+### Vlastní zvuk ve Studiu
+
+Na kartě **Model** dej **Zvuky** a potom **Přidat zvuk…**, nebo soubor přetáhni do okna. Zvuk si přehraješ, ořízneš, nastavíš mu hlasitost a vybereš licenci. Tlačítko **Vložit do hry** pak přidá objekt `Sound`. Když je předtím vybraný díl, zvuk vychází z něj a s dálkou slábne, jinak je slyšet všude stejně.
+
+| Licence | Co Studio chce |
+| --- | --- |
+| Vlastní nahrávka | potvrzení, že je to tvoje dílo |
+| CC0, volné dílo | odkaz na zdroj |
+| CC BY, CC BY-SA | jméno autora, odkaz a případné úpravy |
+| CC BY-NC, CC BY-ND a jejich kombinace | totéž; u NC upozorní, že hra nemá vydělávat peníze, u ND nedovolí ořez |
+| Neznámá | hru si uložíš a vyzkoušíš, ale do sítě ji nepustíš |
+
+Jeden soubor může mít nejvýš 8 MB a 5 minut, celá hra 64 zvuků, 24 MB a 15 minut. Program licenci neověří, jen se zeptá a ukáže ji hráčům. Za správnost odpovídá ten, kdo soubor vložil. Staženo z internetu neznamená, že ho smíš použít.
 
 ## Filtr chatu
 
@@ -178,6 +201,18 @@ Obloha, počasí a gravitace. Ve Studiu je to všechno na kartě **Svět**. Kde 
 
 Vlastní obrázek oblohy vložíš na kartě Svět: PNG nebo JPG, dvakrát širší než vyšší. Studio se zeptá na autora a licenci a hráči obojí uvidí v nápovědě hry. Program licenci neověří, proto používej jen obrázky, na které máš právo.
 
+Zvuky:
+
+| Lua | Co udělá |
+| --- | --- |
+| `workspace:PlaySound(nazev, poloha, vyska)` | přehraje zvuk jednou; bez polohy je slyšet všude, výška 1 je běžná. Název je zvuk z programu, nebo soubor vložený do hry |
+| `Sound` | objekt se zvukem: `SoundId` je zvuk z programu, `SoundFile` název vloženého souboru (má přednost). K tomu `Volume` a `Pitch` |
+| `Sound.Looped`, `Sound.Playing` | hraje dokola a hraje právě teď; uslyší ho i hráč, který se připojí později |
+| `Sound.MaxDistance` | jak daleko je zvuk slyšet, když je uvnitř dílu |
+| `zvuk:Play()`, `zvuk:Stop()` | pustí a zastaví |
+
+Zvuky z programu: `click`, `coin`, `jump`, `land`, `hit`, `boom`, `win`, `lose`, `swing`, `pop`, `buy`, `checkpoint`, `spring`, `alarm`, `death`, `notify`, `engine`, `horn`, `sizzle`, `bell`, `splash`, `dig`, `rain`, `wind`, `thunder` a `growl`. Dokola se hodí `waves`, `birds`, `crickets`, `fountain`, `fire`, `machine`, `rumble` a hudba `music_town`, `music_climb`, `music_cafe` a `music_night`.
+
 Terén a voda:
 
 | Lua | Co udělá |
@@ -231,7 +266,7 @@ Po úpravě zdrojů her je znovu sestav:
 cargo run -p goxx-server -- build places/src/namesti.lua places/src/ostrovy.lua places/src/veze.lua places/src/tovarna.lua places/src/katastrofy.lua places/src/pizzerie.lua places/src/zombici.lua --out places
 ```
 
-Klient umí pořídit kontrolní snímek bez klikání, například `goxxuxia.exe --play veze --lang de --wait 3 --shot snimek.png`.
+Klient umí pořídit kontrolní snímek bez klikání, například `goxxuxia.exe --play veze --lang de --wait 3 --shot snimek.png`. Stránku s autory hry ukáže `--page autori:veze`.
 
 ### Podepsání vydání
 
@@ -244,12 +279,12 @@ cargo run -p goxx-update -- novy-klic
 Klíč zálohuj. Bez něj už vydané verze nikdy nepůjde aktualizovat. Když je `update-key.pub` prázdný, jsou aktualizace vypnuté. Hotový ZIP podepíšeš takhle:
 
 ```powershell
-cargo run -p goxx-update -- podepsat goxxuxia-0.3.0-windows-x64.zip 0.3.0 novinky.json
+cargo run -p goxx-update -- podepsat goxxuxia-0.4.0-windows-x64.zip 0.4.0 novinky.json
 ```
 
 Když máš klíč jen na flashce, nastav předtím proměnnou prostředí `GOXX_KLIC` na cestu k jeho souboru.
 
-V `novinky.json` je popis změn podle kódu jazyka, například `{"cs": "…", "en": "…"}`. Vzniklý `update.txt` nahraj k vydání vedle ZIPu. Značka vydání musí být samotné číslo verze, třeba `0.3.0`.
+V `novinky.json` je popis změn podle kódu jazyka, například `{"cs": "…", "en": "…"}`. Vzniklý `update.txt` nahraj k vydání vedle ZIPu. Značka vydání musí být samotné číslo verze, třeba `0.4.0`.
 
 ## Licence
 

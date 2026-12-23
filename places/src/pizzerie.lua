@@ -28,6 +28,12 @@ for i = -5, 5 do
 		for _, x in ipairs({ -125, 125 }) do P("Čára", V(x, 0.21, i * 22), V(0.7, 0.06, 9), "#F2F2EE", "SmoothPlastic", { CastShadow = false, CanCollide = false }) end
 	end
 end
+-- příboj na obou koncích pláže a ptáci v okolí
+for _, x in ipairs({ -222, 222 }) do
+	local b = P("Příboj", V(x, 1, 0), V(2, 2, 2), "#4DB6E8", "Water", { Transparency = 1, CanCollide = false, CastShadow = false })
+	Loop("Příboj", "waves", 0.6, 300, b)
+end
+Loop("Ptáci", "birds", 0.14)
 -- rampa do moře a cesta po dně
 P("Rampa", V(247.5, -8.25, 0), V(86, 1, 16), "#8E8468", "Concrete", { Rotation = V(0, 0, -11) })
 local varuj = P("Značka", V(200, 5, 11), V(0.5, 4, 8), "#E8A92C", "SmoothPlastic")
@@ -133,6 +139,20 @@ local druhy = { { "Sýrová", "#FFD25E" }, { "Šunková", "#F2938C" }, { "Hříb
 
 -- pult a pokladny
 P("Pult", V(-6, 2, 3), V(72, 2.8, 2.6), "#8A4B32", "Wood", nil, D)
+-- rádio na pultu; kliknutím se vypne nebo zapne
+local radio = P("Rádio", V(26.5, 4.1, 3), V(2.6, 1.4, 0.9), "#C0392B", "SmoothPlastic", nil, D)
+P("Repráček", V(25.9, 4.05, 3.48), V(0.9, 0.9, 0.12), "#2B2F36", "Metal", { CanCollide = false }, D)
+P("Ladění", V(27.2, 4.3, 3.48), V(1, 0.35, 0.1), "#FFE9B0", "Neon", { CanCollide = false }, D)
+P("Anténa", V(27.5, 5.6, 3), V(0.1, 1.8, 0.1), "#B9C0C8", "Metal", { CanCollide = false, Rotation = V(0, 0, -18) }, D)
+Loop("Hudba", "music_cafe", 0.55, 120, radio)
+New("ClickDetector", { MaxDistance = 14 }, radio)
+Scr("Vypínač", radio, [[
+local hudba = script.Parent.Hudba
+script.Parent.ClickDetector.MouseClick:Connect(function()
+	workspace:PlaySound("click", script.Parent.Position)
+	if hudba.Playing then hudba:Stop() else hudba:Play() end
+end)
+]])
 P("Deska", V(-6, 3.5, 3), V(73, 0.4, 3.4), "#F6F0E4", "SmoothPlastic", nil, D)
 P("Lišta", V(-6, 1.1, 4.35), V(72, 0.5, 0.2), "#C8321F", "SmoothPlastic", nil, D)
 for i, x in ipairs({ -26, -4, 18 }) do

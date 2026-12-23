@@ -22,6 +22,8 @@ pub struct Menu {
     pub tab: usize,
     ask: Option<Ask>,
     view: Option<Id>,
+    /// Otevřený výpis Autoři a licence.
+    pub credits: bool,
     /// Koho nahlásit; `None` je hra samotná.
     whom: Option<Id>,
     reason: usize,
@@ -189,6 +191,7 @@ impl Session {
                     },
                     (None, 1) => self.settings_tab(ui, store),
                     (None, 2) => self.report_tab(ui, store),
+                    (None, 3) if self.m.credits => self.credits_view(ui, store),
                     (None, 3) => self.help_tab(ui),
                     _ => self.record_tab(ui, store),
                 }
@@ -219,12 +222,13 @@ impl Session {
         self.menu = false;
         self.m.ask = None;
         self.m.view = None;
+        self.m.credits = false;
         store.profile.save();
     }
 
     /// Esc uvnitř nabídky: zavře nejdřív otázku nebo kartu hráče, teprve pak celou nabídku.
     pub(super) fn menu_back(&mut self, store: &mut Store) {
-        if self.m.ask.take().is_none() && self.m.view.take().is_none() {
+        if self.m.ask.take().is_none() && self.m.view.take().is_none() && !std::mem::take(&mut self.m.credits) {
             self.close_menu(store);
         }
     }
@@ -235,7 +239,7 @@ impl Session {
         let w = r.width() / names.len() as f32;
         if key(Key::Tab) {
             self.m.tab = (self.m.tab + 1) % names.len();
-            (self.m.ask, self.m.view) = (None, None);
+            (self.m.ask, self.m.view, self.m.credits) = (None, None, false);
         }
         for (i, s) in names.into_iter().enumerate() {
             let q = Rect::from_min_size(r.min + vec2(i as f32 * w, 0.0), vec2(w, r.height()));
@@ -251,7 +255,7 @@ impl Session {
             resp.widget_info(|| WidgetInfo::labeled(Role::Button, true, s));
             if resp.clicked() {
                 self.m.tab = i;
-                (self.m.ask, self.m.view) = (None, None);
+                (self.m.ask, self.m.view, self.m.credits) = (None, None, false);
             }
         }
     }
@@ -416,6 +420,15 @@ impl Session {
             store.audio.volume = v;
             store.audio.play("coin");
         }
+        let much = |v: f32| if v > 0.0 { format!("{:.0} %", v * 100.0) } else { i18n::raw("vypnuto").into() };
+        let r = line(ui, &i18n::shown(format!("{}: {}", i18n::raw("Hudba ve hrách"), much(s.music))));
+        if let Some(v) = steps(ui, r, "hudba", s.music) {
+            s.music = v;
+        }
+        let r = line(ui, &i18n::shown(format!("{}: {}", i18n::raw("Zvuky vložené do her"), much(s.files))));
+        if let Some(v) = steps(ui, r, "soubory", s.files) {
+            s.files = v;
+        }
         let r = line(ui, &i18n::shown(format!("{}: {}", i18n::raw("Citlivost myši"), ui::number(s.sensitivity as f64))));
         if let Some(v) = steps(ui, r, "citlivost", (s.sensitivity - 0.2) / 3.0) {
             s.sensitivity = 0.2 + v * 3.0;
@@ -520,18 +533,26 @@ impl Session {
                 label(ui, q, half * 0.4 + 22.0, q.width() - half * 0.4 - 32.0, what);
             }
         }
-        // Autor obrázku oblohy musí být ve hře vidět, licence CC BY to vyžaduje.
-        let dm = &self.client.dm;
-        if let Some(l) = dm.get(dm.service(Class::Lighting)).filter(|l| !l.text(Prop::SkyImage).is_empty()) {
-            let who: String = l.text(Prop::SkyAuthor).chars().take(60).collect();
-            let who = if who.trim().is_empty() { "?".to_string() } else { who };
-            let right = l.enumv(Prop::SkyLicense) as usize;
-            let text = match goxx_core::weather::LICENSES.get(right) {
-                Some(n) if right > 0 => tr!("Obrázek oblohy: {} · {}", who, n),
-                _ => tr!("Obrázek oblohy: {}", who),
-            };
-            ui.add_space(4.0);
-            ui.label(RichText::new(text).font(font(14.0)).color(SOFT));
+        // Kdo vytvořil obrázek oblohy a zvuky, musí být ve hře vidět, licence CC BY to vyžaduje.
+        let r = row(ui, 44.0);
+        label(ui, r, 14.0, r.width() - 260.0, t("Autoři a licence souborů v téhle hře"));
+        if btn(ui, Rect::from_min_max(pos2(r.right() - 216.0, r.top() + 5.0), r.max - vec2(8.0, 5.0)), "autori", t("Zobrazit"), SLATE) {
+            self.m.credits = true;
+        }
+    }
+
+    fn credits_view(&mut self, ui: &mut Ui, store: &mut Store) {
+        let r = row(ui, 44.0);
+        label(ui, r, 14.0, r.width() - 260.0, t("Autoři a licence"));
+        if btn(ui, Rect::from_min_max(pos2(r.right() - 216.0, r.top() + 5.0), r.max - vec2(8.0, 5.0)), "zpet-napoveda", t("Zpět"), SLATE) {
+            self.m.credits = false;
+        }
+        if let Some(who) = store.place(&self.id).map(|p| p.meta.creator.clone()) {
+            ui.label(RichText::new(tr!("Autor hry: {}", who)).font(font(14.5)).color(SOFT));
+        }
+        if let Some(l) = crate::credits::show(ui, &crate::credits::of(&self.client.dm), true) {
+            ui.ctx().copy_text(l.clone());
+            store.toast(t("Odkaz je ve schránce"), l);
         }
     }
 

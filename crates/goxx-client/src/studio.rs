@@ -2,6 +2,7 @@
 
 mod land;
 pub mod ribbon;
+pub mod sounds;
 pub mod world_tab;
 
 use crate::code;
@@ -100,6 +101,7 @@ pub struct Studio {
     history: Vec<String>,
     history_at: usize,
     world: world_tab::WorldTab,
+    snd: sounds::SoundBox,
 }
 
 /// Které panely jsou vidět.
@@ -234,7 +236,7 @@ fn prop_group(p: Prop) -> usize {
         Prop::FogColor | Prop::FogEnd | Prop::SkyTop | Prop::SkyHorizon | Prop::Clouds | Prop::ClockTime | Prop::Style | Prop::Text | Prop::Face | Prop::TextSize | Prop::ToolTip => 1,
         Prop::WaterColor | Prop::WaterTransparency | Prop::WaveSize | Prop::GrassBlades => 1,
         Prop::SunSize | Prop::SunColor | Prop::MoonSize | Prop::Stars | Prop::SkyImage | Prop::SkyAuthor | Prop::SkyLicense => 1,
-        Prop::Source | Prop::Value => 0,
+        Prop::Source | Prop::Value | Prop::SoundFile | Prop::SoundId => 0,
         _ => 3,
     }
 }
@@ -299,6 +301,12 @@ fn prop_help(p: Prop) -> &'static str {
         Prop::Face => "Na které stěně dílu nápis je.",
         Prop::Occupant => "Kdo tu právě sedí.",
         Prop::MaxSpeed => "Nejvyšší rychlost auta.",
+        Prop::SoundFile => "Vložený zvuk, který má hrát.",
+        Prop::SoundId => "Zvuk z programu; platí, když není vybraný vložený.",
+        Prop::Looped => "Hraje pořád dokola.",
+        Prop::Playing => "Hraje hned od začátku hry.",
+        Prop::Volume => "Hlasitost, 1 = běžná.",
+        Prop::Pitch => "Rychlost a výška, 1 = běžná.",
         Prop::Torque => "Jak rychle auto zrychluje.",
         Prop::TurnSpeed => "Jak ostře auto zatáčí.",
         _ => "",
@@ -381,6 +389,7 @@ impl Studio {
             history: vec![],
             history_at: 0,
             world: Default::default(),
+            snd: Default::default(),
             dirty: path.is_none(),
             path,
             dm,
@@ -656,6 +665,7 @@ impl Studio {
         self.show_log = true;
         self.tab = None;
         self.brush = None;
+        self.snd.hush();
         let mut dm = self.dm.clone();
         dm.changes.clear();
         self.loading = Some(Loading::test(store, dm));
@@ -686,6 +696,12 @@ impl Studio {
         match what {
             "skript" => self.script_first = true,
             "zkouska" => self.start_test(store),
+            "model" => self.ribbon = 1,
+            "zvuky" | "zvuk" => self.sound_demo(what == "zvuk", what == "zvuky"),
+            "zvuky-program" => {
+                self.sound_demo(false, false);
+                self.snd.show_built();
+            }
             "stavebnice" => {
                 for n in 0..KITS.len() {
                     self.insert_kit(n);
@@ -796,6 +812,7 @@ impl Studio {
         self.sync();
         self.meta_dialog(&ctx, store);
         self.sky_dialog(&ctx, store);
+        self.sound_dialogs(&ctx, store);
         if close {
             self.quit = true;
         }
@@ -822,7 +839,7 @@ impl Studio {
         if save && !testing {
             self.save(store);
         }
-        if testing || self.tab.is_some() || ctx.egui_wants_keyboard_input() || self.meta_open || self.quit {
+        if testing || self.tab.is_some() || ctx.egui_wants_keyboard_input() || self.meta_open || self.quit || self.snd.busy() {
             return;
         }
         let cmd = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, k));
@@ -1199,6 +1216,7 @@ impl Studio {
                                 self.open_script(first.id);
                             }
                         }),
+                        Value::Str(ref s) if p == Prop::SoundFile => row(ui, p.name(), t(prop_help(p)), &mut |ui| out = self.sound_choice(ui, s).map(Value::Str)),
                         // Obrázek je dlouhý text, do políčka nepatří.
                         Value::Str(ref s) if p == Prop::SkyImage => row(ui, p.name(), t(prop_help(p)), &mut |ui| {
                             ui.label(RichText::new(if s.is_empty() { "–".into() } else { format!("{} kB", s.len() * 3 / 4096) }).color(DIM));

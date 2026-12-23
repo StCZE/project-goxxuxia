@@ -1,6 +1,7 @@
 //! Datový model: strom instancí s vlastnostmi. Vše (svět, hráči, skripty) je instance.
 
 use crate::math::{CF, rgb};
+use crate::sound::{self, Clip, Tone};
 use crate::terrain::{self, Terrain, Touched};
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
@@ -47,6 +48,7 @@ named_enum!(Prop {
     Emote, Outfit,
     DayLength, SunSize, SunColor, MoonSize, Stars, SkyImage, SkyAuthor, SkyLicense,
     Weather, WeatherPower, WeatherMinutes, Wind,
+    SoundFile, Looped, Playing,
 });
 
 pub const MATERIALS: &[&str] = &[
@@ -59,7 +61,10 @@ pub const PARTICLE_STYLES: &[&str] = &["Fire", "Smoke", "Sparkles"];
 pub const SOUNDS: &[&str] = &[
     "click", "coin", "jump", "land", "hit", "boom", "win", "lose", "swing", "pop", "buy",
     "checkpoint", "spring", "alarm", "death", "notify", "engine", "horn", "sizzle", "bell",
-    "splash", "dig", "rain", "wind", "thunder",
+    "splash", "dig", "rain", "wind", "thunder", "growl",
+    // Tyhle navazují samy na sebe, takže se hodí dokola.
+    "waves", "birds", "crickets", "fountain", "fire", "machine", "rumble",
+    "music_town", "music_climb", "music_cafe", "music_night",
 ];
 
 impl Prop {
@@ -292,7 +297,16 @@ fn build_defaults(c: Class) -> Vec<(Prop, Value)> {
             (P::Enabled, Bool(true)),
         ],
         Class::Hint => vec![(P::Text, Str(String::new()))],
-        Class::Sound => vec![(P::SoundId, Enum(0)), (P::Volume, Num(0.6)), (P::Pitch, Num(1.0))],
+        // SoundFile je název zvuku vloženého do hry; prázdný = hraje SoundId.
+        Class::Sound => vec![
+            (P::SoundId, Enum(0)),
+            (P::Volume, Num(0.6)),
+            (P::Pitch, Num(1.0)),
+            (P::SoundFile, Str(String::new())),
+            (P::Looped, Bool(false)),
+            (P::Playing, Bool(false)),
+            (P::MaxDistance, Num(sound::RANGE as f64)),
+        ],
         Class::ClickDetector => vec![(P::MaxDistance, Num(32.0))],
         Class::Humanoid => vec![
             (P::Health, Num(100.0)),
@@ -408,6 +422,8 @@ pub struct Dm {
     pub root: Id,
     pub changes: Vec<Change>,
     pub terrain: Terrain,
+    /// Zvuky, které autor do hry vložil ze souborů.
+    pub sounds: Vec<Clip>,
     services: HashMap<Class, Id>,
 }
 
@@ -432,6 +448,7 @@ impl Dm {
             root: 1,
             changes: vec![],
             terrain: Terrain::default(),
+            sounds: vec![],
             services: HashMap::new(),
         };
         dm.root = dm.create(Class::DataModel);
@@ -446,7 +463,7 @@ impl Dm {
     }
     /// Prázdný strom pro klienta; naplní ho data ze serveru.
     pub fn empty() -> Self {
-        Dm { meta: Meta::default(), insts: HashMap::new(), next: 1, root: 1, changes: vec![], terrain: Terrain::default(), services: HashMap::new() }
+        Dm { meta: Meta::default(), insts: HashMap::new(), next: 1, root: 1, changes: vec![], terrain: Terrain::default(), sounds: vec![], services: HashMap::new() }
     }
     pub fn len(&self) -> usize {
         self.insts.len()
@@ -459,6 +476,32 @@ impl Dm {
     }
     pub fn workspace(&self) -> Id {
         self.service(Class::Workspace)
+    }
+    /// Pořadí vloženého zvuku podle názvu.
+    pub fn sound(&self, name: &str) -> Option<u16> {
+        self.sounds.iter().position(|c| c.info.name == name).map(|n| n as u16)
+    }
+    /// Vloží zvuk, jen když se vejde do mezí a název je volný.
+    pub fn add_sound(&mut self, c: Clip) -> bool {
+        !SOUNDS.contains(&c.info.name.as_str()) && sound::admit(&mut self.sounds, c)
+    }
+    /// Vloží nový zvuk, nebo nahradí ten na místě `at`. Když se nevejde, nic se nezmění.
+    pub fn put_sound(&mut self, at: Option<usize>, c: Clip) -> bool {
+        let old = at.filter(|n| *n < self.sounds.len()).map(|n| (n, self.sounds.remove(n)));
+        let ok = self.add_sound(c);
+        if let Some((n, old)) = old {
+            let c = if ok { self.sounds.pop().unwrap() } else { old };
+            self.sounds.insert(n, c);
+        }
+        ok
+    }
+    /// Co hraje objekt Sound; `None`, když odkazuje na zvuk, který ve hře není.
+    pub fn tone(&self, id: Id) -> Option<Tone> {
+        let s = self.get(id).filter(|i| i.class == Class::Sound)?;
+        match s.text(Prop::SoundFile) {
+            "" => Some(Tone::Built(s.enumv(Prop::SoundId))),
+            n => self.sound(n).map(Tone::File),
+        }
     }
     /// Upraví voxely terénu a zapíše to do deníku změn. Vrací, zda se něco změnilo.
     pub fn sculpt(&mut self, f: impl FnOnce(&mut Terrain) -> Touched) -> bool {
@@ -741,6 +784,9 @@ impl Dm {
             let land = keys.iter().map(|k| (format!("{} {} {}", k[0], k[1], k[2]), terrain::to_text(&self.terrain.pack(*k)).into())).collect();
             j["terrain"] = Json::Object(land);
         }
+        if !self.sounds.is_empty() {
+            j["sounds"] = sound::to_json(&self.sounds);
+        }
         j
     }
     pub fn inst_json(&self, id: Id) -> Json {
@@ -790,6 +836,7 @@ impl Dm {
                 dm.terrain.unpack(k, &b);
             }
         }
+        dm.sounds = sound::from_json(&j["sounds"]);
         dm.changes.clear();
         Ok(dm)
     }

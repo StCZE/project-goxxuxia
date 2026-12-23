@@ -10,6 +10,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 #[serde(default)]
 pub struct Settings {
     pub volume: f32,
+    /// Hudba, která ve hrách hraje dokola a je slyšet všude stejně.
+    pub music: f32,
+    /// Zvuky, které do her vložili jejich autoři; 0 = nestahovat a nehrát.
+    pub files: f32,
     pub sensitivity: f32,
     pub fov: f32,
     pub shadows: bool,
@@ -28,7 +32,7 @@ pub struct Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { volume: 0.6, sensitivity: 1.0, fov: 70.0, shadows: true, grass: true, drops: 2, flashes: true, updates: true, theme: 0, gfx: String::new(), lang: String::new() }
+        Settings { volume: 0.6, music: 1.0, files: 1.0, sensitivity: 1.0, fov: 70.0, shadows: true, grass: true, drops: 2, flashes: true, updates: true, theme: 0, gfx: String::new(), lang: String::new() }
     }
 }
 
@@ -141,6 +145,8 @@ impl Profile {
             Ok(mut x) => {
                 x.avatar = x.avatar.sanitized();
                 x.settings.volume = x.settings.volume.clamp(0.0, 1.0);
+                x.settings.music = x.settings.music.clamp(0.0, 1.0);
+                x.settings.files = x.settings.files.clamp(0.0, 1.0);
                 x.settings.fov = x.settings.fov.clamp(50.0, 110.0);
                 x.settings.sensitivity = x.settings.sensitivity.clamp(0.2, 4.0);
                 x

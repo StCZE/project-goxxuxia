@@ -7,6 +7,7 @@ use crate::drive::{self, Drive};
 use crate::math::CF;
 use crate::net::{C2S, ClientConn, S2C, unpack_quat};
 use crate::physics::Physics;
+use crate::sound::{self, Clip, ClipInfo, Tone};
 use crate::weather;
 use glam::Vec3;
 use std::collections::{HashMap, VecDeque};
@@ -18,7 +19,10 @@ const SNAP_DIST: f32 = 14.0;
 #[derive(Debug, Clone)]
 pub enum ClientEvent {
     Chat { from: String, text: String },
-    Sound { id: u8, pos: Option<Vec3>, volume: f32, pitch: f32 },
+    Sound { tone: Tone, pos: Option<Vec3>, volume: f32, pitch: f32, range: f32, of: Option<Id> },
+    SoundStop(Id),
+    /// Vložený zvuk dorazil celý.
+    Clip(u16),
     Boom { pos: Vec3, radius: f32 },
     ToolUsed(Id),
     Badge { id: String, title: String, reward: u32 },
@@ -77,6 +81,10 @@ pub struct GameClient {
     ping_sent: Option<(u32, std::time::Instant)>,
     /// O kolik hodin se hodiny ve hře rozešly se serverem; dorovnává se po troškách.
     clock_off: f64,
+    /// Soubory zvuků, které ještě nedorazily celé.
+    coming: HashMap<u16, Vec<u8>>,
+    /// Už si klient o zvuky řekl?
+    asked: bool,
 }
 
 impl GameClient {
@@ -107,7 +115,16 @@ impl GameClient {
             ping_acc: 0.0,
             ping_sent: None,
             clock_off: 0.0,
+            coming: HashMap::new(),
+            asked: false,
         })
+    }
+    /// Řekne serveru o soubory zvuků vložených do hry. Pošle je jen jednou, další volání nic nedělají.
+    pub fn want_sounds(&mut self) {
+        if !self.asked && !self.dm.sounds.is_empty() {
+            self.asked = true;
+            self.send(&C2S::WantSounds);
+        }
     }
     pub fn send(&self, m: &C2S) {
         self.conn.send(m);
@@ -267,7 +284,13 @@ impl GameClient {
             }
             S2C::Kick(r) => self.closed = Some(r),
             S2C::Chat { from, text } => self.events.push(ClientEvent::Chat { from, text }),
-            S2C::Sound { id, pos, volume, pitch } => self.events.push(ClientEvent::Sound { id, pos, volume, pitch }),
+            S2C::Sound { tone, pos, volume, pitch, range, of } => self.events.push(ClientEvent::Sound { tone, pos, volume, pitch, range, of }),
+            S2C::SoundStop(id) => self.events.push(ClientEvent::SoundStop(id)),
+            S2C::Sounds(list) => {
+                // Pořadí musí sedět se serverem, proto se nevyhovující zvuk nevynechá, jen zůstane bez souboru.
+                self.dm.sounds = list.into_iter().take(sound::MAX_COUNT).map(|i| Clip { info: ClipInfo::clean(i), data: Default::default() }).collect();
+            }
+            S2C::SoundData { n, part } => self.receive_clip(n, part),
             S2C::Boom { pos, radius } => self.events.push(ClientEvent::Boom { pos, radius }),
             S2C::ToolUsed(p) => self.events.push(ClientEvent::ToolUsed(p)),
             S2C::Badge { id, title, reward } => self.events.push(ClientEvent::Badge { id, title, reward }),
@@ -287,6 +310,23 @@ impl GameClient {
             }
             S2C::Splash { pos, speed } => self.events.push(ClientEvent::Splash { pos, speed }),
             S2C::Mark { pos, text } => self.mark = pos.map(|p| (p, text)),
+        }
+    }
+
+    /// Poskládá soubor zvuku. Víc bajtů, než server ohlásil nebo než dovolují meze, se nepřijme.
+    fn receive_clip(&mut self, n: u16, part: Vec<u8>) {
+        let Some(c) = self.dm.sounds.get(n as usize).filter(|c| self.asked && c.data.is_empty()) else { return };
+        let size = c.info.size as usize;
+        let before: usize = self.dm.sounds.iter().map(|c| c.data.len()).sum();
+        let b = self.coming.entry(n).or_default();
+        if size > sound::MAX_FILE || b.len() + part.len() > size || before + size > sound::MAX_TOTAL {
+            self.coming.remove(&n);
+            return;
+        }
+        b.extend(part);
+        if b.len() == size {
+            self.dm.sounds[n as usize].data = self.coming.remove(&n).unwrap_or_default().into();
+            self.events.push(ClientEvent::Clip(n));
         }
     }
 

@@ -386,6 +386,14 @@ mod tests {
         crate::studio::world_tab::LOOKS.iter().for_each(|x| add(x.name));
         crate::site::SORTS.iter().chain(&crate::game::DROPS).for_each(|x| add(x));
         goxx_update::Error::ALL.iter().for_each(|x| add(x.text()));
+        crate::decode::Bad::ALL.iter().for_each(|x| add(x.text()));
+        for l in goxx_core::sound::License::ALL {
+            add(l.title());
+            add(crate::studio::sounds::about(l));
+            crate::studio::sounds::limits(l).into_iter().for_each(&mut add);
+        }
+        // Důvody, proč hra nesmí do sítě, a hláška serveru, která je obsahuje.
+        ["neznámý původ", "chybí jméno autora", "chybí odkaz na zdroj", "Hru nejde pustit do sítě kvůli zvuku „{}“: {}"].into_iter().for_each(&mut add);
         crate::update::TITLES.iter().for_each(|x| add(x));
         for b in goxx_core::places::builtin() {
             let dm = b.dm();
@@ -399,7 +407,7 @@ mod tests {
             }
         }
         let _g = test_lock("en");
-        let missing: Vec<&String> = keys.iter().filter(|k| k.chars().any(char::is_alphabetic) && *k != "Goxx" && !k.starts_with("CC BY") && !en.contains_key(*k) && game_raw(k, 0) == **k).collect();
+        let missing: Vec<&String> = keys.iter().filter(|k| k.chars().any(char::is_alphabetic) && *k != "Goxx" && !k.starts_with("CC") && !en.contains_key(*k) && game_raw(k, 0) == **k).collect();
         assert!(missing.is_empty(), "{missing:?}");
     }
 
@@ -410,6 +418,7 @@ mod tests {
         assert_eq!(game("Stroj 2\n40 $"), "Machine 2\n40 $");
         assert_eq!(game("Hlášení od Ada na celá hra: Podvádění"), "Report from Ada about the whole game: Cheating");
         assert_eq!(game("Ada: ahoj"), "Ada: ahoj");
+        assert_eq!(game("Hru nejde pustit do sítě kvůli zvuku „Vítr“: neznámý původ"), "The game cannot go on the network because of the sound “Vítr”: unknown origin");
         assert_eq!(script_log("Main:12: Size čeká číslo"), "Main:12: Size expects a number");
         assert_eq!(script_log("Main:3: attempt to index nil"), "Main:3: attempt to index nil");
         set("ar");

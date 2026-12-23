@@ -1,5 +1,7 @@
 {"format":"goxx-place","meta":{"cam_from":[46.0,38.0,34.0],"cam_to":[0.0,4.0,-44.0],"creator":"Goxxuxia","description":"Dvanáct stupňů nad rozpálenou lávou: trámy, mizející plošiny, skleněný most i rotující ramena. Postup se ukládá.","genre":"Překážky","max_players":16,"title":"Lávová dráha"},"services":[
 {"children":[
+{"class":"Sound","name":"Hudba","props":{"Looped":true,"Playing":true,"SoundId":"music_climb","Volume":0.28}},
+{"class":"Sound","name":"Praskání","props":{"Looped":true,"Playing":true,"SoundId":"fire","Volume":0.12}},
 {"children":[
 {"class":"IntValue","name":"Číslo","props":{"Value":1.0}},
 {"class":"BillboardGui","props":{"Offset":[0.0,7.0,0.0],"Text":"1","TextSize":30.0}}],"class":"SpawnLocation","name":"Stupeň1","props":{"CFrame":[0.0,0.0,0.0,0.0,0.0,0.0,1.0],"Size":[12.0,1.0,12.0],"Studs":true}},

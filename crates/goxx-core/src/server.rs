@@ -4,8 +4,9 @@
 use crate::avatar::clean_name;
 use crate::dm::{Dm, Id};
 use crate::filter::{Filter, Record, Verdict};
-use crate::net::{self, Beacon, C2S, LanInfo, MAX_C2S, PROTOCOL, S2C, encode, read_msg, spawn_writer};
+use crate::net::{self, Beacon, C2S, LanInfo, MAX_C2S, Outbox, PROTOCOL, S2C, encode, read_msg, spawn_writer};
 use crate::script::Host;
+use crate::sound::{self, CHUNK};
 pub use crate::world::Level;
 use crate::world::{Arg, World};
 use std::cell::RefCell;
@@ -15,7 +16,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::mpsc::{Receiver, Sender, SyncSender, TrySendError, channel};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -60,14 +61,14 @@ impl Drop for ServerHandle {
 }
 
 enum Event {
-    Open(TcpStream, SyncSender<Arc<Vec<u8>>>),
+    Open(TcpStream, Outbox),
     Msg(C2S),
     Closed,
 }
 
 struct Client {
     stream: TcpStream,
-    tx: SyncSender<Arc<Vec<u8>>>,
+    tx: Outbox,
     player: Option<Id>,
     opened: Instant,
     chat_budget: f32,
@@ -77,12 +78,18 @@ struct Client {
     last_report: Option<Instant>,
     /// Podle čeho se pozná při návratu: adresa, na stejném počítači jméno.
     ip: String,
+    /// Kolikátý vložený zvuk se hráči právě posílá a kolik z něj už odešlo.
+    clip: Option<(usize, usize)>,
 }
 
 /// Prohřešky v chatu podle adresy hráče; přežijí odpojení.
 type Records = HashMap<String, Record>;
 
 pub fn start(cfg: ServerConfig) -> Result<ServerHandle, String> {
+    // Zvuk bez jasného původu smí slyšet jen ten, kdo hru staví.
+    if let Some((name, why)) = sound::blocked(&cfg.place.sounds).filter(|_| cfg.lan) {
+        return Err(format!("Hru nejde pustit do sítě kvůli zvuku „{name}“: {why}"));
+    }
     let ip = if cfg.lan { "0.0.0.0" } else { "127.0.0.1" };
     let listener = TcpListener::bind((ip, cfg.port)).map_err(|e| format!("port {} nejde otevřít: {e}", cfg.port))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
@@ -234,6 +241,7 @@ fn run(
             }
         }
         for c in clients.values_mut() {
+            send_clips(c, &w.borrow().dm.sounds);
             c.chat_budget = (c.chat_budget + DT * 1.5).min(6.0);
             if c.player.is_none() && c.opened.elapsed() > Duration::from_secs(10) {
                 c.dead = true;
@@ -293,8 +301,21 @@ fn run(
 
 fn send(c: &mut Client, b: &Arc<Vec<u8>>) {
     // Plná fronta znamená, že klient nestíhá číst; odpojíme ho, ať nebrzdí ostatní.
-    if let Err(TrySendError::Full(_) | TrySendError::Disconnected(_)) = c.tx.try_send(b.clone()) {
+    if !c.tx.send(b.clone()) {
         c.dead = true;
+    }
+}
+
+/// Pošle další kousky vložených zvuků, ale jen tolik, aby na ně nečekaly zprávy hry.
+fn send_clips(c: &mut Client, list: &[sound::Clip]) {
+    while let Some((n, at)) = c.clip.filter(|_| !c.dead && c.tx.waiting() < 4 * CHUNK) {
+        let Some(clip) = list.get(n) else { return };
+        let end = (at + CHUNK).min(clip.data.len());
+        if end > at {
+            let part = clip.data[at..end].to_vec();
+            send(c, &Arc::new(encode(&S2C::SoundData { n: n as u16, part })));
+        }
+        c.clip = Some(if end >= clip.data.len() { (n + 1, 0) } else { (n, end) });
     }
 }
 
@@ -337,7 +358,7 @@ fn handle(w: &RefCell<World>, host: &Host, clients: &mut HashMap<u64, Client>, c
                 let ip = stream.peer_addr().ok().map(|a| a.ip());
                 let host = ip.is_some_and(|a| a.is_loopback());
                 let ip = ip.filter(|_| !host).map(|a| a.to_string()).unwrap_or_default();
-                clients.insert(cid, Client { stream, tx, player: None, opened: Instant::now(), chat_budget: 5.0, dead: false, host, last_report: None, ip });
+                clients.insert(cid, Client { stream, tx, player: None, opened: Instant::now(), chat_budget: 5.0, dead: false, host, last_report: None, ip, clip: None });
             } else {
                 let _ = stream.shutdown(Shutdown::Both);
             }
@@ -373,6 +394,9 @@ fn handle(w: &RefCell<World>, host: &Host, clients: &mut HashMap<u64, Client>, c
                         b.out.push((Some(id), S2C::Notice(format!("Tvoje jméno filtr nepustil, v téhle hře jsi {name}."))));
                     }
                     send(c, &Arc::new(encode(&S2C::Welcome { player: id, place: title.into(), host: c.host })));
+                    if !b.dm.sounds.is_empty() {
+                        send(c, &Arc::new(encode(&S2C::Sounds(b.dm.sounds.iter().map(|c| c.info.clone()).collect()))));
+                    }
                     send(c, &Arc::new(encode(&b.full_tree())));
                     for m in b.full_terrain() {
                         send(c, &Arc::new(encode(&m)));
@@ -457,6 +481,10 @@ fn handle(w: &RefCell<World>, host: &Host, clients: &mut HashMap<u64, Client>, c
                         C2S::Stand => b.stand(p),
                         C2S::Emote(e) => b.emote(p, &e),
                         C2S::Panel { id, ok } => b.emit(p, "PanelClosed", vec![Arg::Str(id.chars().take(60).collect()), Arg::Bool(ok)]),
+                        C2S::WantSounds => {
+                            let c = clients.get_mut(&cid).unwrap();
+                            c.clip.get_or_insert((0, 0));
+                        }
                         C2S::Ping(n) => b.out.push((Some(p), S2C::Pong(n))),
                         C2S::Hello { .. } => {}
                     }

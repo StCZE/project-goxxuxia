@@ -11,6 +11,7 @@ P("Silnice", V(0, 0.03, 0), V(240, 0.24, 20), "#555B65", "Concrete")
 P("Kruháč", V(0, 0.05, 0), V(44, 0.3, 44), "#636A75", "Concrete", { Shape = "Cylinder" })
 P("Ostrůvek", V(0, 0.5, 0), V(14, 1, 14), "#77B85C", "Grass", { Shape = "Cylinder" })
 Tree(0, 0, 1, 1)
+Loop("Ptáci", "birds", 0.16)
 for i = 0, 3 do
 	local a = i * math.pi / 2 + math.pi / 4
 	New("SpawnLocation", { Name = "Start", Size = V(8, 0.4, 8), Color = C("#3D7BE0"), CFrame = CFrame.new(math.cos(a) * 15, 0.35, math.sin(a) * 15) * CFrame.Angles(0, -a - math.pi / 2, 0) })
@@ -38,6 +39,7 @@ local function Plot(n, x, z, r)
 	-- hlavní pás a výkup
 	local pas = W("Pás", V(-6, 1.4, -12), V(40, 1, 6), "#30353E", "Metal")
 	pas.Velocity = c * V(-12, 0, 0) - c.Position
+	Loop("Stroje", "machine", 0.4, 120, pas).Playing = false
 	W("Bok", V(-6, 2, -8.7), V(40, 1.4, 0.6), "#8A9099", "Metal")
 	W("Bok", V(-6, 2, -15.3), V(40, 1.4, 0.6), "#8A9099", "Metal")
 	local vykup = W("Výkup", V(-27.5, 2.4, -12), V(3, 4, 7), barva, "Neon", { Transparency = 0.25, CanCollide = false })
@@ -157,6 +159,7 @@ local function Pozemek(m)
 		local t = v:FindFirstChild("Tryska")
 		if not t then return end
 		local muj = vlastnik
+		m["Pás"].Stroje:Play()
 		spawn(function()
 			while vlastnik == muj and v.Parent do
 				local k = Instance.new("Part")
@@ -232,6 +235,7 @@ local function Pozemek(m)
 		koupeno = {}
 		for _, t in ipairs(tlacitka) do t.prodano = false end
 		for _, v in pairs(veci) do v.Parent = nil end
+		m["Pás"].Stroje:Stop()
 		ukaz()
 	end)
 end

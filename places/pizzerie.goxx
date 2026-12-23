@@ -49,6 +49,11 @@
 {"class":"Part","name":"Čára","props":{"Anchored":true,"CFrame":[88.0,0.2,88.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#F2F2EE","Material":"SmoothPlastic","Size":[9.0,0.06,0.7]}},
 {"class":"Part","name":"Čára","props":{"Anchored":true,"CFrame":[110.0,0.2,-88.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#F2F2EE","Material":"SmoothPlastic","Size":[9.0,0.06,0.7]}},
 {"class":"Part","name":"Čára","props":{"Anchored":true,"CFrame":[110.0,0.2,88.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#F2F2EE","Material":"SmoothPlastic","Size":[9.0,0.06,0.7]}},
+{"children":[
+{"class":"Sound","name":"Příboj","props":{"Looped":true,"MaxDistance":300.0,"Playing":true,"SoundId":"waves"}}],"class":"Part","name":"Příboj","props":{"Anchored":true,"CFrame":[-222.0,1.0,0.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#4DB6E8","Material":"Water","Size":[2.0,2.0,2.0],"Transparency":1.0}},
+{"children":[
+{"class":"Sound","name":"Příboj","props":{"Looped":true,"MaxDistance":300.0,"Playing":true,"SoundId":"waves"}}],"class":"Part","name":"Příboj","props":{"Anchored":true,"CFrame":[222.0,1.0,0.0,0.0,0.0,0.0,1.0],"CanCollide":false,"CastShadow":false,"Color":"#4DB6E8","Material":"Water","Size":[2.0,2.0,2.0],"Transparency":1.0}},
+{"class":"Sound","name":"Ptáci","props":{"Looped":true,"Playing":true,"SoundId":"birds","Volume":0.14}},
 {"class":"Part","name":"Rampa","props":{"Anchored":true,"CFrame":[247.5,-8.25,0.0,0.0,0.0,-0.09585,0.9954],"Color":"#8E8468","Material":"Concrete","Size":[86.0,1.0,16.0]}},
 {"children":[
 {"class":"SurfaceGui","props":{"Color":"#2B2F36","Face":"Left","MaxDistance":90.0,"Text":"Konec silnice!\nDál jen pro odvážné"}}],"class":"Part","name":"Značka","props":{"Anchored":true,"CFrame":[200.0,5.0,11.0,0.0,0.0,0.0,1.0],"Color":"#E8A92C","Material":"SmoothPlastic","Size":[0.5,4.0,8.0]}},
@@ -403,6 +408,13 @@
 {"class":"Seat","name":"Židle","props":{"CFrame":[36.0,1.8,24.0,0.0,0.0,0.0,1.0],"Color":"#C8321F","Size":[2.6,0.5,2.6]}},
 {"class":"Seat","name":"Židle","props":{"CFrame":[36.0,1.8,16.0,0.0,1.0,0.0,-0.0],"Color":"#C8321F","Size":[2.6,0.5,2.6]}},
 {"class":"Part","name":"Pult","props":{"Anchored":true,"CFrame":[-6.0,2.0,3.0,0.0,0.0,0.0,1.0],"Color":"#8A4B32","Material":"Wood","Size":[72.0,2.8,2.6]}},
+{"children":[
+{"class":"Sound","name":"Hudba","props":{"Looped":true,"MaxDistance":120.0,"Playing":true,"SoundId":"music_cafe","Volume":0.55}},
+{"class":"ClickDetector","props":{"MaxDistance":14.0}},
+{"class":"Script","name":"Vypínač","props":{"Source":"local hudba = script.Parent.Hudba\nscript.Parent.ClickDetector.MouseClick:Connect(function()\n\tworkspace:PlaySound(\"click\", script.Parent.Position)\n\tif hudba.Playing then hudba:Stop() else hudba:Play() end\nend)\n"}}],"class":"Part","name":"Rádio","props":{"Anchored":true,"CFrame":[26.5,4.1,3.0,0.0,0.0,0.0,1.0],"Color":"#C0392B","Material":"SmoothPlastic","Size":[2.6,1.4,0.9]}},
+{"class":"Part","name":"Repráček","props":{"Anchored":true,"CFrame":[25.9,4.05,3.48,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#2B2F36","Material":"Metal","Size":[0.9,0.9,0.12]}},
+{"class":"Part","name":"Ladění","props":{"Anchored":true,"CFrame":[27.2,4.3,3.48,0.0,0.0,0.0,1.0],"CanCollide":false,"Color":"#FFE9B0","Material":"Neon","Size":[1.0,0.35,0.1]}},
+{"class":"Part","name":"Anténa","props":{"Anchored":true,"CFrame":[27.5,5.6,3.0,0.0,0.0,-0.15643,0.98769],"CanCollide":false,"Color":"#B9C0C8","Material":"Metal","Size":[0.1,1.8,0.1]}},
 {"class":"Part","name":"Deska","props":{"Anchored":true,"CFrame":[-6.0,3.5,3.0,0.0,0.0,0.0,1.0],"Color":"#F6F0E4","Material":"SmoothPlastic","Size":[73.0,0.4,3.4]}},
 {"class":"Part","name":"Lišta","props":{"Anchored":true,"CFrame":[-6.0,1.1,4.35,0.0,0.0,0.0,1.0],"Color":"#C8321F","Material":"SmoothPlastic","Size":[72.0,0.5,0.2]}},
 {"class":"Part","name":"Obklad","props":{"Anchored":true,"CFrame":[-19.0,6.2,-27.4,0.0,0.0,0.0,1.0],"Color":"#D5E3E8","Material":"SmoothPlastic","Reflectance":0.06,"Size":[46.0,11.2,0.3]}},

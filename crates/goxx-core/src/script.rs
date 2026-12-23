@@ -3,6 +3,7 @@
 use crate::dm::{Class, Id, Prop, Value};
 use crate::math::CF;
 use crate::net::S2C;
+use crate::sound::{RANGE, Tone};
 use crate::world::{Arg, Level, Tween, World, sound_id};
 use glam::Vec3;
 use mlua::{
@@ -980,18 +981,28 @@ fn register_methods(lua: &Lua, t: &Table) -> LR<()> {
         Ok(hit.into_iter().map(I).collect::<Vec<_>>())
     })?;
     reg(lua, t, &["PlaySound"], |_, w, (_, n, at, pitch): (I, String, Option<LV3>, Option<f32>)| {
-        if !crate::dm::SOUNDS.contains(&n.as_str()) {
-            return err(format!("zvuk \"{n}\" neexistuje"));
-        }
-        w.out.push((None, S2C::Sound { id: sound_id(&n), pos: at.map(|v| v.0), volume: 0.7, pitch: pitch.unwrap_or(1.0) }));
+        let tone = if crate::dm::SOUNDS.contains(&n.as_str()) { Some(Tone::Built(sound_id(&n))) } else { w.dm.sound(&n).map(Tone::File) };
+        let Some(tone) = tone else { return err(format!("zvuk \"{n}\" neexistuje")) };
+        w.out.push((None, S2C::Sound { tone, pos: at.map(|v| v.0), volume: 0.7, pitch: pitch.unwrap_or(1.0), range: RANGE, of: None }));
         Ok(())
     })?;
     reg(lua, t, &["Play", "play"], |_, w, i: I| {
         need(w, i, Class::Sound, "Play")?;
         let s = w.dm.get(i.0).unwrap();
-        let (id, volume, pitch) = (s.enumv(Prop::SoundId), s.num(Prop::Volume), s.num(Prop::Pitch));
+        // Zvuk dokola je stav světa: uslyší ho i hráč, který se připojí později.
+        if s.bool(Prop::Looped) {
+            w.dm.put(i.0, Prop::Playing, Value::Bool(true));
+            return Ok(());
+        }
+        let Some(tone) = w.dm.tone(i.0) else { return err(format!("zvuk \"{}\" neexistuje", s.text(Prop::SoundFile))) };
         let pos = s.parent.and_then(|p| w.dm.get(p)).filter(|p| p.class.is_part()).map(|p| p.cf().p);
-        w.out.push((None, S2C::Sound { id, pos, volume, pitch }));
+        w.out.push((None, S2C::Sound { tone, pos, volume: s.num(Prop::Volume), pitch: s.num(Prop::Pitch), range: s.num(Prop::MaxDistance), of: Some(i.0) }));
+        Ok(())
+    })?;
+    reg(lua, t, &["Stop", "stop"], |_, w, i: I| {
+        need(w, i, Class::Sound, "Stop")?;
+        w.dm.put(i.0, Prop::Playing, Value::Bool(false));
+        w.out.push((None, S2C::SoundStop(i.0)));
         Ok(())
     })?;
 

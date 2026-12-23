@@ -125,6 +125,13 @@ for _, z in ipairs({ 230, 265, 299 }) do
 	end
 end
 Bench(-14, 206, 180) Bench(14, 206, 180)
+-- příboj je slyšet na molu a na plážích, na vrcholu už jen ptáci
+Loop("Příboj", "waves", 0.7, 380, Pristav.Molo)
+for _, k in ipairs({ { -190, 100 }, { 200, 66 }, { -20, -205 }, { 134, 216 } }) do
+	local b = P("Příboj", V(k[1], 0, k[2]), V(2, 2, 2), "#4DB6E8", "Water", { Transparency = 1, CanCollide = false, CastShadow = false }, Priroda)
+	Loop("Příboj", "waves", 0.6, 260, b)
+end
+Loop("Ptáci", "birds", 0.16)
 local brana = P("Brána", V(0, 18, 212), V(22, 5, 1), "#22466E", "SmoothPlastic", nil, Pristav)
 Sign(brana, "Perlové ostrovy", "Back", 0, "#FFE9B0", 260)
 Sign(brana, "Přístav", "Front", 0, "#FFE9B0", 260)

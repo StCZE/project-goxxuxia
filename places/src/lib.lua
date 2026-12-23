@@ -52,3 +52,7 @@ local Starter = game:GetService("StarterPack")
 local function Sign(part, text, face, size, color, dist)
 	return New("SurfaceGui", { Text = text, Face = face or "Front", TextSize = size or 0, Color = C(color or "#FFFFFF"), MaxDistance = dist or 160 }, part)
 end
+-- Zvuk dokola: uvnitř dílu je slyšet jen v jeho okolí, jinde všude stejně.
+local function Loop(name, sound, volume, dist, parent)
+	return New("Sound", { Name = name, SoundId = sound, Volume = volume, MaxDistance = dist or 280, Looped = true, Playing = true }, parent)
+end

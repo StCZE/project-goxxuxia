@@ -21,6 +21,11 @@ for _, d in ipairs({ { 0, -19.5, 40, 1 }, { 0, 19.5, 40, 1 }, { -19.5, 0, 1, 40 
 end
 New("SpawnLocation", { Name = "Čekárna start", Size = V(20, 0.4, 20), Color = C("#3D7BE0"), CFrame = CFrame.new(V(0, 55.2, 112), V(0, 55.2, 0)) })
 
+-- v čekárně hraje hudba, dole je slyšet moře a při pohromě dunění
+Loop("Hudba", "music_cafe", 0.45, 70, workspace["Čekárna"])
+Loop("Příboj", "waves", 0.18)
+Loop("Dunění", "rumble", 0.5).Playing = false
+
 local mapy = New("Folder", { Name = "Mapy" }, Store)
 -- mapa 1: dům
 local dum = New("Model", { Name = "Panelák" }, mapy)
@@ -138,6 +143,7 @@ pohromy["Déšť meteorů"] = function(bezi)
 	end
 end
 pohromy["Stoupající láva"] = function(bezi)
+	workspace["Dunění"]:Play()
 	local l = Instance.new("Part")
 	l.Name = "Láva"
 	l.Anchored = true
@@ -155,6 +161,7 @@ pohromy["Stoupající láva"] = function(bezi)
 		end
 		wait(0.2)
 	end
+	workspace["Dunění"]:Stop()
 	l:Destroy()
 end
 pohromy["Kyselý déšť"] = function(bezi)
@@ -184,6 +191,7 @@ pohromy["Kyselý déšť"] = function(bezi)
 	Lighting.SkyHorizon = puvodni
 end
 pohromy["Zemětřesení"] = function(bezi)
+	workspace["Dunění"]:Play()
 	while bezi() do
 		workspace:PlaySound("boom", nil, 0.5)
 		local d = {}
@@ -204,6 +212,7 @@ pohromy["Zemětřesení"] = function(bezi)
 		end
 		wait(1.6)
 	end
+	workspace["Dunění"]:Stop()
 end
 local jmena = {}
 for n in pairs(pohromy) do table.insert(jmena, n) end

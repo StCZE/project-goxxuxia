@@ -3,6 +3,8 @@
 
 mod audio;
 mod code;
+mod credits;
+mod decode;
 mod figure;
 mod game;
 mod gfx;
@@ -19,6 +21,7 @@ mod site;
 mod sky;
 mod store;
 mod studio;
+mod tones;
 mod ui;
 mod update;
 

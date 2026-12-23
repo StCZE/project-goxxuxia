@@ -38,8 +38,9 @@ The finished program is `target\release\goxxuxia.exe`. You can copy it anywhere.
 | Games | Seven built-in games, listed below |
 | In-game menu (Esc) | Players, settings, report, help, recording |
 | Terrain and water | Smooth terrain you can dig and build, a sea with waves, swimming, boats, and objects that float or sink depending on their material |
+| Sound and music | Original sounds and music in every game; game authors can add WAV, OGG and MP3 files, and every game has a Credits and licenses page |
 | Sky and weather | Day and night, rain, storm, snow, fog and sandstorm, the same for all players; it doesn't rain under a roof |
-| Studio | Home, Model, Terrain, World and View tabs, object list, explorer, properties, rotation rings, terrain brushes, command bar, script editor, play testing, undo |
+| Studio | Home, Model, Terrain, World and View tabs, object list, explorer, properties, sounds, rotation rings, terrain brushes, command bar, script editor, play testing, undo |
 | Chat filter | Masks swear words in 16 languages, repeated swearing turns chat off, see below |
 | Languages | Czech and 15 others, see below |
 | Currency | Gox, earned from badges and the daily reward. Nothing can be bought with real money. |
@@ -118,6 +119,28 @@ Pick a job on a coloured circle in the back room, or click something that belong
 Every job has five levels. Each level adds one coin to the pay for that job. An arrow guides you step by step on the first level. Everyone shares a shift goal: when enough pizzas are delivered, everyone who worked gets 25 coins.
 
 The back room sells sneakers, a thermal bag and a strong engine. Money and purchases are saved on the server you play on. You can also drive the car into the sea.
+
+## Sounds in games
+
+Besides the sounds of the program, a game can contain files added by its author. When you join someone else's game, they are downloaded just once, and the program keeps them in memory until you leave.
+
+- **Volume:** Settings, and Esc → Settings in a game, have separate sliders for "Music in games" and "Sounds added to games". With the second one at zero, the files aren't downloaded at all.
+- **Credits and licenses:** a button on the game's page and under Esc → Help in a game. The page fills itself in from what the author entered in the Studio. Links are only copied to the clipboard; the program never opens them.
+- **Damaged file:** the game skips it, shows a notice and carries on.
+
+### Your own sound in the Studio
+
+On the **Model** tab, press **Sounds** and then **Add a sound…**, or drag a file into the window. You can listen to the sound, trim it, set its volume and choose a license. **Add to game** then creates a `Sound` object. If a part is selected at that moment, the sound comes from the part and fades with distance; otherwise it is heard equally everywhere.
+
+| License | What the Studio asks for |
+| --- | --- |
+| My own recording | a confirmation that it is your own work |
+| CC0, public domain | a link to the source |
+| CC BY, CC BY-SA | the author's name, a link and any changes |
+| CC BY-NC, CC BY-ND and their combinations | the same; NC adds a warning that the game shouldn't make money, ND turns trimming off |
+| Unknown | you can save and test the game, but not open it to the network |
+
+A single file can have up to 8 MB and 5 minutes, a whole game up to 64 sounds, 24 MB and 15 minutes. The program can't check the license; it only asks for it and shows it to the players. Whoever adds the file is responsible for it. Being downloaded from the internet doesn't mean you may use it.
 
 ## Chat filter
 
@@ -207,6 +230,18 @@ In the Studio, all of this is on the **World** tab. These are properties and eve
 
 You can add your own sky picture on the World tab: a PNG or JPG that is twice as wide as it is tall. The Studio asks for its author and license, and players see both in the in-game help. The program can't check the license, so only use pictures you have the right to use.
 
+### Sounds
+
+| Lua | What it does |
+| --- | --- |
+| `workspace:PlaySound(name, position, pitch)` | plays a sound once; without a position it is heard everywhere, a pitch of 1 is normal. The name is a sound of the program or a file added to the game |
+| `Sound` | an object with a sound: `SoundId` is a sound of the program, `SoundFile` the name of an added file, which takes priority. It also has `Volume` and `Pitch` |
+| `Sound.Looped`, `Sound.Playing` | plays over and over, and is playing right now; players who join later hear it too |
+| `Sound.MaxDistance` | how far the sound carries when it is inside a part |
+| `sound:Play()`, `sound:Stop()` | starts and stops it |
+
+Sounds of the program: `click`, `coin`, `jump`, `land`, `hit`, `boom`, `win`, `lose`, `swing`, `pop`, `buy`, `checkpoint`, `spring`, `alarm`, `death`, `notify`, `engine`, `horn`, `sizzle`, `bell`, `splash`, `dig`, `rain`, `wind`, `thunder` and `growl`. These are made for looping: `waves`, `birds`, `crickets`, `fountain`, `fire`, `machine`, `rumble` and the music `music_town`, `music_climb`, `music_cafe` and `music_night`.
+
 ### Terrain and water
 
 | Lua | What it does |
@@ -275,16 +310,16 @@ cargo run -p goxx-update -- novy-klic
 Back the key up. Without it, versions that are already out can never be updated again. If `update-key.pub` is empty, updates are switched off. When the ZIP is ready, sign it:
 
 ```powershell
-cargo run -p goxx-update -- podepsat goxxuxia-0.3.0-windows-x64.zip 0.3.0 news.json
+cargo run -p goxx-update -- podepsat goxxuxia-0.4.0-windows-x64.zip 0.4.0 news.json
 ```
 
 If the key is only on a USB drive, set the `GOXX_KLIC` environment variable to the path of the key file first.
 
-The file `news.json` holds the release notes by language code, for example `{"en": "…", "cs": "…"}`. Upload the resulting `update.txt` to the release next to the ZIP. The tag of the release has to be the bare version number, such as `0.3.0`.
+The file `news.json` holds the release notes by language code, for example `{"en": "…", "cs": "…"}`. Upload the resulting `update.txt` to the release next to the ZIP. The tag of the release has to be the bare version number, such as `0.4.0`.
 
 ### Screenshots
 
-The client can take a screenshot without any clicking, for example `goxxuxia.exe --play veze --lang en --wait 3 --shot screenshot.png`.
+The client can take a screenshot without any clicking, for example `goxxuxia.exe --play veze --lang en --wait 3 --shot screenshot.png`. Use `--page autori:veze` for the credits page of a game.
 
 ## License
 
